@@ -441,7 +441,7 @@
     },
     {
       order: 7,
-      slug: "software-product-line",
+      slug: "product-line",
       name: "Software Product Line",
       period: "1990s",
       family: "reuse",
@@ -623,7 +623,7 @@
     },
     {
       order: 12,
-      slug: "devops-cicd",
+      slug: "devops",
       name: "DevOps & CI/CD",
       period: "2009",
       family: "operations",
@@ -909,8 +909,8 @@
 
     const body = document.getElementById("modal-body");
     body.innerHTML = `
-      <div class="space-y-6">
-        ${m.status === "emerging" ? `<div class="rounded-2xl px-4 py-3 bg-amber-50 border border-amber-200 text-[13px] text-amber-900">${t("modal_emerging")}</div>` : ""}
+      <div class="space-y-4">
+        ${m.status === "emerging" ? `<div class="rounded-xl px-3.5 py-2 bg-amber-50 border border-amber-200 text-[12.5px] text-amber-900">${t("modal_emerging")}</div>` : ""}
 
         <!-- Tầng 1: Điểm nhấn chính (Đọc trong 2 giây) -->
         <section class="rounded-2xl bg-[#eef6ff] border border-[#0071e3]/15 p-5">
@@ -969,7 +969,7 @@
 
         ${fullLinkHtml}
       </div>`;
-
+    body.scrollTop = 0;
     modal.classList.remove("hidden");
     modal.classList.add("flex");
   }
