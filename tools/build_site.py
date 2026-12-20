@@ -54,7 +54,7 @@ PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>document.documentElement.classList.add("js");</script>
+<script src="{root}assets/js/init.js"></script>
 <title>{title} · Work Playbook</title>
 <link rel="stylesheet" href="{root}assets/style.css">
 </head>
@@ -89,22 +89,30 @@ def parse_front(text):
 
 def rewrite(url, src):
     """Đổi liên kết .md thành .html nếu trỏ tới nội dung của site, còn lại trỏ về GitHub."""
+    clean = html.unescape(url).strip()
+    if clean.lower().startswith(("javascript:", "data:", "vbscript:")):
+        return "#"
+    if clean.startswith(("http://", "https://", "#", "mailto:")) or not clean.endswith(
+        ".md"
+    ):
+        return html.escape(clean, quote=True)
+    target = (src.parent / clean).resolve()
     if url.startswith(("http://", "https://", "#", "mailto:")) or not url.endswith(
         ".md"
     ):
         return url
     target = (src.parent / url).resolve()
     if target.parent == ROOT and target.name in ROOT_PAGES:
-        return f"{CUR['root']}vi/{ROOT_PAGES[target.name][0]}"
+        return html.escape(f"{CUR['root']}vi/{ROOT_PAGES[target.name][0]}", quote=True)
     try:
         target.relative_to(CONTENT)
-        return url[:-3] + ".html"
+        return html.escape(clean[:-3] + ".html", quote=True)
     except ValueError:
-        return GITHUB + target.relative_to(ROOT).as_posix()
+        return html.escape(GITHUB + target.relative_to(ROOT).as_posix(), quote=True)
 
 
 def inline(text, src):
-    text = html.escape(text, quote=False)
+    text = html.escape(text, quote=True)
     text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
