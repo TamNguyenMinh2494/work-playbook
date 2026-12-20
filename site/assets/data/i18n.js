@@ -58,6 +58,9 @@ export const I18N = {
       "Ví dụ thực tế",
       "Giới hạn và mốc tiếp theo",
     ],
+    artifacts_title: "Thư viện artifact",
+    artifacts_desc: "Mọi mẫu dùng ngay, nhóm theo phương pháp và framework.",
+    artifacts_cta: "Xem thư viện",
   },
   en: {
     doc_title: "Work Playbook: Map of Software Delivery Models",
@@ -119,5 +122,8 @@ export const I18N = {
       "Worked example",
       "Limits and what comes next",
     ],
+    artifacts_title: "Artifact library",
+    artifacts_desc: "Ready-to-use templates, grouped by method and framework.",
+    artifacts_cta: "Browse library",
   },
 };

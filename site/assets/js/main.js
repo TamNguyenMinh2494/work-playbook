@@ -37,6 +37,10 @@ function applyLanguage() {
 
   const viBtn = $("#lang-vi");
   const enBtn = $("#lang-en");
+  const artifactsLink = document.getElementById("artifacts-link");
+  if (artifactsLink) {
+    artifactsLink.href = `${state.lang}/artifacts/index.html`;
+  }
   if (viBtn && enBtn) {
     viBtn.className = state.lang === "vi" ? LANG_BTN_ACTIVE : LANG_BTN_IDLE;
     enBtn.className = state.lang === "en" ? LANG_BTN_ACTIVE : LANG_BTN_IDLE;

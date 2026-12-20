@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 from pathlib import Path
+from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
@@ -272,69 +273,159 @@ def build():
     for lang in LANGS:
         artifacts[lang] = collect_artifacts(lang)
 
-    for lang in LANGS:
-        out_dir = SITE / lang
-        if out_dir.exists():
-            shutil.rmtree(out_dir)
-        other = "en" if lang == "vi" else "vi"
+    def build_library(lang):
+        """Tạo trang thư viện artifact cho một ngôn ngữ, nhóm theo nội dung cha."""
+        is_vi = lang == "vi"
+        base = CONTENT / lang
+        groups = defaultdict(
+            list
+        )  # cha -> [(thứ tự, tiêu đề, đường dẫn html, trạng thái)]
 
-        # (file nguồn, đường dẫn HTML tương đối, đường dẫn nguồn tương đối trong content/)
-        jobs = []
-        for src in (CONTENT / lang).rglob("*.md"):
-            rel_src = src.relative_to(CONTENT / lang)
-            jobs.append((src, rel_src.with_suffix(".html"), rel_src))
-        if lang == "vi":
-            for name, (html_name, _) in ROOT_PAGES.items():
-                jobs.append((ROOT / name, Path(html_name), None))
-
-        for src, rel_html, rel_src in jobs:
-            dest = out_dir / rel_html
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            depth = len(rel_html.parts) - 1
-            root = "../" * (depth + 1)
-            CUR["root"] = root
-
-            meta, body = parse_front(src.read_text(encoding="utf-8"))
-            body_html = md_to_html(body, src)
-
-            # Thêm danh sách artifact vào trang framework hoặc method
-            if rel_src is not None and rel_src.name == "index.md":
-                key = rel_src.parent.as_posix()
-                items = artifacts[lang].get(key)
-                if items:
-                    body_html += "\n" + artifact_section(items, lang)
-
-            if rel_src is None:
-                title = ROOT_PAGES[src.name][1]
-                switch = f"{root}en/index.html"
-                switch_label = "English"
-            else:
-                title = meta.get("title", src.stem)
-                if (CONTENT / other / rel_src).exists():
-                    switch = f"{root}{other}/{rel_html.as_posix()}"
-                else:
-                    switch = f"{root}{other}/index.html"
-                switch_label = "English" if lang == "vi" else "Tiếng Việt"
-
-            is_vi = lang == "vi"
-            page = PAGE.format(
-                lang=lang,
-                back_label="← Trang chủ" if lang == "vi" else "← Home",
-                title=html.escape(title),
-                root=root,
-                switch=switch,
-                switch_label=switch_label,
-                body=body_html,
-                github_edit=GITHUB + src.relative_to(ROOT).as_posix(),
-                footer_label="Nội dung theo CC BY-SA 4.0"
-                if is_vi
-                else "Content under CC BY-SA 4.0",
-                edit_label="Sửa trang này trên GitHub"
-                if is_vi
-                else "Edit this page on GitHub",
+        for src in base.rglob("*.md"):
+            meta, _ = parse_front(src.read_text(encoding="utf-8"))
+            if meta.get("type") != "artifact" or not meta.get("parent"):
+                continue
+            try:
+                order = int(meta.get("order", 99))
+            except ValueError:
+                order = 99
+            rel_html = src.relative_to(base).with_suffix(".html").as_posix()
+            groups[meta["parent"]].append(
+                (
+                    order,
+                    meta.get("title", src.stem),
+                    rel_html,
+                    meta.get("status", "stable"),
+                )
             )
-            dest.write_text(page, encoding="utf-8")
-            print("built", dest.relative_to(ROOT).as_posix())
+
+        def parent_title(parent):
+            index = base / parent / "index.md"
+            if index.exists():
+                meta, _ = parse_front(index.read_text(encoding="utf-8"))
+                return meta.get("title", parent)
+            return parent
+
+        total = sum(len(items) for items in groups.values())
+        drafts = sum(
+            1 for items in groups.values() for *_, status in items if status == "draft"
+        )
+        group_count = len(groups)
+
+        if is_vi:
+            heading = "Thư viện artifact"
+            intro = "Các mẫu dùng ngay, nhóm theo phương pháp, framework hoặc quy trình chứa chúng."
+            stat_labels = ("Artifact", "Bản nháp", "Nhóm")
+            kind_labels = {
+                "methods": "Phương pháp",
+                "frameworks": "Framework",
+                "workflows": "Quy trình",
+            }
+            status_labels = {
+                "draft": "Bản nháp",
+                "stable": "Ổn định",
+                "emerging": "Mới nổi",
+            }
+            open_parent_label = "Xem chi tiết nhóm"
+            footer_label, edit_label = (
+                "Nội dung theo CC BY-SA 4.0",
+                "Sửa trang này trên GitHub",
+            )
+            switch, switch_label = "../../en/artifacts/index.html", "English"
+            back_label = "← Trang chủ"
+        else:
+            heading = "Artifact library"
+            intro = "Ready-to-use templates, grouped by the method, framework, or workflow they belong to."
+            stat_labels = ("Artifacts", "Drafts", "Groups")
+            kind_labels = {
+                "methods": "Method",
+                "frameworks": "Framework",
+                "workflows": "Workflow",
+            }
+            status_labels = {
+                "draft": "Draft",
+                "stable": "Stable",
+                "emerging": "Emerging",
+            }
+            open_parent_label = "View group"
+            footer_label, edit_label = (
+                "Content under CC BY-SA 4.0",
+                "Edit this page on GitHub",
+            )
+            switch, switch_label = "../../vi/artifacts/index.html", "Tiếng Việt"
+            back_label = "← Home"
+
+        stats_html = (
+            '<div class="lib-stats">'
+            f'<div class="lib-stat"><span class="lib-stat__num">{total}</span><span class="lib-stat__label">{stat_labels[0]}</span></div>'
+            f'<div class="lib-stat"><span class="lib-stat__num">{drafts}</span><span class="lib-stat__label">{stat_labels[1]}</span></div>'
+            f'<div class="lib-stat"><span class="lib-stat__num">{group_count}</span><span class="lib-stat__label">{stat_labels[2]}</span></div>'
+            "</div>"
+        )
+
+        cards = []
+        for parent in sorted(groups, key=parent_title):
+            items = sorted(groups[parent])
+            kind_key = parent.split("/", 1)[0]
+            kind_text = kind_labels.get(kind_key, kind_key.title())
+            title = html.escape(parent_title(parent))
+            parent_href = f"../{html.escape(parent)}/index.html"
+
+            rows = []
+            for _, item_title, rel, status in items:
+                safe_status = status if status in status_labels else "stable"
+                badge_text = status_labels[safe_status]
+                rows.append(
+                    '<li class="lib-item">'
+                    f'<a class="lib-item__link" href="../{html.escape(rel)}">'
+                    f'<span class="lib-item__title">{html.escape(item_title)}</span>'
+                    f'<span class="lib-badge is-{safe_status}">{html.escape(badge_text)}</span>'
+                    "</a>"
+                    "</li>"
+                )
+
+            cards.append(
+                f'<section class="lib-card is-{html.escape(kind_key)}">'
+                '<div class="lib-card__head">'
+                '<div class="lib-card__meta">'
+                f'<span class="lib-kind is-{html.escape(kind_key)}">{html.escape(kind_text)}</span>'
+                f'<span class="lib-count">{len(items)}</span>'
+                "</div>"
+                f'<h2 class="lib-card__title"><a href="{parent_href}">{title}</a></h2>'
+                "</div>"
+                f'<ul class="lib-list">{"".join(rows)}</ul>'
+                f'<div class="lib-card__foot"><a href="{parent_href}">{open_parent_label} →</a></div>'
+                "</section>"
+            )
+
+        body = (
+            '<div class="lib-hero">'
+            f'<h1 class="lib-title">{heading}</h1>'
+            f'<p class="lib-intro">{intro}</p>'
+            f"{stats_html}"
+            "</div>"
+            f'<div class="lib-grid">{"".join(cards)}</div>'
+        )
+
+        dest = SITE / lang / "artifacts" / "index.html"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        page = PAGE.format(
+            lang=lang,
+            back_label=back_label,
+            title=html.escape(heading),
+            root="../../",
+            switch=switch,
+            switch_label=switch_label,
+            body=body,
+            github_edit=GITHUB + f"content/{lang}",
+            footer_label=footer_label,
+            edit_label=edit_label,
+        )
+        dest.write_text(page, encoding="utf-8")
+        print("built", dest.relative_to(ROOT).as_posix())
+
+    for lang in LANGS:
+        build_library(lang)
 
 
 if __name__ == "__main__":

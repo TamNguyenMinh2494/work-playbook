@@ -292,3 +292,286 @@ body {
 .back-link a:hover {
   text-decoration: underline;
 }
+
+/* Artifact Library Index */
+body:has(.lib-grid) {
+  margin: 0;
+  padding: 0;
+  background: #f5f5f7;
+}
+
+body:has(.lib-grid) .nav {
+  width: 100%;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: saturate(180%) blur(16px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+body:has(.lib-grid) .nav-inner,
+.page:has(.lib-grid) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 980px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.page:has(.lib-grid) {
+  max-width: 980px;
+}
+
+.lib-hero {
+  margin-bottom: 1.75rem;
+}
+
+.page .lib-title {
+  margin: 0;
+  font-size: clamp(2rem, 3.5vw, 2.65rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: #1d1d1f;
+}
+
+.page .lib-intro {
+  margin: 0.6rem 0 1.25rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: #6e6e73;
+  max-width: 60ch;
+}
+
+.lib-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.lib-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.lib-stat__num {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #1d1d1f;
+}
+
+.lib-stat__label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #6e6e73;
+}
+
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.lib-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-top: 3px solid #0071e3;
+  border-radius: 20px;
+  padding: 1.25rem 1.4rem 1.05rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.035);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.lib-card.is-methods {
+  border-top-color: #0071e3;
+}
+
+.lib-card.is-frameworks {
+  border-top-color: #8b33b8;
+}
+
+.lib-card.is-workflows {
+  border-top-color: #0f766e;
+}
+
+.lib-card:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.075);
+  transform: translateY(-2px);
+}
+
+.lib-card__head {
+  margin-bottom: 0.85rem;
+}
+
+.lib-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.lib-kind {
+  display: inline-block;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: #eef6ff;
+  color: #0062c4;
+}
+
+.lib-kind.is-methods {
+  background: #eef6ff;
+  color: #0062c4;
+}
+
+.lib-kind.is-frameworks {
+  background: #f5ecfb;
+  color: #7e22ce;
+}
+
+.lib-kind.is-workflows {
+  background: #e6f7f5;
+  color: #0f766e;
+}
+
+.lib-count {
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Ghi đè margin/padding mặc định của .page h2 */
+.page .lib-card__title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+}
+
+.page .lib-card__title a {
+  color: #1d1d1f;
+  text-decoration: none;
+}
+
+.page .lib-card__title a:hover {
+  color: #0062c4;
+}
+
+/* Ghi đè padding/bullet mặc định của .page ul */
+.page .lib-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  flex: 1;
+}
+
+.page .lib-item {
+  margin: 0;
+  padding: 0;
+}
+
+.page .lib-item + .lib-item {
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.page .lib-item__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 0.4rem;
+  margin: 0 -0.4rem;
+  text-decoration: none;
+  color: #1d1d1f;
+  border-radius: 10px;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.page .lib-item__link:hover {
+  background: #f5f5f7;
+  color: #0062c4;
+}
+
+.lib-item__title {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.38;
+}
+
+.lib-badge {
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lib-badge.is-draft {
+  background: #fef3c7;
+  color: #8a4b00;
+}
+
+.lib-badge.is-stable {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.lib-badge.is-emerging {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.lib-card__foot {
+  margin-top: 0.65rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  font-size: 0.8125rem;
+}
+
+.page .lib-card__foot a {
+  color: #0062c4;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page .lib-card__foot a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .lib-grid {
+    grid-template-columns: 1fr;
+  }
+}
