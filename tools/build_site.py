@@ -12,6 +12,32 @@ CONTENT = ROOT / "content"
 SITE = ROOT / "site"
 DIAGRAMS = ROOT / "diagrams"
 LANGS = ["vi", "en"]
+FAMILY_LABELS = {
+    "vi": {
+        "sequential": "Tuần tự",
+        "iterative-experimental": "Bản mẫu",
+        "iterative-risk": "Rủi ro",
+        "iterative-rapid": "Nhanh",
+        "iterative": "Lặp tiến hóa",
+        "reuse": "Tái sử dụng",
+        "agile": "Agile",
+        "flow": "Dòng chảy",
+        "operations": "Vận hành",
+        "ai": "AI / Agentic",
+    },
+    "en": {
+        "sequential": "Sequential",
+        "iterative-experimental": "Experimental",
+        "iterative-risk": "Risk-driven",
+        "iterative-rapid": "Rapid",
+        "iterative": "Iterative",
+        "reuse": "Reuse",
+        "agile": "Agile",
+        "flow": "Flow",
+        "operations": "Operations",
+        "ai": "AI / Agentic",
+    },
+}
 GITHUB = "https://github.com/TamNguyenMinh2494/work-playbook/blob/main/"
 
 # File ở thư mục gốc được đưa vào site. Liên kết tới chúng đi vào site, không ra GitHub.
@@ -37,6 +63,7 @@ PAGE = """<!doctype html>
 <a href="{switch}">{switch_label}</a>
 </div></header>
 <main class="page">
+<p class="back-link"><a href="{root}index.html#catalog">{back_label}</a></p>
 {body}
 </main>
 <footer class="foot">{footer_label} · <a href="{github_edit}">{edit_label}</a></footer>
@@ -192,13 +219,16 @@ def make_meta_bar(meta, src, lang):
     """Tạo cụm pill Apple + chỗ nhúng animation cho trang method."""
     if meta.get("type") != "method":
         return ""
+    family_key = meta.get("family", "")
+    family_label = FAMILY_LABELS.get(lang, {}).get(family_key, family_key)
     pills = [
         f'<span class="pill">#{html.escape(meta.get("order", ""))}</span>',
         f'<span class="pill accent">{html.escape(meta.get("period", ""))}</span>',
-        f'<span class="pill">{html.escape(meta.get("family", ""))}</span>',
+        f'<span class="pill">{html.escape(family_label)}</span>',
     ]
     if meta.get("status") == "emerging":
-        pills.append('<span class="pill emerging">emerging</span>')
+        em_label = "Đang phát triển" if lang == "vi" else "Emerging"
+        pills.append(f'<span class="pill emerging">{em_label}</span>')
     slug = src.parent.name
     return (
         '<div class="meta-bar">' + "".join(pills) + "</div>\n"
@@ -215,7 +245,6 @@ def build():
             shutil.rmtree(out_dir)
         other = "en" if lang == "vi" else "vi"
 
-        # (file nguồn, đường dẫn HTML tương đối, đường dẫn nguồn tương đối trong content/)
         jobs = []
         for src in (CONTENT / lang).rglob("*.md"):
             rel_src = src.relative_to(CONTENT / lang)
@@ -272,6 +301,7 @@ def build():
                 root=root,
                 switch=switch,
                 switch_label=switch_label,
+                back_label="← Quay lại danh sách" if is_vi else "← Back to catalog",
                 body=page_body,
                 github_edit=GITHUB + src.relative_to(ROOT).as_posix(),
                 footer_label="Nội dung theo CC BY-SA 4.0"
@@ -284,7 +314,6 @@ def build():
             dest.write_text(page, encoding="utf-8")
             print("built", dest.relative_to(ROOT).as_posix())
 
-    # Sau khi build xong cả vi và en: sắp xếp và xuất assets/methods.json
     for lang in LANGS:
         catalog[lang].sort(key=lambda x: x["order"])
 
@@ -295,7 +324,6 @@ def build():
     )
     print("built site/assets/methods.json")
 
-    # Copy thư mục diagrams/ sang site/diagrams/
     if DIAGRAMS.exists():
         out_diag = SITE / "diagrams"
         if out_diag.exists():

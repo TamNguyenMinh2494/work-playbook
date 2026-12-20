@@ -280,3 +280,15 @@ body {
   color: #0071e3;
   text-decoration: none;
 }
+.back-link {
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+.back-link a {
+  color: #0071e3;
+  text-decoration: none;
+  font-weight: 500;
+}
+.back-link a:hover {
+  text-decoration: underline;
+}

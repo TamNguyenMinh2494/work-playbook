@@ -15,7 +15,7 @@
       hero_cta_secondary: "Mở phòng mô phỏng",
       era1_short: "Tuần tự và kiểm tra",
       era2_short: "Lặp và quản trị rủi ro",
-      era3_short: "Linh hoạt và dòng chảy",
+      era3_short: "Agile và dòng chảy",
       era4_short: "Tự động hóa và AI",
       chooser_title: "Chọn mô hình theo tình huống dự án",
       chooser_sub:
@@ -47,6 +47,7 @@
       all_families: "Tất cả",
       open_sections: "Đọc 7 mục",
       problem_label: "Vấn đề cũ:",
+      emerging_label: "Đang phát triển",
       modal_emerging:
         "Phương pháp đang thay đổi nhanh và chưa có chuẩn chung duy nhất.",
       modal_full_article: "Đọc bài đầy đủ",
@@ -107,6 +108,7 @@
       all_families: "All",
       open_sections: "Read 7 sections",
       problem_label: "Prior problem:",
+      emerging_label: "Emerging",
       modal_emerging:
         "This method is changing rapidly and does not yet have a single shared standard.",
       modal_full_article: "Read full article",
@@ -442,7 +444,7 @@
     {
       order: 7,
       slug: "product-line",
-      name: "Software Product Line",
+      name: "Product Line",
       period: "1990s",
       family: "reuse",
       status: "stable",
@@ -624,7 +626,7 @@
     {
       order: 12,
       slug: "devops",
-      name: "DevOps & CI/CD",
+      name: "DevOps và CI/CD",
       period: "2009",
       family: "operations",
       status: "stable",
@@ -782,7 +784,7 @@
             </div>
             <p class="text-[13px] text-[#6e6e73]">${lang === "vi" ? era.descVi : era.descEn}</p>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 ${items.length === 4 ? "lg:grid-cols-2" : "lg:grid-cols-3"} gap-4">
             ${items
               .map((m) => {
                 const fam = FAMILIES[m.family];
@@ -794,7 +796,7 @@
                           <span class="w-2 h-2 rounded-full" style="background:${fam.color}"></span>
                           ${m.period}
                         </span>
-                        ${m.status === "emerging" ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">emerging</span>' : ""}
+                        ${m.status === "emerging" ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${t("emerging_label")}</span>` : ""}
                       </div>
                       <h4 class="text-[17px] font-extrabold text-[#1d1d1f]">${m.name}</h4>
                       <p class="text-[12.5px] text-[#6e6e73] mt-2 leading-relaxed">
@@ -832,7 +834,7 @@
       if (!famOk) return false;
       if (!q) return true;
       const hay =
-        `${m.name} ${m.period} ${m.painVi} ${m.painEn} ${m.ideaVi} ${m.ideaEn}`.toLowerCase();
+        `${m.name}${m.period} ${m.painVi}${m.painEn} ${m.ideaVi}${m.ideaEn}`.toLowerCase();
       return hay.includes(q);
     });
 
@@ -875,15 +877,15 @@
     famEl.textContent = lang === "vi" ? fam.labelVi : fam.labelEn;
     famEl.style.background = fam.bg;
     famEl.style.color = fam.color;
-    document
-      .getElementById("m-emerging")
-      .classList.toggle("hidden", m.status !== "emerging");
+    const emEl = document.getElementById("m-emerging");
+    emEl.textContent = t("emerging_label");
+    emEl.classList.toggle("hidden", m.status !== "emerging");
     document.getElementById("m-title").textContent = m.name;
 
     const closeBtn = document.getElementById("modal-close");
     if (closeBtn) {
       closeBtn.className =
-        "w-9 h-9 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] font-bold flex items-center justify-center transition cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]";
+        "w-9 h-9 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] flex items-center justify-center transition cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]";
     }
 
     const artifactsRaw = lang === "vi" ? m.artifactVi : m.artifactEn;
@@ -912,13 +914,11 @@
       <div class="space-y-4">
         ${m.status === "emerging" ? `<div class="rounded-xl px-3.5 py-2 bg-amber-50 border border-amber-200 text-[12.5px] text-amber-900">${t("modal_emerging")}</div>` : ""}
 
-        <!-- Tầng 1: Điểm nhấn chính (Đọc trong 2 giây) -->
         <section class="rounded-2xl bg-[#eef6ff] border border-[#0071e3]/15 p-5">
           <div class="text-[11px] font-bold uppercase tracking-wider text-[#0071e3] mb-1.5">3. ${titles[2]}</div>
           <p class="text-[16px] sm:text-[17px] font-semibold text-[#1d1d1f] leading-[1.55] max-w-[65ch]">${lang === "vi" ? m.ideaVi : m.ideaEn}</p>
         </section>
 
-        <!-- Tầng 2: Ra quyết định nhanh (Nên dùng vs Không nên dùng) -->
         <section>
           <div class="text-[11px] font-bold uppercase tracking-wider text-[#6e6e73] mb-2.5">5. ${titles[4]}</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -939,7 +939,6 @@
           </div>
         </section>
 
-        <!-- Tầng 3: Bối cảnh, nỗi đau, ví dụ, artifact và giới hạn -->
         <section class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4 border-t border-black/[0.07]">
           <div>
             <div class="text-[11px] font-bold uppercase tracking-wider text-[#6e6e73] mb-1">2. ${titles[1]}</div>
@@ -973,6 +972,7 @@
     modal.classList.remove("hidden");
     modal.classList.add("flex");
   }
+
   function closeModal() {
     const modal = document.getElementById("detail-modal");
     if (!modal) return;
@@ -1079,7 +1079,7 @@
         return;
       }
 
-      if (e.target.id === "modal-close" || e.target.id === "detail-modal") {
+      if (e.target.closest("#modal-close") || e.target.id === "detail-modal") {
         closeModal();
       }
     });
