@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../../assets/js/init.js"></script>
+<title>Biên bản Retrospective · Work Playbook</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../../index.html">Work Playbook</a>
+<a href="../../../../en/methods/scrum/artifacts/retrospective.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../../index.html#catalog">← Trang chủ</a></p>
+<h1>Biên bản Retrospective</h1>
+<p>Biên bản Retrospective ghi lại những gì nhóm đã nhìn lại sau một sprint, và các hành động cải tiến được chọn để làm trong sprint tiếp theo. Mục tiêu là cải thiện cách làm việc, không phải tìm người có lỗi.</p>
+<p>Scrum Master điều phối buổi họp. Toàn bộ nhóm tham gia, bao gồm Product Owner.</p>
+<h2>Khi nào dùng</h2>
+<ul><li>Vào cuối mỗi sprint, sau Sprint Review và trước khi bắt đầu sprint mới.</li><li>Khi nhóm gặp một vấn đề lặp đi lặp lại và cần thảo luận có kết quả.</li></ul>
+<h2>Nguyên tắc</h2>
+<ul><li>Tập trung vào quy trình, công cụ và cách phối hợp, không vào cá nhân.</li><li>Giới hạn số hành động. Chọn một đến hai hành động có thể làm được trong một sprint.</li><li>Mỗi hành động phải có người phụ trách và thời hạn.</li><li>Đầu buổi sau phải xem lại hành động của buổi trước.</li></ul>
+<h2>Mẫu biên bản</h2>
+<pre><code>Sprint: ___
+Ngày: ___
+Người điều phối: ___
+Người tham gia: ___
+
+1. Điều tốt đã diễn ra
+- ___
+- ___
+
+2. Điều chưa tốt, cần cải thiện
+- ___
+- ___
+
+3. Ý tưởng cải tiến
+- ___
+- ___
+
+4. Hành động được chọn cho sprint tới
+| Hành động | Lý do | Người phụ trách | Hạn | Kết quả đo được |
+|---|---|---|---|---|
+| ___ | ___ | ___ | ___ | ___ |
+
+5. Xem lại hành động của sprint trước
+| Hành động | Đã làm? | Kết quả |
+|---|---|---|
+| ___ | Có / Không / Một phần | ___ |</code></pre>
+<h2>Gợi ý câu hỏi để mở đầu thảo luận</h2>
+<ul><li>Sprint này, điều gì làm chúng ta thấy tự hào?</li><li>Điều gì khiến công việc chậm lại hoặc bị chặn?</li><li>Nếu được làm lại một việc trong sprint này, ta sẽ làm khác đi điều gì?</li><li>Có điều gì nhóm đang làm mà không ai còn nhớ vì sao?</li></ul>
+<p>Có thể dùng kỹ thuật &quot;5 Whys&quot; khi một vấn đề lặp lại: hỏi &quot;vì sao&quot; liên tiếp để tìm nguyên nhân gốc, dừng khi tìm được điều có thể thay đổi.</p>
+<h2>Ví dụ điền sẵn</h2>
+<pre><code>Sprint: 4
+Ngày: 2026-11-14
+Người điều phối: Scrum Master
+Người tham gia: 5 người gồm Product Owner, 3 developers, 1 tester
+
+1. Điều tốt đã diễn ra
+- Bộ test tự động bắt được lỗi tính giá trước khi lên staging
+
+2. Điều chưa tốt, cần cải thiện
+- Yêu cầu mới đến giữa sprint, không có chỗ để đưa vào
+- Review code mất hai ngày vì chỉ một người có thời gian
+
+3. Ý tưởng cải tiến
+- Để sẵn một phần sprint cho việc phát sinh
+- Mỗi tuần hai người cùng review, không chờ một người
+
+4. Hành động được chọn cho sprint tới
+| Hành động | Lý do | Người phụ trách | Hạn | Kết quả đo được |
+|---|---|---|---|---|
+| Đặt 15% sức làm việc cho yêu cầu phát sinh | Yêu cầu giữa sprint làm đổ kế hoạch | Scrum Master | Sprint 5 bắt đầu | Số yêu cầu phát sinh không kế hoạch giảm |
+| Luân phiên hai người review mỗi ngày | Review bị dồn vào một người | Tech lead | Cuối tuần này | Thời gian chờ review dưới một ngày |
+
+5. Xem lại hành động của sprint trước
+| Hành động | Đã làm? | Kết quả |
+|---|---|---|
+| Viết thêm test cho module thanh toán | Một phần | Đã có test cho luồng chính, còn thiếu luồng hoàn tiền |</code></pre>
+<h2>Dấu hiệu biên bản có giá trị</h2>
+<ul><li>Hành động có người phụ trách và thời hạn cụ thể.</li><li>Buổi sau có xem lại hành động của buổi trước.</li><li>Có ít nhất một thay đổi nhỏ thật sự được làm, không chỉ ghi lại.</li></ul>
+<h2>Lỗi thường gặp</h2>
+<ul><li>Ghi quá nhiều hành động, không ai làm được.</li><li>Hành động mơ hồ như &quot;giao tiếp tốt hơn&quot;, không biết làm gì và đo ở đâu.</li><li>Biên bản được viết xong rồi bỏ vào ngăn kéo, không ai đọc lại.</li><li>Buổi họp biến thành nơi quy lỗi cá nhân.</li></ul>
+<h2>Liên kết</h2>
+<ul><li>Quy trình sprint và các sự kiện: <a href="../index.html">Scrum</a></li><li>Tiêu chí hoàn thành chung: <a href="../../../frameworks/agile/artifacts/definition-of-done.html">Definition of Done</a></li></ul>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/scrum/artifacts/retrospective.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../../assets/js/init.js"></script>
+<title>Review Checklist for Agent-Generated Code · Work Playbook</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../../index.html">Work Playbook</a>
+<a href="../../../../vi/methods/agentic-sdlc/artifacts/review-checklist.html">Tiếng Việt</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../../index.html#catalog">← Home</a></p>
+<h1>Review Checklist for Agent-Generated Code</h1>
+<p>This checklist keeps only the items specific to code produced by an agent. The items that apply to any code review are in the <a href="../../../workflows/code-review/artifacts/code-review-checklist.html">Code review checklist</a>. When reviewing agent-generated code, use both.</p>
+<p>The reason for separate items: agents fail in ways people do not. An agent may change a test so it passes, drift from the specification while looking plausible, or confidently explain a wrong decision.</p>
+<h2>When to use it</h2>
+<ul><li>When an agent has written or changed a significant part of the change.</li><li>For large changes, read the sensitive parts directly, not just rely on the checklist.</li></ul>
+<h2>Agent-specific checklist</h2>
+<p><strong>Against the specification</strong></p>
+<ul><li>[ ] The specification and acceptance criteria were written before the agent started</li><li>[ ] The agent did not add features outside the specification</li><li>[ ] Assumptions the agent made are recorded, and the owner has confirmed them</li></ul>
+<p><strong>Tests</strong></p>
+<ul><li>[ ] No test was changed to pass when the code was wrong. If a test changed, there is a clear reason</li><li>[ ] Tests check real behavior, not only that a function returns some value</li><li>[ ] Tests were confirmed as matching the specification by a person, not only written and checked by the agent</li></ul>
+<p><strong>Decisions made by the agent</strong></p>
+<ul><li>[ ] Important decisions (choice of library, data structure, error handling) are recorded with their reasons</li><li>[ ] The reviewer understands and accepts each decision, not just that the code runs</li></ul>
+<p><strong>Scope of change</strong></p>
+<ul><li>[ ] The change does not spread into parts outside the specification</li><li>[ ] If the change is too large to read in full, the reviewer asked for it to be split before reviewing</li></ul>
+<p><strong>Sensitive parts</strong></p>
+<ul><li>[ ] Logic involving money, trading decisions, or important financial figures was read line by line</li><li>[ ] Safety conditions (stop thresholds, risk limits) were not dropped or loosened by the agent</li></ul>
+<h2>Review record template</h2>
+<pre><code>Change: ___
+Reviewer: ___
+Date: ___
+
+Read directly: ___ (list the files or functions)
+Result: Approved / Approved with conditions / Rejected
+Required changes before merge:
+- ___
+
+Questions to send back to the agent:
+- ___</code></pre>
+<h2>Worked example</h2>
+<pre><code>Change: Add a filter that pauses orders during major news events for the trading bot
+Reviewer: ___
+Date: 2026-12-10
+
+Read directly: the threshold check, the function that decides whether to open an order, the news source configuration
+Result: Approved with conditions
+Required changes before merge:
+- When the news source returns no data, the filter treats it as no event and allows orders. It must pause orders and write a log entry instead.
+
+Questions to send back to the agent:
+- Why was UTC chosen to compare event times? Does it need to match the trading session time?</code></pre>
+<h2>Common mistakes</h2>
+<ul><li>Accepting a test that was changed to pass, without asking why.</li><li>Trusting that the code is correct because the agent explained that it is.</li><li>Merging a large change in one go, so the reviewer can no longer focus.</li></ul>
+<h2>Links</h2>
+<ul><li>The Agentic SDLC method: <a href="../index.html">Agentic SDLC</a></li><li>The general checklist: <a href="../../../workflows/code-review/artifacts/code-review-checklist.html">Code review checklist</a></li><li>The review process: <a href="../../../workflows/code-review/index.html">Code review through pull requests</a></li></ul>
+</main>
+<footer class="foot">Content under CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/en/methods/agentic-sdlc/artifacts/review-checklist.md">Edit this page on GitHub</a></footer>
+<script src="../../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

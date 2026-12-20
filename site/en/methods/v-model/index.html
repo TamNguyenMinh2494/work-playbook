@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/js/init.js"></script>
+<title>V-Model · Work Playbook</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../index.html">Work Playbook</a>
+<a href="../../../vi/methods/v-model/index.html">Tiếng Việt</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../index.html#catalog">← Home</a></p>
+<div class="meta-bar"><span class="pill">#3</span><span class="pill accent">1980s</span><span class="pill">Sequential</span></div>
+<div class="diagram-slot" data-lab="v-model" data-lang="en"></div>
+<h1>V-Model</h1>
+<h2>Background</h2>
+<p>The V-Model is a way of presenting Waterfall that stresses that each design stage has a matching testing stage. In practice it is widely used on projects with strict testing requirements.</p>
+<h2>Problem it solves</h2>
+<p>With plain Waterfall, testing is often planned late and begins only after the code is written. People find it hard to know how each layer of design will be checked.</p>
+<h2>Core principles</h2>
+<ul><li>The left branch goes down through the specification and design stages, from requirements to detailed design.</li><li>The right branch goes up through testing, from module testing to system testing and acceptance.</li><li>Each layer on the left has a matching layer on the right: requirements are checked by acceptance testing, architecture design by integration testing, and detailed design by unit testing.</li><li>Test cases are written as soon as the matching design document exists, not at the end.</li></ul>
+<h2>Artifacts</h2>
+<ul><li>Specification documents at each layer on the left</li><li>Test plans and test cases at each layer on the right, written in parallel with the specifications</li><li>A traceability matrix linking requirements to test cases</li></ul>
+<h2>When to use it</h2>
+<ul><li>The system must show that every requirement has been tested, for example medical, financial, or aviation software.</li><li>The testing team works alongside the design team and needs clear information from an early stage.</li></ul>
+<h2>When not to use it</h2>
+<ul><li>Small teams whose requirements change constantly and who have no need for strict traceability. The traceability matrix then costs more effort than it returns.</li></ul>
+<h2>Example from a real project</h2>
+<p>An automated trading bot. Risk-management requirements, such as a maximum loss per day, are mapped to unit test cases for the risk module, integration tests for the path from signal to order, and system tests using backtests on historical data. Every rule can be traced to a specific test.</p>
+<h2>Limits and what comes next</h2>
+<p>The V-Model is still a sequential model. It makes testing better planned, but it does not solve the problem of changing requirements. That is why iterative models such as <a href="../iterative/index.html">Iterative</a> and <a href="../../frameworks/agile/index.html">Agile</a> appeared, with testing built into every cycle from the start.</p>
+<hr>
+<p><strong>References:</strong> IPA / ITSS Vietnam, <em>FE Textbook Vol.2 – IT Strategy &amp; Management</em>, Chapter 4, section 2-1-1(1), Figure 4-6.</p>
+</main>
+<footer class="foot">Content under CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/en/methods/v-model/index.md">Edit this page on GitHub</a></footer>
+<script src="../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

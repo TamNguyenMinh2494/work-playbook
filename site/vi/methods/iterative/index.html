@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/js/init.js"></script>
+<title>Iterative (Incremental và Evolution) · Work Playbook</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../index.html">Work Playbook</a>
+<a href="../../../en/methods/iterative/index.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../index.html#catalog">← Trang chủ</a></p>
+<div class="meta-bar"><span class="pill">#6</span><span class="pill accent">1990s</span><span class="pill">Lặp tiến hóa</span></div>
+<div class="diagram-slot" data-lab="iterative" data-lang="vi"></div>
+<h1>Iterative</h1>
+<h2>Bối cảnh ra đời</h2>
+<p>Khi phần mềm trở nên quá lớn để làm trong một lần, và yêu cầu thay đổi nhanh hơn chu kỳ Waterfall, các nhóm cần cách giao sản phẩm sớm hơn và thường xuyên hơn. Iterative là tên chung cho các cách làm lặp lại những giai đoạn thiết kế, phát triển và kiểm thử nhiều lần.</p>
+<h2>Nỗi đau cần giải quyết</h2>
+<p>Làm theo một lần cho toàn bộ hệ thống khiến người dùng phải đợi lâu mới dùng được gì. Nếu có vấn đề về thiết kế, nó chỉ lộ ra khi đã quá muộn để sửa.</p>
+<h2>Nguyên lý cốt lõi</h2>
+<p>Iterative có hai hướng chính, cần phân biệt rõ.</p>
+<p><strong>Incremental (tăng dần theo chức năng).</strong> Phần mềm được chia thành nhiều chức năng độc lập. Mỗi chức năng được phát triển, kiểm thử và phát hành riêng. Sau mỗi lần phát hành, hệ thống có thêm một phần chức năng mới, và các phần cũ vẫn giữ nguyên.</p>
+<p><strong>Evolution (tiến hoá).</strong> Nhóm bắt đầu với một phiên bản có phạm vi chức năng hẹp, sau đó liên tục bổ sung cải tiến qua nhiều vòng. Khác với Incremental, phần đã làm có thể bị viết lại khi yêu cầu thay đổi.</p>
+<p>Spiral thường được coi là một dạng đặc biệt của Iterative, với yếu tố đánh giá rủi ro ở mỗi vòng.</p>
+<h2>Artifact đi kèm</h2>
+<ul><li>Danh sách chức năng và thứ tự phát hành</li><li>Tài liệu thiết kế được cập nhật qua từng vòng</li><li>Bản phát hành (release) có số phiên bản rõ ràng</li><li>Ghi chú các thay đổi giữa các vòng</li></ul>
+<h2>Khi nào nên dùng</h2>
+<ul><li>Hệ thống lớn cần đưa một phần vào sử dụng sớm.</li><li>Người dùng có thể dùng được từng phần độc lập để phản hồi.</li><li>Chọn Incremental khi các chức năng ít phụ thuộc nhau. Chọn Evolution khi nhóm đã biết hướng đi chung nhưng chưa rõ chi tiết cuối cùng.</li></ul>
+<h2>Khi nào không nên dùng</h2>
+<ul><li>Các chức năng phụ thuộc chặt chẽ vào nhau, khiến việc phát hành từng phần không có ý nghĩa với người dùng.</li><li>Nhóm không có cơ chế kiểm thử hồi quy, vì mỗi vòng mới có thể làm hỏng phần cũ mà không ai biết.</li></ul>
+<h2>Ví dụ trong dự án thật</h2>
+<p>Một ứng dụng đặt hàng cho cửa hàng nhỏ. Incremental: vòng 1 là đặt hàng và thanh toán tiền mặt, vòng 2 thêm chuyển khoản, vòng 3 thêm quản lý kho. Mỗi vòng đưa vào dùng thật và các chức năng đã có không bị viết lại. Evolution: nếu chủ quán chưa chắc cần quản lý kho hay không, nhóm bắt đầu từ một màn hình đặt hàng đơn giản và cải tiến dần theo phản hồi.</p>
+<h2>Giới hạn và mốc tiếp theo</h2>
+<p>Iterative cần kỷ luật về kiểm thử hồi quy và quản lý phiên bản, nếu không chất lượng sẽ giảm qua từng vòng. Khi các vòng được rút ngắn xuống còn vài tuần và đi kèm các sự kiện cố định, người ta tiến tới <a href="../../frameworks/agile/index.html">Agile</a> và <a href="../scrum/index.html">Scrum</a>. Mối quan hệ với Prototyping và Spiral xem tại <a href="../prototyping/index.html">Prototyping</a> và <a href="../spiral/index.html">Spiral</a>.</p>
+<hr>
+<p><strong>Tham khảo:</strong> IPA / ITSS Việt Nam, <em>FE Textbook Vol.2 – IT Strategy &amp; Management</em>, Chương 4, mục 2-1-1(6).</p>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/iterative/index.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

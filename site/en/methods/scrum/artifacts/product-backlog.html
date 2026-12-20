@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../../assets/js/init.js"></script>
+<title>Product Backlog · Work Playbook</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../../index.html">Work Playbook</a>
+<a href="../../../../vi/methods/scrum/artifacts/product-backlog.html">Tiếng Việt</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../../index.html#catalog">← Home</a></p>
+<h1>Product Backlog</h1>
+<p>The Product Backlog is the ordered list of everything the product needs. Items at the top are the next to be done and are described in the most detail. Items at the bottom are vague and may change a lot.</p>
+<p>The Product Owner is accountable for the backlog. Developers can propose new items and estimate effort.</p>
+<h2>When to use it</h2>
+<ul><li>At the start of a Scrum product, to collect every idea in one place.</li><li>Before each Sprint Planning, to choose work for the next sprint.</li><li>When a new request arrives, to compare it with existing work before adding it.</li></ul>
+<h2>Structure of a backlog item</h2>
+<p>Each item should have these fields:</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Meaning</th><th>Note</th></tr></thead><tbody><tr><td>ID</td><td>Identifier that does not change</td><td>For example PB-012</td></tr><tr><td>Title</td><td>Short description of one specific piece of work</td><td>Start with a verb, for example &quot;Let customers choose a booking time&quot;</td></tr><tr><td>User story</td><td>Who needs what and why</td><td>Format: &quot;As a [role], I want [action], so that [outcome]&quot;</td></tr><tr><td>Acceptance criteria</td><td>Conditions under which the item counts as correct</td><td>Three to five lines, checkable by observation</td></tr><tr><td>Estimate</td><td>Relative effort</td><td>Use relative units such as story points, not hours</td></tr><tr><td>Priority</td><td>Position in the list</td><td>Only one order; no two items share priority 1</td></tr><tr><td>Status</td><td>Not started, in progress, done</td><td>Update when it changes</td></tr></tbody></table></div>
+<h2>Template</h2>
+<pre><code>ID: PB-___
+Title: ___
+
+User story:
+As a ___, I want ___, so that ___.
+
+Acceptance criteria:
+- [ ] ___
+- [ ] ___
+- [ ] ___
+
+Estimate: ___ points
+Priority: ___
+Status: Not started / In progress / Done
+Notes: ___</code></pre>
+<h2>Ordering rules</h2>
+<ol><li>The highest-priority item must be clear enough to start in the next sprint.</li><li>Items in the middle must be clarified before they enter a sprint.</li><li>Items at the bottom can stay vague, but must be reviewed regularly.</li><li>No item should remain unclear for more than two sprints. Clarify it or remove it.</li></ol>
+<h2>Worked example</h2>
+<pre><code>ID: PB-012
+Title: Let customers choose a booking time
+
+User story:
+As a customer, I want to see the free time slots for the day, so that I can pick a time that fits my schedule.
+
+Acceptance criteria:
+- [ ] Time slots from 10:00 to 21:00 are shown, each 30 minutes long
+- [ ] Booked slots appear faded and cannot be selected
+- [ ] Selecting a slot moves the customer to the contact details step
+
+Estimate: 5 points
+Priority: 3
+Status: Not started
+Notes: The owner wants to see free tables per floor, tracked in PB-018.</code></pre>
+<h2>Signs of a healthy backlog</h2>
+<ul><li>The top of the backlog has items detailed enough to start immediately.</li><li>Every item has acceptance criteria, not just a title.</li><li>The order changes when new information arrives, and people understand why.</li><li>Older items are reviewed or removed, not forgotten.</li></ul>
+<h2>Common mistakes</h2>
+<ul><li>The backlog is a long list of ideas that nobody is responsible for ordering.</li><li>Items are written as technical tasks (&quot;refactor module X&quot;) without saying what users gain. If the technical work is needed, state which goal it serves.</li><li>Acceptance criteria are vague, such as &quot;the design looks good&quot;, and cannot be checked.</li><li>A high-priority item stays unclear, so the sprint drags on.</li></ul>
+<h2>Links</h2>
+<ul><li>How the backlog is used in a sprint: <a href="../index.html">Scrum</a></li><li>Shared definition of done: <a href="../../../frameworks/agile/artifacts/definition-of-done.html">Definition of Done</a></li></ul>
+</main>
+<footer class="foot">Content under CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/en/methods/scrum/artifacts/product-backlog.md">Edit this page on GitHub</a></footer>
+<script src="../../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

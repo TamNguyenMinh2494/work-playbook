@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/js/init.js"></script>
+<title>Agentic SDLC (AI-native) · Work Playbook</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../index.html">Work Playbook</a>
+<a href="../../../vi/methods/agentic-sdlc/index.html">Tiếng Việt</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../index.html#catalog">← Home</a></p>
+<div class="meta-bar"><span class="pill">#13</span><span class="pill accent">2025</span><span class="pill">AI / Agentic</span><span class="pill emerging">Emerging</span></div>
+<div class="diagram-slot" data-lab="agentic-sdlc" data-lang="en"></div>
+<h1>Agentic SDLC (AI-native)</h1>
+<blockquote><p><strong>Status:</strong> emerging. This is an approach that is being tested and debated, and there is no shared standard yet. What follows summarises what has been clearly observed, and marks where the content is still a matter of opinion.</p></blockquote>
+<h2>Background</h2>
+<p>From around 2023, AI assistance for writing code, such as suggestions and generated snippets on request, became common. By 2025, tools began moving toward agents: instead of suggesting one line at a time, an agent receives a goal, breaks it into steps, runs commands, reads test results, and corrects itself. This changes where humans sit in the development life cycle.</p>
+<h2>Problem it solves</h2>
+<p>Writing code faster does not automatically mean delivering correct and stable software. As the volume of change grows, review, testing, and clear specification become the bottlenecks. The 2025 DORA report from Google, based on a survey of nearly 5,000 technology professionals, found that AI is now widely used (about 90%) and is linked to higher delivery throughput, but also to more instability in systems. Most users report higher productivity, yet around 30% still have little or no trust in the code AI produces.</p>
+<h2>Core principles</h2>
+<p>These principles are commonly discussed in the emerging approach:</p>
+<ul><li><strong>The specification is the main input.</strong> Instead of writing code, the person writes a goal, constraints, and acceptance criteria clear enough for an agent to check its result against. A weak specification produces wrong code with confidence.</li><li><strong>Plan before doing.</strong> The agent, or the person, lays out the steps first, and a human approves the plan before code is written, especially for large changes.</li><li><strong>Tests are the feedback mechanism.</strong> The agent reads test results and corrects itself. The quality of the tests therefore determines the quality of the output, so tests should be written or approved by people.</li><li><strong>Review by outcome and by risk.</strong> When too many lines change to read every one, the reviewer focuses on behaviour, edge cases, sensitive parts (security, data, money), and places where the agent appears to drift.</li><li><strong>Continuous integration is a precondition.</strong> DORA 2025 shows that AI amplifies an organisation&#x27;s existing strengths and weaknesses. Teams with CI/CD, disciplined review, and loosely coupled architecture benefit most. Teams with tightly coupled systems and slow processes benefit little.</li></ul>
+<h2>Artifacts</h2>
+<ul><li>A specification (spec) with acceptance criteria and constraints that must not be violated</li><li>A plan of steps, written by the agent or the person, which can be approved before execution</li><li>An automated test suite, which tells the agent whether it is right or wrong</li><li>A review checklist emphasising sensitive areas and common failure points</li><li>Decision notes explaining why a change was accepted or rejected</li></ul>
+<h2>When to use it</h2>
+<ul><li>The team already has automated tests and CI/CD, so the agent&#x27;s results can be verified quickly.</li><li>The work can be described by a clear goal and checked objectively, for example transforming data, writing more tests, refactoring, or adding a feature with a written specification.</li><li>The people involved are experienced enough to judge code, since review remains the responsibility of humans.</li></ul>
+<h2>When not to use it</h2>
+<ul><li>No automated tests. The agent will report success without anything to check it against.</li><li>Work that involves business or ethical decisions, or depends on context that a specification cannot capture.</li><li>Sensitive systems (money, personal data, safety) without a knowledgeable human reviewer. The agent does not bear responsibility for the consequences.</li><li>Beginners who cannot yet read code. They may accept results that look right but are wrong in substance, and not notice.</li></ul>
+<h2>Example from a real project</h2>
+<p>A trading bot needs a news filter that pauses new orders when a major event happens. The person writes a specification covering the data source, the trigger threshold, the behaviour when data is missing, and the acceptance criterion: the backtest results must not change over periods without events. The agent proposes a three-step plan. The person approves the plan, the agent writes the code and tests, and then runs the backtest. When the first test fails because timezone handling is wrong, the agent corrects it. The parts dealing with capital management and entry conditions are reviewed line by line by the person before merging.</p>
+<h2>Limits and what comes next</h2>
+<p>Current figures on productivity and quality come from surveys and are not yet fully independent measurements, so they should be read with care. The tools and frameworks change quickly, so this entry will need regular updates. As a method, Agentic SDLC inherits principles from <a href="../xp/index.html">TDD in XP</a>, <a href="../devops/index.html">CI/CD in DevOps</a>, and the flow-based measurement thinking in <a href="../lean/index.html">Lean</a>.</p>
+<hr>
+<p><strong>References:</strong> DORA (Google Cloud), <em>State of AI-assisted Software Development 2025</em> (September 2025); InfoQ, summary article on the DORA 2025 report (2026).</p>
+<h2>Artifacts</h2>
+<ul><li><a href="artifacts/review-checklist.html">Review Checklist for Agent-Generated Code</a></li></ul>
+</main>
+<footer class="foot">Content under CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/en/methods/agentic-sdlc/index.md">Edit this page on GitHub</a></footer>
+<script src="../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

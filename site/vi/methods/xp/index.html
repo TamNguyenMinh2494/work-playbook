@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/js/init.js"></script>
+<title>XP (Extreme Programming) · Work Playbook</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../index.html">Work Playbook</a>
+<a href="../../../en/methods/xp/index.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../index.html#catalog">← Trang chủ</a></p>
+<div class="meta-bar"><span class="pill">#9</span><span class="pill accent">1990s</span><span class="pill">Agile</span></div>
+<div class="diagram-slot" data-lab="xp" data-lang="vi"></div>
+<h1>XP (Extreme Programming)</h1>
+<h2>Bối cảnh ra đời</h2>
+<p>XP được Kent Beck và các cộng sự phát triển vào cuối những năm 1990, trong một dự án có yêu cầu thay đổi liên tục. Khác với Scrum, vốn tập trung vào cách tổ chức công việc, XP tập trung vào cách viết code và kiểm thử hằng ngày, vì đó là nơi nhóm kiểm soát được thay đổi nhiều nhất.</p>
+<h2>Nỗi đau cần giải quyết</h2>
+<p>Code càng lâu càng khó sửa khi yêu cầu thay đổi. Lỗi chỉ được phát hiện khi tích hợp cuối cùng. Và thiết kế thường quá phức tạp cho những yêu cầu chưa xảy ra.</p>
+<h2>Nguyên lý cốt lõi</h2>
+<p>XP là một tập các thực hành kỹ thuật làm việc cùng nhau. Sách FE mô tả bốn thực hành chính:</p>
+<ul><li><strong>Test-driven development (TDD)</strong>: viết test trước, sau đó viết code để test chạy qua. Test trước giúp làm rõ yêu cầu và giữ thiết kế đơn giản.</li><li><strong>Pair programming</strong>: hai người cùng làm một việc trên một máy. Một người viết, người kia kiểm tra và góp ý, rồi đổi vai. Việc review được thực hiện liên tục, không đợi đến cuối.</li><li><strong>Refactoring</strong>: cải thiện cấu trúc code mà không làm thay đổi hành vi bên ngoài. Đây là việc làm thường xuyên, không chờ đến khi code đã rối.</li><li><strong>Thiết kế đơn giản và phản hồi liên tục</strong>: chỉ làm đúng những gì yêu cầu hiện tại cần, và thường xuyên tích hợp để phát hiện vấn đề sớm.</li></ul>
+<p>Điểm chung của bốn thực hành là sự phản hồi nhanh: test cho biết code đúng hay sai trong vài giây, pair cho biết ngay khi có vấn đề, và refactoring giữ code dễ đọc để thay đổi tiếp theo không bị chậm lại.</p>
+<h2>Artifact đi kèm</h2>
+<ul><li>Bộ test tự động, được chạy thường xuyên</li><li>Lịch sử commit nhỏ, tích hợp liên tục</li><li>Danh sách câu chuyện (user story) và tiêu chí nghiệm thu cho từng câu chuyện</li><li>Quy ước đặt tên và cấu trúc code được cả nhóm thống nhất</li></ul>
+<h2>Khi nào nên dùng</h2>
+<ul><li>Yêu cầu thay đổi thường xuyên và hệ thống cần được giữ dễ sửa.</li><li>Đội có ít nhất vài người có thể làm pair và sẵn sàng chia sẻ code với nhau.</li><li>Có thể xây dựng bộ test tự động có ý nghĩa ngay từ đầu.</li></ul>
+<h2>Khi nào không nên dùng</h2>
+<ul><li>Đội không có kinh nghiệm viết test, và không có thời gian để học. TDD làm không đúng cách sẽ tốn thời gian mà không mang lại lợi ích.</li><li>Hệ thống có logic nghiệp vụ khó kiểm thử tự động, như một số giao diện đồ hoạ phức tạp hoặc hệ thống phụ thuộc phần cứng.</li><li>Không có văn hoá review và chia sẻ, khiến pair programming trở thành hình thức.</li></ul>
+<h2>Ví dụ trong dự án thật</h2>
+<p>Một bot giao dịch đang phát triển thêm module quản lý rủi ro. Theo TDD, lập trình viên viết trước test &quot;không mở lệnh mới khi lỗ trong ngày vượt ngưỡng&quot;. Test thất bại, rồi code được viết để test pass. Khi thêm quy tắc mới, nhóm refactor hàm tính rủi ro để tách logic đọc dữ liệu khỏi logic quyết định. Bộ test cũ đảm bảo hành vi không thay đổi trong lúc tái cấu trúc.</p>
+<h2>Giới hạn và mốc tiếp theo</h2>
+<p>XP đòi hỏi kỷ luật kỹ thuật cao và nhiều thời gian đầu tư ban đầu. Nó không quy định cách tổ chức công việc theo thời gian, nên thường được kết hợp với <a href="../scrum/index.html">Scrum</a>. Với nhóm làm việc theo luồng liên tục và không có sprint, các thực hành này vẫn áp dụng được trong <a href="../kanban/index.html">Kanban</a>.</p>
+<hr>
+<p><strong>Tham khảo:</strong> IPA / ITSS Việt Nam, <em>FE Textbook Vol.2 – IT Strategy &amp; Management</em>, Chương 4, mục 2-1-2 (XP và các thực hành liên quan).</p>
+<ul><li>Tiêu chí hoàn thành chung: <a href="../../frameworks/agile/artifacts/definition-of-done.html">Definition of Done</a></li></ul>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/xp/index.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

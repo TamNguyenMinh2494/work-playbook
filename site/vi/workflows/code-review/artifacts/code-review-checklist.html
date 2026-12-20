@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../../assets/js/init.js"></script>
+<title>Checklist review code · Work Playbook</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../../index.html">Work Playbook</a>
+<a href="../../../../en/workflows/code-review/artifacts/code-review-checklist.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../../index.html#catalog">← Trang chủ</a></p>
+<h1>Checklist review code</h1>
+<p>Checklist này dùng cho mọi pull request. Người review đi qua từng nhóm và đánh dấu. Mục nào không áp dụng thì bỏ qua, không cần ghi.</p>
+<p>Checklist giúp không bỏ sót điểm thường gặp. Nó không thay thế việc đọc và hiểu code.</p>
+<h2>Checklist</h2>
+<p><strong>Đúng yêu cầu</strong></p>
+<ul><li>[ ] Thay đổi làm đúng việc được mô tả trong pull request và mục backlog liên quan</li><li>[ ] Không có tính năng hoặc hành vi nào được thêm mà không ai yêu cầu</li><li>[ ] Các trường hợp biên đã được xử lý: giá trị rỗng, giá trị lớn nhất, giá trị âm, dữ liệu thiếu</li></ul>
+<p><strong>Kiểm thử</strong></p>
+<ul><li>[ ] Có test cho logic mới</li><li>[ ] Test kiểm tra đúng hành vi, không chỉ kiểm tra là code chạy được</li><li>[ ] Các test cũ vẫn chạy qua, và không bị sửa để cho pass khi code sai</li></ul>
+<p><strong>Bảo mật và dữ liệu</strong></p>
+<ul><li>[ ] Không có khoá API, mật khẩu, token bị ghi cứng trong code</li><li>[ ] Đầu vào từ người dùng được kiểm tra trước khi dùng</li><li>[ ] Dữ liệu cá nhân không bị ghi vào log hoặc gửi đi không cần thiết</li><li>[ ] Phần liên quan đến tiền hoặc số liệu quan trọng được đọc từng dòng</li></ul>
+<p><strong>Độ rõ ràng và bảo trì</strong></p>
+<ul><li>[ ] Tên biến, hàm và file mô tả đúng việc chúng làm</li><li>[ ] Không có đoạn code bị comment lại mà không giải thích</li><li>[ ] Logic phức tạp có ghi chú vì sao, không chỉ ghi làm gì</li></ul>
+<p><strong>Xử lý lỗi và vận hành</strong></p>
+<ul><li>[ ] Lỗi được xử lý rõ ràng, không bị nuốt âm thầm</li><li>[ ] Log đủ để điều tra khi có sự cố, nhưng không chứa thông tin nhạy cảm</li><li>[ ] Có cách hoàn tác nếu thay đổi gây lỗi khi triển khai</li></ul>
+<p><strong>Phạm vi và phụ thuộc</strong></p>
+<ul><li>[ ] Thay đổi không lan sang phần không liên quan</li><li>[ ] Thư viện hoặc dịch vụ mới có lý do rõ ràng</li><li>[ ] Không có file tạm, cấu hình cá nhân hoặc code thử nghiệm bị commit cùng</li></ul>
+<p><strong>Tài liệu</strong></p>
+<ul><li>[ ] Nếu hành vi thay đổi, tài liệu liên quan đã được cập nhật</li></ul>
+<h2>Cách ghi nhận review</h2>
+<p>Mỗi nhận xét nên có một trong ba mức:</p>
+<ul><li><strong>Phải sửa</strong>: lỗi, rủi ro bảo mật, hoặc vi phạm yêu cầu. Không gộp nếu chưa sửa.</li><li><strong>Nên cân nhắc</strong>: cải thiện có lý do nhưng không chặn việc gộp.</li><li><strong>Ghi nhận</strong>: nhận xét để chia sẻ kiến thức, không yêu cầu thay đổi.</li></ul>
+<h2>Mẫu ghi nhận</h2>
+<pre><code>Pull request: ___
+Người review: ___
+Ngày: ___
+
+Kết quả: Đạt / Đạt có điều kiện / Không đạt
+
+Phải sửa:
+- ___
+
+Nên cân nhắc:
+- ___
+
+Ghi nhận:
+- ___</code></pre>
+<h2>Ví dụ</h2>
+<pre><code>Pull request: Sửa logic tính giá khuyến mãi
+Kết quả: Đạt có điều kiện
+
+Phải sửa:
+- Hàm tính giá không xử lý giá trị âm khi số lượng bị nhập sai. Thêm kiểm tra và test cho trường hợp này.
+
+Nên cân nhắc:
+- Tách quy tắc làm tròn ra hàm riêng để dễ test.
+
+Ghi nhận:
+- Cách viết test theo bảng dữ liệu rất rõ, nên dùng lại cho các quy tắc giá khác.</code></pre>
+<h2>Lỗi thường gặp khi review</h2>
+<ul><li>Chỉ nhận xét về cách đặt tên và định dạng, bỏ qua lỗi logic.</li><li>Đồng ý nhanh vì người viết là người có kinh nghiệm.</li><li>Yêu cầu sửa mà không giải thích vì sao.</li><li>Duyệt pull request quá lớn mà không hỏi người viết chia nhỏ.</li></ul>
+<h2>Liên kết</h2>
+<ul><li>Quy trình review: <a href="../index.html">Review code qua pull request</a></li><li>Checklist riêng cho code do agent tạo: <a href="../../../methods/agentic-sdlc/artifacts/review-checklist.html">Checklist review code do agent tạo</a></li></ul>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/workflows/code-review/artifacts/code-review-checklist.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

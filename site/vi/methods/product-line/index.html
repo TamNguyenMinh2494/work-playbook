@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/js/init.js"></script>
+<title>Product line · Work Playbook</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../index.html">Work Playbook</a>
+<a href="../../../en/methods/product-line/index.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../index.html#catalog">← Trang chủ</a></p>
+<div class="meta-bar"><span class="pill">#7</span><span class="pill accent">1990s</span><span class="pill">Tái sử dụng</span></div>
+<div class="diagram-slot" data-lab="product-line" data-lang="vi"></div>
+<h1>Product line</h1>
+<h2>Bối cảnh ra đời</h2>
+<p>Nhiều công ty phần mềm làm các sản phẩm na ná nhau, ví dụ cùng một nền tảng cho nhiều khách hàng, hoặc nhiều phiên bản của cùng một ứng dụng. Nếu mỗi sản phẩm được làm riêng từ đầu, công sức bị lặp lại và chất lượng khó đồng đều. Product line ra đời để khai thác điểm chung này một cách có hệ thống.</p>
+<h2>Nỗi đau cần giải quyết</h2>
+<p>Mỗi sản phẩm mới làm lại những phần đã có, nên tốn thời gian và dễ mắc lỗi cũ. Khi sửa lỗi ở một nơi, bản sửa không được áp dụng đồng bộ cho các sản phẩm khác.</p>
+<h2>Nguyên lý cốt lõi</h2>
+<p>Nhóm phân tích toàn bộ nhóm phần mềm cần phát triển, rồi tách thành hai loại: phần có thể dùng chung và phần khác biệt giữa các sản phẩm. Phần dùng chung được phát triển thành tài sản cốt lõi (core assets), dùng lại cho mọi sản phẩm trong dòng. Phần khác biệt được phát triển riêng cho từng sản phẩm, dựa trên nền tảng chung đó.</p>
+<p>Việc này đòi hỏi đầu tư ban đầu lớn hơn để thiết kế cho khả năng tái sử dụng, nhưng tiết kiệm đáng kể khi số sản phẩm tăng.</p>
+<h2>Artifact đi kèm</h2>
+<ul><li>Bản đồ tính năng (feature model) cho biết phần nào là chung, phần nào biến đổi theo sản phẩm</li><li>Kho tài sản cốt lõi: kiến trúc, thành phần, bộ test chung</li><li>Quy trình tạo sản phẩm từ tài sản cốt lõi</li><li>Tài liệu hướng dẫn tuỳ biến cho từng sản phẩm</li></ul>
+<h2>Khi nào nên dùng</h2>
+<ul><li>Công ty làm nhiều sản phẩm có nhiều điểm chung rõ ràng.</li><li>Có đủ thời gian và nguồn lực để đầu tư vào nền tảng dùng chung trước khi kiếm lại lợi nhuận.</li></ul>
+<h2>Khi nào không nên dùng</h2>
+<ul><li>Chỉ có một sản phẩm, hoặc các sản phẩm khác nhau quá nhiều để có điểm chung đáng kể.</li><li>Yêu cầu của từng khách hàng thay đổi đến mức nền tảng chung không giữ được vai trò của nó.</li></ul>
+<h2>Ví dụ trong dự án thật</h2>
+<p>Một đơn vị làm phần mềm cho nhiều chuỗi cửa hàng bán lẻ. Mô-đun quản lý tồn kho, thanh toán và báo cáo là chung. Mô-đun giao diện thương hiệu, quy tắc khuyến mãi và tích hợp với hệ thống kế toán của từng chuỗi là phần khác biệt. Khi có khách hàng mới, đội chỉ cần lắp ráp và tuỳ biến phần khác biệt, không làm lại từ đầu.</p>
+<h2>Giới hạn và mốc tiếp theo</h2>
+<p>Product line đòi hỏi quản lý cấu hình và phiên bản rất chặt chẽ. Nếu tài sản cốt lõi bị sửa mà không kiểm soát, lỗi sẽ lan sang tất cả sản phẩm. Phần tái sử dụng ở mức nhỏ hơn, như thành phần và kiến trúc, được bàn ở mục Software reuse trong <a href="../../frameworks/agile/index.html">Agile</a> và các phương pháp liên quan.</p>
+<hr>
+<p><strong>Tham khảo:</strong> IPA / ITSS Việt Nam, <em>FE Textbook Vol.2 – IT Strategy &amp; Management</em>, Chương 4, mục 2-1-3.</p>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/product-line/index.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

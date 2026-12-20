@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../../assets/js/init.js"></script>
+<title>Code Review Checklist · Work Playbook</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../../index.html">Work Playbook</a>
+<a href="../../../../vi/workflows/code-review/artifacts/code-review-checklist.html">Tiếng Việt</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../../index.html#catalog">← Home</a></p>
+<h1>Code Review Checklist</h1>
+<p>This checklist applies to every pull request. The reviewer goes through each group and ticks items off. If an item does not apply, skip it without noting it.</p>
+<p>The checklist helps avoid missing common issues. It does not replace reading and understanding the code.</p>
+<h2>Checklist</h2>
+<p><strong>Matches the requirement</strong></p>
+<ul><li>[ ] The change does what the pull request and its backlog item describe</li><li>[ ] No behavior has been added that nobody asked for</li><li>[ ] Edge cases are handled: empty values, largest values, negative values, missing data</li></ul>
+<p><strong>Testing</strong></p>
+<ul><li>[ ] Tests exist for the new logic</li><li>[ ] Tests check the actual behavior, not just that the code runs</li><li>[ ] Existing tests still pass, and none were changed to pass when the code is wrong</li></ul>
+<p><strong>Security and data</strong></p>
+<ul><li>[ ] No API keys, passwords, or tokens are hardcoded</li><li>[ ] Input from users is validated before use</li><li>[ ] Personal data is not written to logs or sent anywhere it does not need to go</li><li>[ ] Parts involving money or important figures were read line by line</li></ul>
+<p><strong>Clarity and maintainability</strong></p>
+<ul><li>[ ] Names of variables, functions, and files describe what they do</li><li>[ ] No commented-out code is left without explanation</li><li>[ ] Complex logic has a note explaining why, not only what</li></ul>
+<p><strong>Error handling and operations</strong></p>
+<ul><li>[ ] Errors are handled explicitly, not silently swallowed</li><li>[ ] Logs are enough to investigate an incident, without sensitive information</li><li>[ ] There is a way to roll back if the change causes problems in production</li></ul>
+<p><strong>Scope and dependencies</strong></p>
+<ul><li>[ ] The change does not spread into unrelated parts</li><li>[ ] New libraries or services have a clear reason</li><li>[ ] No temporary files, personal configuration, or experimental code is committed with it</li></ul>
+<p><strong>Documentation</strong></p>
+<ul><li>[ ] If behavior changed, the related documentation was updated</li></ul>
+<h2>How to record a review</h2>
+<p>Each comment should have one of three levels:</p>
+<ul><li><strong>Must change</strong>: a defect, a security risk, or a broken requirement. Do not merge until fixed.</li><li><strong>Consider changing</strong>: an improvement with a reason, not blocking the merge.</li><li><strong>Note</strong>: shared for learning, not requesting a change.</li></ul>
+<h2>Record template</h2>
+<pre><code>Pull request: ___
+Reviewer: ___
+Date: ___
+
+Result: Approved / Approved with conditions / Rejected
+
+Must change:
+- ___
+
+Consider changing:
+- ___
+
+Notes:
+- ___</code></pre>
+<h2>Worked example</h2>
+<pre><code>Pull request: Fix the promotional price calculation
+Result: Approved with conditions
+
+Must change:
+- The price function does not handle a negative quantity when input is wrong. Add a check and a test for this case.
+
+Consider changing:
+- Move the rounding rule into its own function so it can be tested separately.
+
+Notes:
+- The table-driven test style is very clear. Reuse it for other pricing rules.</code></pre>
+<h2>Common mistakes in review</h2>
+<ul><li>Commenting only on naming and formatting while missing logic errors.</li><li>Approving quickly because the author is experienced.</li><li>Requesting changes without explaining why.</li><li>Approving a very large pull request without asking the author to split it.</li></ul>
+<h2>Links</h2>
+<ul><li>The review workflow: <a href="../index.html">Code review through pull requests</a></li><li>The checklist for agent-generated code: <a href="../../../methods/agentic-sdlc/artifacts/review-checklist.html">Review checklist for agent-generated code</a></li></ul>
+</main>
+<footer class="foot">Content under CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/en/workflows/code-review/artifacts/code-review-checklist.md">Edit this page on GitHub</a></footer>
+<script src="../../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

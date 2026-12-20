@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/js/init.js"></script>
+<title>XP (Extreme Programming) · Work Playbook</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../index.html">Work Playbook</a>
+<a href="../../../vi/methods/xp/index.html">Tiếng Việt</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../index.html#catalog">← Home</a></p>
+<div class="meta-bar"><span class="pill">#9</span><span class="pill accent">1996</span><span class="pill">Agile</span></div>
+<div class="diagram-slot" data-lab="xp" data-lang="en"></div>
+<h1>XP (Extreme Programming)</h1>
+<h2>Background</h2>
+<p>XP was developed by Kent Beck and colleagues in the late 1990s, on a project where requirements changed constantly. Unlike Scrum, which focuses on how work is organised, XP focuses on how code is written and tested day to day, since that is where a team has the most control over change.</p>
+<h2>Problem it solves</h2>
+<p>Code becomes harder to change as requirements shift. Bugs are found only at the final integration. And designs often become too complex for requirements that have not yet arrived.</p>
+<h2>Core principles</h2>
+<p>XP is a set of engineering practices that work together. The source describes four main practices:</p>
+<ul><li><strong>Test-driven development (TDD)</strong>: write the test first, then write the code that makes it pass. Testing first clarifies the requirement and keeps the design simple.</li><li><strong>Pair programming</strong>: two people work on one task at one machine. One writes, the other checks and advises, and they swap roles. Code review happens continuously, not at the end.</li><li><strong>Refactoring</strong>: improve the internal structure of code without changing its external behaviour. This is done regularly, not postponed until the code is a mess.</li><li><strong>Simple design and continuous feedback</strong>: build only what the current requirements need, and integrate often so problems surface early.</li></ul>
+<p>What the four practices share is fast feedback: tests show within seconds whether code is right, pairing catches problems immediately, and refactoring keeps the code readable so the next change is not slowed down.</p>
+<h2>Artifacts</h2>
+<ul><li>An automated test suite, run frequently</li><li>Small, frequent commits and continuous integration history</li><li>User stories with acceptance criteria for each one</li><li>Naming conventions and code structure agreed by the whole team</li></ul>
+<h2>When to use it</h2>
+<ul><li>Requirements change often and the system must stay easy to change.</li><li>The team has at least a few people who can pair and are willing to share code.</li><li>A meaningful automated test suite can be built from the start.</li></ul>
+<h2>When not to use it</h2>
+<ul><li>A team with no experience of writing tests and no time to learn. TDD done badly takes time and returns little.</li><li>Systems whose business logic is hard to test automatically, such as some complex graphical interfaces or hardware-dependent systems.</li><li>No culture of review and sharing, which turns pair programming into a formality.</li></ul>
+<h2>Example from a real project</h2>
+<p>A trading bot is adding a risk-management module. Following TDD, a developer first writes a test saying &quot;do not open a new position when the daily loss exceeds the threshold&quot;. The test fails, then code is written until it passes. When a new rule is added, the team refactors the risk calculation function to separate reading data from making decisions. The existing tests ensure behaviour does not change during the restructuring.</p>
+<h2>Limits and what comes next</h2>
+<p>XP demands high technical discipline and a considerable upfront investment of time. It does not prescribe how work is organised over time, so it is often combined with <a href="../scrum/index.html">Scrum</a>. For teams working on continuous flow without sprints, the same practices still apply within <a href="../kanban/index.html">Kanban</a>.</p>
+<hr>
+<p><strong>References:</strong> IPA / ITSS Vietnam, <em>FE Textbook Vol.2 – IT Strategy &amp; Management</em>, Chapter 4, section 2-1-2 (XP and related practices). The original reference is Kent Beck, <em>Extreme Programming Explained</em> (1999).</p>
+</main>
+<footer class="foot">Content under CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/en/methods/xp/index.md">Edit this page on GitHub</a></footer>
+<script src="../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

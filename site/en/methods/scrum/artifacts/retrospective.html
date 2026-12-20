@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../../assets/js/init.js"></script>
+<title>Retrospective Record · Work Playbook</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../../index.html">Work Playbook</a>
+<a href="../../../../vi/methods/scrum/artifacts/retrospective.html">Tiếng Việt</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../../index.html#catalog">← Home</a></p>
+<h1>Retrospective Record</h1>
+<p>The Retrospective Record captures what the team looked at after a sprint, and the improvement actions chosen for the next sprint. The goal is to improve how the team works, not to find someone to blame.</p>
+<p>The Scrum Master facilitates the meeting. The whole team takes part, including the Product Owner.</p>
+<h2>When to use it</h2>
+<ul><li>At the end of every sprint, after the Sprint Review and before the next sprint starts.</li><li>When the team faces a recurring problem that needs a focused discussion with a result.</li></ul>
+<h2>Principles</h2>
+<ul><li>Focus on process, tools and how people coordinate, not on individuals.</li><li>Limit the number of actions. Choose one or two that can be done within one sprint.</li><li>Every action needs an owner and a deadline.</li><li>At the start of the next meeting, review the actions from the previous one.</li></ul>
+<h2>Record template</h2>
+<pre><code>Sprint: ___
+Date: ___
+Facilitator: ___
+Participants: ___
+
+1. What went well
+- ___
+- ___
+
+2. What did not go well and needs improvement
+- ___
+- ___
+
+3. Improvement ideas
+- ___
+- ___
+
+4. Actions chosen for the next sprint
+| Action | Reason | Owner | Deadline | Measurable result |
+|---|---|---|---|---|
+| ___ | ___ | ___ | ___ | ___ |
+
+5. Review of the previous sprint&#x27;s actions
+| Action | Done? | Result |
+|---|---|---|
+| ___ | Yes / No / Partly | ___ |</code></pre>
+<h2>Prompts to open the discussion</h2>
+<ul><li>In this sprint, what made us proud of our work?</li><li>What slowed the work down or blocked it?</li><li>If we could redo one thing in this sprint, what would we do differently?</li><li>Is there something we do that nobody remembers the reason for?</li></ul>
+<p>When a problem keeps coming back, use &quot;5 Whys&quot;: ask &quot;why&quot; repeatedly to find the root cause, and stop when you reach something you can change.</p>
+<h2>Worked example</h2>
+<pre><code>Sprint: 4
+Date: 2026-11-14
+Facilitator: Scrum Master
+Participants: 5 people, including the Product Owner, 3 developers and 1 tester
+
+1. What went well
+- The automated tests caught a pricing bug before it reached staging
+
+2. What did not go well and needs improvement
+- A new request arrived mid-sprint and had no room in the plan
+- Code review took two days because only one person had time
+
+3. Improvement ideas
+- Keep part of each sprint free for requests that arrive mid-sprint
+- Two people review each day, not just one
+
+4. Actions chosen for the next sprint
+| Action | Reason | Owner | Deadline | Measurable result |
+|---|---|---|---|---|
+| Reserve 15% of capacity for requests that arrive mid-sprint | Mid-sprint requests broke the plan | Scrum Master | Start of sprint 5 | Fewer unplanned mid-sprint requests |
+| Rotate two reviewers each day | Review depended on one person | Tech lead | End of this week | Review wait under one day |
+
+5. Review of the previous sprint&#x27;s actions
+| Action | Done? | Result |
+|---|---|---|
+| Add tests for the payment module | Partly | Main flow covered, refund flow still missing |</code></pre>
+<h2>Signs of a useful record</h2>
+<ul><li>Each action has a specific owner and deadline.</li><li>The next meeting reviews the previous actions.</li><li>At least one small change is actually made, not just written down.</li></ul>
+<h2>Common mistakes</h2>
+<ul><li>Too many actions, so none get done.</li><li>Vague actions such as &quot;communicate better&quot;, with no clear step or measure.</li><li>The record is written and then never read again.</li><li>The meeting turns into a place to assign blame.</li></ul>
+<h2>Links</h2>
+<ul><li>Sprint process and events: <a href="../index.html">Scrum</a></li><li>Shared definition of done: <a href="../../../frameworks/agile/artifacts/definition-of-done.html">Definition of Done</a></li></ul>
+</main>
+<footer class="foot">Content under CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/en/methods/scrum/artifacts/retrospective.md">Edit this page on GitHub</a></footer>
+<script src="../../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

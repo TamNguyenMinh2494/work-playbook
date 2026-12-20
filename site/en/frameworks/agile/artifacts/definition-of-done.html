@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../../assets/js/init.js"></script>
+<title>Definition of Done · Work Playbook</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../../index.html">Work Playbook</a>
+<a href="../../../../vi/frameworks/agile/artifacts/definition-of-done.html">Tiếng Việt</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../../index.html#catalog">← Home</a></p>
+<h1>Definition of Done</h1>
+<p>The Definition of Done (DoD) is the list of conditions a piece of work must meet before the team calls it finished. The team agrees on the DoD and applies it to all work, rather than changing it per item.</p>
+<p>The DoD differs from acceptance criteria. Acceptance criteria say what a specific feature does. The DoD says what any piece of work must meet to count as done, whatever the feature is.</p>
+<h2>When to use it</h2>
+<ul><li>When a new team starts, to agree what &quot;done&quot; means.</li><li>When people disagree on whether something is finished, for example code is written but not tested.</li><li>After a retrospective, when the team sees a condition that should be added or removed.</li></ul>
+<h2>Template</h2>
+<p>Each team fills in its own list. The list below is a starting point to adapt to the context.</p>
+<pre><code>A piece of work is done when:
+
+Code
+- [ ] Reviewed by at least one other person
+- [ ] Merged into the main branch
+- [ ] No new warnings from code-analysis tools
+
+Testing
+- [ ] Automated tests cover the new logic
+- [ ] Existing tests still pass
+- [ ] Main flows checked manually on the test environment
+
+Quality
+- [ ] No open serious defects related to this work
+- [ ] Meets the acceptance criteria of its backlog item
+
+Documentation
+- [ ] Related documents updated if behavior changed
+- [ ] Important technical decisions recorded (if any)
+
+Deployment
+- [ ] Runs on the test environment
+- [ ] Can be rolled back if needed</code></pre>
+<h2>How to use it</h2>
+<ol><li>Write the DoD in a place everyone can see, for example at the top of the work board.</li><li>In the Sprint Review, only work that meets the full DoD is presented as done.</li><li>When work does not meet the DoD, record which conditions are unmet and put it back in the backlog or the next sprint.</li><li>Every quarter, or after a few sprints, review the DoD. Remove conditions nobody checks anymore, and add conditions when the same defect keeps appearing.</li></ol>
+<h2>Example</h2>
+<p>A small team builds an ordering app. After a few sprints, they notice that features reported as done had no tests, and defects only appeared at release. They add &quot;automated tests cover the new logic&quot; to the DoD. In the next sprint, one feature goes back to not done because it lacks tests, and the team adds them before reporting it.</p>
+<h2>Signs the DoD is working</h2>
+<ul><li>Everyone means the same thing when they say &quot;done&quot;.</li><li>Work is sent back to not done when it fails the DoD, and nobody sees this as a problem.</li><li>The list changes over time, based on what the team actually runs into.</li></ul>
+<h2>Common mistakes</h2>
+<ul><li>The DoD is so long that nobody reads it, so nobody uses it.</li><li>The DoD is so short that it only says &quot;code written&quot;, and defects still reach release.</li><li>The DoD is written once and never reviewed.</li><li>Someone accepts work that fails the DoD to avoid a delay, and the team loses trust in the word &quot;done&quot;.</li></ul>
+<h2>Links</h2>
+<ul><li>Used in Scrum: <a href="../../../methods/scrum/index.html">Scrum</a></li><li>Used in Kanban, as the condition for moving a card to Done: <a href="../../../methods/kanban/index.html">Kanban</a></li><li>Companion backlog template: <a href="../../../methods/scrum/artifacts/product-backlog.html">Product Backlog</a></li></ul>
+</main>
+<footer class="foot">Content under CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/en/frameworks/agile/artifacts/definition-of-done.md">Edit this page on GitHub</a></footer>
+<script src="../../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

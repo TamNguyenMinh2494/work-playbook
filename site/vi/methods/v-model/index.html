@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/js/init.js"></script>
+<title>V-Model · Work Playbook</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../index.html">Work Playbook</a>
+<a href="../../../en/methods/v-model/index.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../index.html#catalog">← Trang chủ</a></p>
+<div class="meta-bar"><span class="pill">#2</span><span class="pill accent">1980s</span><span class="pill">Tuần tự</span></div>
+<div class="diagram-slot" data-lab="v-model" data-lang="vi"></div>
+<h1>V-Model</h1>
+<h2>Bối cảnh ra đời</h2>
+<p>V-Model là cách trình bày lại Waterfall, nhấn mạnh rằng mỗi giai đoạn thiết kế có một giai đoạn kiểm thử đối ứng. Trong thực tế, mô hình này được dùng phổ biến trong các dự án có yêu cầu kiểm thử nghiêm ngặt.</p>
+<h2>Nỗi đau cần giải quyết</h2>
+<p>Với Waterfall thuần, kiểm thử thường được lên kế hoạch muộn, và chỉ bắt đầu sau khi viết xong code. Người làm khó biết mỗi tầng thiết kế sẽ được kiểm tra bằng cách nào.</p>
+<h2>Nguyên lý cốt lõi</h2>
+<ul><li>Nhánh bên trái đi xuống là các giai đoạn đặc tả và thiết kế, từ yêu cầu đến thiết kế chi tiết.</li><li>Nhánh bên phải đi lên là kiểm thử, từ kiểm thử module đến kiểm thử hệ thống và nghiệm thu.</li><li>Mỗi tầng bên trái có một tầng bên phải tương ứng: yêu cầu nghiệm thu đối chiếu với kiểm thử chấp nhận, thiết kế kiến trúc đối chiếu với kiểm thử tích hợp, thiết kế chi tiết đối chiếu với kiểm thử đơn vị.</li><li>Test case được viết ngay khi có tài liệu thiết kế tương ứng, không đợi đến cuối.</li></ul>
+<h2>Artifact đi kèm</h2>
+<ul><li>Tài liệu đặc tả ở mỗi tầng bên trái</li><li>Test plan và test case ở mỗi tầng bên phải, viết song song với đặc tả</li><li>Ma trận truy vết (traceability matrix) nối yêu cầu với test case</li></ul>
+<h2>Khi nào nên dùng</h2>
+<ul><li>Hệ thống cần chứng minh được rằng mọi yêu cầu đã được kiểm thử, ví dụ phần mềm y tế, tài chính, hàng không.</li><li>Đội kiểm thử làm việc song song với đội thiết kế và cần thông tin rõ ràng từ sớm.</li></ul>
+<h2>Khi nào không nên dùng</h2>
+<ul><li>Đội nhỏ, yêu cầu thay đổi liên tục, không có nhu cầu truy vết chặt chẽ. Ma trận truy vết lúc đó chỉ tốn công.</li></ul>
+<h2>Ví dụ trong dự án thật</h2>
+<p>Một bot giao dịch tự động. Yêu cầu quản lý rủi ro (ví dụ mức lỗ tối đa mỗi ngày) được ánh xạ thành test case đơn vị cho module tính rủi ro, test tích hợp cho luồng từ tín hiệu đến lệnh, và test hệ thống bằng backtest trên dữ liệu lịch sử. Mỗi quy tắc đều truy vết được đến một bài test cụ thể.</p>
+<h2>Giới hạn và mốc tiếp theo</h2>
+<p>V-Model vẫn là mô hình tuần tự. Nó giúp kiểm thử có kế hoạch rõ hơn, nhưng không giải quyết được việc yêu cầu thay đổi. Vì vậy các mô hình lặp như <a href="../iterative/index.html">Iterative</a> và <a href="../../frameworks/agile/index.html">Agile</a> xuất hiện, với kiểm thử được đưa vào mỗi vòng ngay từ đầu.</p>
+<hr>
+<p><strong>Tham khảo:</strong> IPA / ITSS Việt Nam, <em>FE Textbook Vol.2 – IT Strategy &amp; Management</em>, Chương 4, mục 2-1-1(1), Hình 4-6.</p>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/v-model/index.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

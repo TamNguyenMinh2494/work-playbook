@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../../assets/js/init.js"></script>
+<title>Bảng Kanban và chính sách cột · Work Playbook</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../../index.html">Work Playbook</a>
+<a href="../../../../en/methods/kanban/artifacts/kanban-board.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../../index.html#catalog">← Trang chủ</a></p>
+<h1>Bảng Kanban và chính sách cột</h1>
+<p>Bảng Kanban là nơi hiển thị toàn bộ công việc của nhóm theo trạng thái. Mỗi cột là một bước trong luồng. Mỗi cột có giới hạn số thẻ tối đa (WIP limit) và một chính sách, tức là điều kiện để một thẻ được vào hoặc ra khỏi cột đó.</p>
+<p>Bảng chỉ có giá trị khi được cập nhật. Nếu bảng không khớp với thực tế, nó sẽ gây hiểu nhầm nhiều hơn là giúp ích.</p>
+<h2>Khi nào dùng</h2>
+<ul><li>Khi nhóm bắt đầu áp dụng Kanban, để thấy công việc đang nằm ở đâu.</li><li>Khi công việc bị tồn đọng ở một bước và nhóm cần biết vì sao.</li><li>Khi nhóm thay đổi luồng, ví dụ thêm bước review, để cập nhật cột và chính sách tương ứng.</li></ul>
+<h2>Mẫu cấu trúc bảng</h2>
+<pre><code>| Cần làm | Đang làm | Chờ review | Kiểm thử | Xong |
+|---------|----------|------------|----------|------|
+| Giới hạn: không | Giới hạn: 3 | Giới hạn: 2 | Giới hạn: 2 | Không giới hạn |</code></pre>
+<p>Điều chỉnh tên cột và số giới hạn theo luồng thực tế của nhóm. Số ít cột thì dễ theo dõi hơn.</p>
+<h2>Mẫu chính sách cho từng cột</h2>
+<p>Mỗi cột cần một đoạn ngắn trả lời hai câu hỏi: một thẻ vào cột này khi nào, và ra khỏi cột này khi nào.</p>
+<pre><code>Cột: ___
+Giới hạn số thẻ: ___
+Vào cột khi: ___
+Ra khỏi cột khi: ___
+Người chịu trách nhiệm kéo thẻ: ___
+Thời gian chờ tối đa mong muốn: ___</code></pre>
+<h2>Ví dụ điền sẵn</h2>
+<pre><code>Cột: Chờ review
+Giới hạn số thẻ: 2
+Vào cột khi: Developer đã tạo pull request và test cục bộ đã chạy qua
+Ra khỏi cột khi: Có ít nhất một người review và đã approve, hoặc đã có yêu cầu sửa được xử lý
+Người chịu trách nhiệm kéo thẻ: Người review đầu tiên rảnh trong ngày
+Thời gian chờ tối đa mong muốn: Dưới một ngày làm việc</code></pre>
+<h2>Cách đọc bảng</h2>
+<ul><li><strong>Cột đầy và thẻ không di chuyển</strong>: có nút thắt ở cột tiếp theo. Tìm xem cột đó đang bị chặn bởi điều gì.</li><li><strong>Cột trống nhưng có thẻ ở cột trước</strong>: công việc đang bị kẹt chờ ai đó hoặc điều gì đó bên ngoài nhóm.</li><li><strong>Thẻ nằm lâu trong một cột</strong>: đo thời gian chờ. Nếu thời gian đó dài bất thường, đó là dấu hiệu cần cải thiện chính sách hoặc giới hạn.</li><li><strong>Nhiều thẻ ở cột Xong nhưng không ai xem lại</strong>: nhóm không đo lường luồng, nên không học được gì.</li></ul>
+<h2>Biểu đồ luồng tích luỹ</h2>
+<p>Ngoài bảng, nên xem biểu đồ luồng tích luỹ (cumulative flow diagram) định kỳ, ví dụ mỗi tuần. Mỗi lớp màu là một cột. Nếu một dải màu dày lên theo thời gian, cột đó đang tích tụ việc. Đây là dấu hiệu sớm của nút thắt, thường dễ thấy trước khi người ta cảm nhận được.</p>
+<h2>Dấu hiệu bảng khoẻ</h2>
+<ul><li>Mọi người đều cập nhật bảng khi có thay đổi, không phải đến cuối tuần.</li><li>Giới hạn WIP được tôn trọng. Khi một cột đầy, nhóm dừng việc mới và giúp cột đó thông ra trước.</li><li>Chính sách cột được viết ra và được xem lại khi nhóm thấy không còn hợp.</li></ul>
+<h2>Lỗi thường gặp</h2>
+<ul><li>Giới hạn WIP đặt quá cao, nên không bao giờ thực sự có tác dụng.</li><li>Bảng chỉ có cột &quot;Đang làm&quot; và &quot;Xong&quot;, không thấy được việc đang chờ ở đâu.</li><li>Có thẻ không rõ ai đang làm, nên không ai chịu trách nhiệm kéo nó đi.</li><li>Chính sách không được viết ra, mỗi người hiểu một cách, nên thẻ bị kéo tuỳ tiện.</li></ul>
+<h2>Liên kết</h2>
+<ul><li>Phương pháp Kanban: <a href="../index.html">Kanban</a></li><li>Tiêu chí để một thẻ được coi là xong: <a href="../../../frameworks/agile/artifacts/definition-of-done.html">Definition of Done</a></li></ul>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/kanban/artifacts/kanban-board.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

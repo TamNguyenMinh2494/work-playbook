@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../../assets/js/init.js"></script>
+<title>Checklist review code do agent tạo · Work Playbook</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../../index.html">Work Playbook</a>
+<a href="../../../../en/methods/agentic-sdlc/artifacts/review-checklist.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../../index.html#catalog">← Trang chủ</a></p>
+<h1>Checklist review code do agent tạo</h1>
+<p>Checklist này chỉ giữ các mục riêng cho code do agent tạo. Các mục chung cho mọi code review nằm trong <a href="../../../workflows/code-review/artifacts/code-review-checklist.html">Checklist review code</a>. Khi review code do agent tạo, dùng cả hai.</p>
+<p>Lý do cần mục riêng: agent có những cách sai khác người. Nó có thể sửa test để test pass, đi lệch khỏi đặc tả mà vẫn trông hợp lý, hoặc tự tin giải thích một quyết định sai.</p>
+<h2>Khi nào dùng</h2>
+<ul><li>Khi thay đổi do agent viết hoặc sửa một phần đáng kể.</li><li>Khi thay đổi lớn, nên đọc trực tiếp các phần nhạy cảm, không chỉ dựa vào checklist.</li></ul>
+<h2>Checklist riêng</h2>
+<p><strong>Đối chiếu với đặc tả</strong></p>
+<ul><li>[ ] Đặc tả và tiêu chí chấp nhận đã được viết trước khi agent làm việc</li><li>[ ] Agent không thêm tính năng ngoài đặc tả</li><li>[ ] Các giả định agent dùng khi làm đã được ghi lại và người phụ trách đã xác nhận</li></ul>
+<p><strong>Test</strong></p>
+<ul><li>[ ] Test không bị sửa để cho pass khi code đang sai. Nếu test có thay đổi, có lý do rõ ràng</li><li>[ ] Test kiểm tra hành vi thật, không chỉ kiểm tra là hàm trả về giá trị nào đó</li><li>[ ] Test do người viết hoặc người review xác nhận đúng với đặc tả, không chỉ do agent viết và kiểm tra</li></ul>
+<p><strong>Quyết định của agent</strong></p>
+<ul><li>[ ] Các quyết định quan trọng của agent (chọn thư viện, cấu trúc dữ liệu, cách xử lý lỗi) có ghi chú lý do</li><li>[ ] Người review hiểu và chấp nhận từng quyết định đó, không chỉ thấy code chạy được</li></ul>
+<p><strong>Phạm vi thay đổi</strong></p>
+<ul><li>[ ] Thay đổi không lan sang phần không có trong đặc tả</li><li>[ ] Nếu thay đổi quá lớn để đọc hết, đã yêu cầu chia nhỏ trước khi review</li></ul>
+<p><strong>Phần nhạy cảm</strong></p>
+<ul><li>[ ] Logic liên quan đến tiền, quyết định mua bán, hoặc số liệu tài chính đã được đọc từng dòng</li><li>[ ] Các điều kiện an toàn (ngưỡng dừng, giới hạn rủi ro) không bị agent bỏ qua hoặc nới lỏng</li></ul>
+<h2>Mẫu ghi nhận review</h2>
+<pre><code>Thay đổi: ___
+Người review: ___
+Ngày: ___
+
+Đã đọc trực tiếp: ___ (liệt kê các file hoặc hàm)
+Kết quả: Đạt / Đạt có điều kiện / Không đạt
+Điều cần sửa trước khi merge:
+- ___
+
+Câu hỏi gửi lại agent:
+- ___</code></pre>
+<h2>Ví dụ điền sẵn</h2>
+<pre><code>Thay đổi: Thêm bộ lọc tạm dừng lệnh khi có tin tức lớn cho bot giao dịch
+Người review: ___
+Ngày: 2026-12-10
+
+Đã đọc trực tiếp: hàm kiểm tra ngưỡng, hàm quyết định mở lệnh, cấu hình nguồn tin
+Kết quả: Đạt có điều kiện
+Điều cần sửa trước khi merge:
+- Khi nguồn tin không trả về dữ liệu, bộ lọc đang coi như không có sự kiện và cho phép mở lệnh. Cần đổi thành tạm dừng và ghi log.
+
+Câu hỏi gửi lại agent:
+- Vì sao chọn múi giờ UTC cho việc so sánh thời gian sự kiện? Có cần đồng bộ với giờ phiên giao dịch không?</code></pre>
+<h2>Lỗi thường gặp</h2>
+<ul><li>Chấp nhận test được sửa để pass mà không hỏi lý do.</li><li>Tin rằng code đúng vì agent đã giải thích là đúng.</li><li>Merge thay đổi lớn trong một lần, khiến người review không còn đủ sức tập trung.</li></ul>
+<h2>Liên kết</h2>
+<ul><li>Phương pháp Agentic SDLC: <a href="../index.html">Agentic SDLC</a></li><li>Checklist chung: <a href="../../../workflows/code-review/artifacts/code-review-checklist.html">Checklist review code</a></li><li>Quy trình review: <a href="../../../workflows/code-review/index.html">Review code qua pull request</a></li></ul>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/agentic-sdlc/artifacts/review-checklist.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

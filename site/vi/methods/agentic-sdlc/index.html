@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/js/init.js"></script>
+<title>Agentic SDLC (AI-native) · Work Playbook</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../index.html">Work Playbook</a>
+<a href="../../../en/methods/agentic-sdlc/index.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../index.html#catalog">← Trang chủ</a></p>
+<div class="meta-bar"><span class="pill">#13</span><span class="pill accent">2025</span><span class="pill">AI / Agentic</span><span class="pill emerging">Đang phát triển</span></div>
+<div class="diagram-slot" data-lab="agentic-sdlc" data-lang="vi"></div>
+<h1>Agentic SDLC (AI-native)</h1>
+<blockquote><p><strong>Trạng thái:</strong> đang hình thành. Đây là hướng đang được thử nghiệm và tranh luận, chưa có một chuẩn chung. Nội dung dưới đây tổng hợp những gì đã được ghi nhận rõ ràng và ghi chú những chỗ còn là quan điểm.</p></blockquote>
+<h2>Bối cảnh ra đời</h2>
+<p>Từ khoảng 2023, AI hỗ trợ viết code (gợi ý, sinh đoạn code theo yêu cầu) trở nên phổ biến. Đến 2025, các công cụ bắt đầu chuyển sang dạng agent: thay vì chỉ gợi ý từng dòng, agent nhận một mục tiêu, tự chia thành các bước, chạy lệnh, đọc kết quả test và sửa lại. Điều này thay đổi vị trí của con người trong vòng đời phát triển.</p>
+<h2>Nỗi đau cần giải quyết</h2>
+<p>Viết code nhanh hơn không đồng nghĩa với việc đưa phần mềm đúng và ổn định hơn. Khi lượng thay đổi tăng lên, khâu review, kiểm thử và đặc tả rõ ràng trở thành nút thắt. Báo cáo DORA 2025 của Google, dựa trên khảo sát khoảng 5.000 chuyên gia công nghệ, cho thấy AI đã được dùng rộng rãi (khoảng 90%) và liên quan đến thông lượng phát hành cao hơn, nhưng đồng thời cũng làm tăng bất ổn hệ thống. Phần lớn người dùng báo cáo năng suất tăng, nhưng khoảng 30% vẫn có ít hoặc không có niềm tin vào code AI tạo ra.</p>
+<h2>Nguyên lý cốt lõi</h2>
+<p>Các nguyên lý thường được nhắc đến, theo cách tiếp cận đang hình thành:</p>
+<ul><li><strong>Đặc tả là đầu vào chính.</strong> Thay vì viết code, người làm việc viết mục tiêu, ràng buộc và tiêu chí chấp nhận đủ rõ để agent có thể kiểm tra kết quả. Đặc tả kém sẽ cho ra code sai một cách tự tin.</li><li><strong>Kế hoạch trước khi làm.</strong> Agent hoặc người lập kế hoạch các bước trước, và người duyệt kế hoạch trước khi code được viết, đặc biệt với thay đổi lớn.</li><li><strong>Test là cơ chế phản hồi.</strong> Agent đọc kết quả test và tự sửa. Vì vậy chất lượng test quyết định chất lượng kết quả, nên test cần được viết hoặc duyệt bởi con người.</li><li><strong>Review theo kết quả và rủi ro.</strong> Khi số dòng thay đổi quá nhiều để đọc hết, người review tập trung vào hành vi, các trường hợp biên, phần nhạy cảm (bảo mật, dữ liệu, tiền) và chỗ agent có dấu hiệu lệch hướng.</li><li><strong>Tích hợp liên tục là điều kiện.</strong> DORA 2025 cho thấy AI khuếch đại điểm mạnh và điểm yếu sẵn có của tổ chức. Nhóm có CI/CD, review kỷ luật và kiến trúc lỏng lẻo sẽ được lợi nhiều hơn. Nhóm có hệ thống chặt chẽ và quy trình chậm thì ít được hưởng lợi.</li></ul>
+<h2>Artifact đi kèm</h2>
+<ul><li>Đặc tả mục tiêu (spec) với tiêu chí chấp nhận và các ràng buộc không được vi phạm</li><li>Kế hoạch các bước do agent hoặc người lập, có thể duyệt trước khi thực hiện</li><li>Bộ test tự động, là thứ cho agent biết mình đúng hay sai</li><li>Checklist review, nhấn mạnh phần nhạy cảm và phần dễ sai</li><li>Ghi chú quyết định, giải thích vì sao một thay đổi được chấp nhận hoặc từ chối</li></ul>
+<h2>Khi nào nên dùng</h2>
+<ul><li>Đội đã có test tự động và CI/CD, nên kết quả của agent được kiểm chứng nhanh.</li><li>Công việc có thể mô tả bằng mục tiêu rõ ràng và có cách kiểm tra khách quan, ví dụ chuyển đổi dữ liệu, viết thêm test, tái cấu trúc, hoặc thêm một chức năng có đặc tả.</li><li>Người làm việc có đủ kinh nghiệm để đánh giá code, vì review vẫn là trách nhiệm của con người.</li></ul>
+<h2>Khi nào không nên dùng</h2>
+<ul><li>Không có test tự động. Agent sẽ tự báo thành công mà không có cơ sở để kiểm tra.</li><li>Việc liên quan đến quyết định kinh doanh hoặc đạo đức, hoặc đòi hỏi bối cảnh mà đặc tả không mô tả được.</li><li>Hệ thống nhạy cảm (tiền, dữ liệu cá nhân, an toàn) mà không có người review có chuyên môn. Agent không chịu trách nhiệm cho hậu quả.</li><li>Người mới chưa biết đọc code. Họ có thể nhận kết quả đúng vẻ ngoài nhưng sai bản chất, và không phát hiện được.</li></ul>
+<h2>Ví dụ trong dự án thật</h2>
+<p>Một bot giao dịch cần thêm bộ lọc tin tức để tạm dừng vào lệnh khi có sự kiện lớn. Người làm việc viết đặc tả gồm: nguồn dữ liệu, ngưỡng kích hoạt, hành vi khi dữ liệu thiếu, và tiêu chí chấp nhận là bộ backtest không thay đổi kết quả trên giai đoạn không có sự kiện. Agent đề xuất kế hoạch ba bước. Người duyệt kế hoạch, agent viết code và test, rồi chạy backtest. Khi test đầu tiên thất bại vì xử lý múi giờ sai, agent tự sửa. Phần liên quan đến quản lý vốn và điều kiện mở lệnh được người review từng dòng trước khi merge.</p>
+<h2>Giới hạn và mốc tiếp theo</h2>
+<p>Các con số về năng suất và chất lượng hiện nay là kết quả khảo sát, chưa phải đo lường độc lập và đầy đủ, nên cần đọc thận trọng. Các công cụ và khung làm việc thay đổi nhanh, nên nội dung này sẽ cần cập nhật thường xuyên. Về mặt phương pháp, Agentic SDLC đang kế thừa các nguyên tắc từ <a href="../xp/index.html">TDD trong XP</a>, <a href="../devops/index.html">CI/CD trong DevOps</a>, và tư duy đo lường luồng trong <a href="../lean/index.html">Lean</a>.</p>
+<hr>
+<p><strong>Tham khảo:</strong> DORA (Google Cloud), <em>State of AI-assisted Software Development 2025</em> (tháng 9/2025); InfoQ, bài tóm tắt báo cáo DORA 2025 (2026).</p>
+<h2>Artifact đi kèm</h2>
+<ul><li><a href="artifacts/review-checklist.html">Checklist review code do agent tạo</a></li></ul>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/agentic-sdlc/index.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

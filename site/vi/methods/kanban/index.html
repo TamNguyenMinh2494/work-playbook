@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/js/init.js"></script>
+<title>Kanban · Work Playbook</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../index.html">Work Playbook</a>
+<a href="../../../en/methods/kanban/index.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../index.html#catalog">← Trang chủ</a></p>
+<div class="meta-bar"><span class="pill">#11</span><span class="pill accent">2004</span><span class="pill">Dòng chảy</span></div>
+<div class="diagram-slot" data-lab="kanban" data-lang="vi"></div>
+<h1>Kanban</h1>
+<h2>Bối cảnh ra đời</h2>
+<p>Kanban bắt nguồn từ Hệ thống Sản xuất Toyota (TPS). Khoảng cuối thập niên 1940 đến đầu thập niên 1950, kỹ sư Taiichi Ohno phát triển cách dùng thẻ tín hiệu để kiểm soát tồn kho và sản xuất theo nguyên tắc &quot;đúng lúc, đúng lượng&quot; (Just-in-Time). Thẻ báo cho công đoạn trước biết khi nào công đoạn sau cần thêm linh kiện, tương tự cách siêu thị bổ sung hàng khi kệ vơi.</p>
+<p>Trong phát triển phần mềm, David J. Anderson áp dụng tư duy này từ khoảng năm 2004, chủ yếu cho các nhóm bảo trì và hỗ trợ, nơi công việc đến liên tục và không chia được thành sprint cố định. Cuốn sách định hình phương pháp này được xuất bản năm 2010.</p>
+<h2>Nỗi đau cần giải quyết</h2>
+<p>Nhóm nhận quá nhiều việc cùng lúc, nên không việc nào được hoàn thành nhanh. Việc gấp chen ngang làm đứt nhịp các việc đang dở. Và không ai nhìn thấy tổng thể công việc đang nằm ở đâu, nên nút thắt chỉ lộ ra khi đã trễ hạn.</p>
+<h2>Nguyên lý cốt lõi</h2>
+<p>Kanban dựa trên bốn nguyên tắc chính:</p>
+<ul><li><strong>Trực quan hoá công việc</strong>: mọi việc được hiển thị trên bảng, chia theo các cột thể hiện trạng thái (ví dụ: Cần làm, Đang làm, Kiểm thử, Xong).</li><li><strong>Giới hạn số việc đang làm (WIP limit)</strong>: mỗi cột có số lượng thẻ tối đa. Khi cột đầy, người ta phải hoàn thành việc đang có trước khi kéo thêm việc mới vào.</li><li><strong>Quản lý luồng</strong>: theo dõi thời gian một việc đi từ đầu đến cuối, và tìm nguyên nhân khiến việc bị nằm chờ.</li><li><strong>Cải tiến liên tục theo bằng chứng</strong>: thay đổi quy trình nhỏ, đo kết quả, và giữ lại những gì có hiệu quả.</li></ul>
+<p>Kanban không quy định vai trò hay thời lượng vòng lặp. Nhóm có thể giữ nguyên chức danh và cách họp hiện có.</p>
+<h2>Artifact đi kèm</h2>
+<ul><li>Bảng Kanban với các cột và giới hạn WIP được ghi rõ</li><li>Biểu đồ luồng tích luỹ (cumulative flow diagram) để thấy việc đang tồn đọng ở đâu</li><li>Số liệu thời gian chu kỳ (cycle time) và thông lượng (throughput)</li><li>Chính sách của từng cột, ghi rõ điều kiện để một việc được chuyển sang cột tiếp theo</li></ul>
+<h2>Khi nào nên dùng</h2>
+<ul><li>Công việc đến liên tục và có độ ưu tiên thay đổi, như hỗ trợ khách hàng, bảo trì, xử lý sự cố.</li><li>Nhóm muốn bắt đầu cải tiến mà không cần thay đổi cấu trúc tổ chức quá nhiều.</li><li>Nhóm đã có quy trình nhưng chưa thấy rõ nút thắt.</li></ul>
+<h2>Khi nào không nên dùng</h2>
+<ul><li>Cần cam kết theo sprint và mục tiêu thời gian cố định với khách hàng. Trong trường hợp này, <a href="../scrum/index.html">Scrum</a> có cấu trúc rõ hơn.</li><li>Không ai chịu trách nhiệm cập nhật bảng và chính sách. Bảng sẽ nhanh chóng lỗi thời và không còn giá trị.</li><li>Đặt WIP limit quá cao để tránh phải dừng việc. Khi đó Kanban chỉ là danh sách việc chờ.</li></ul>
+<h2>Ví dụ trong dự án thật</h2>
+<p>Một đội bảo trì ứng dụng bán hàng nhận yêu cầu từ nhiều phòng ban. Bảng có cột Tiếp nhận, Đang làm (WIP limit 3), Chờ review (WIP limit 2), và Xong. Khi biểu đồ luồng cho thấy các việc tồn ở cột Chờ review, nhóm nhận ra việc review bị dồn vào một người. Họ thêm người review thứ hai và đặt chính sách rõ hơn về thời gian tối đa cho một lượt review.</p>
+<h2>Giới hạn và mốc tiếp theo</h2>
+<p>Kanban không tự giải quyết vấn đề chất lượng code hay tự động hoá triển khai. Nhóm thường kết hợp với các thực hành kỹ thuật như <a href="../xp/index.html">XP</a> và với các nguyên tắc tinh gọn trong <a href="../lean/index.html">Lean</a>. Khi nhóm muốn mở rộng việc tự động hoá từ viết code đến vận hành, họ tiến tới <a href="../devops/index.html">DevOps</a>.</p>
+<hr>
+<p><strong>Tham khảo:</strong> Taiichi Ohno, <em>Toyota Production System: Beyond Large-Scale Production</em> (bản tiếng Anh, 1988); David J. Anderson, <em>Kanban: Successful Evolutionary Change for Your Technology Business</em> (2010); Kanban Guide (Scrum.org, 2020).</p>
+<ul><li>Tiêu chí hoàn thành chung: <a href="../../frameworks/agile/artifacts/definition-of-done.html">Definition of Done</a></li></ul>
+<h2>Artifact đi kèm</h2>
+<ul><li><a href="artifacts/kanban-board.html">Bảng Kanban và chính sách cột</a></li></ul>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/kanban/index.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

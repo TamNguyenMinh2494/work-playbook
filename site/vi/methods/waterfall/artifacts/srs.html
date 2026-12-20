@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../../assets/js/init.js"></script>
+<title>Đặc tả yêu cầu phần mềm (SRS) · Work Playbook</title>
+<link rel="stylesheet" href="../../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../../index.html">Work Playbook</a>
+<a href="../../../../en/methods/waterfall/artifacts/srs.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../../index.html#catalog">← Trang chủ</a></p>
+<h1>Đặc tả yêu cầu phần mềm (SRS)</h1>
+<p>Đặc tả yêu cầu phần mềm (Software Requirements Specification, viết tắt SRS) là tài liệu mô tả đầy đủ những gì hệ thống cần làm, và những ràng buộc mà hệ thống phải tuân theo. Trong Waterfall, SRS là đầu vào của thiết kế. Nếu SRS sai hoặc thiếu, mọi giai đoạn sau đều bị ảnh hưởng.</p>
+<p>Mẫu này là bản rút gọn, phù hợp với dự án nhỏ và vừa. Tổ chức có quy định riêng về tài liệu thì làm theo quy định đó, và dùng mẫu này để kiểm tra mình đã bỏ sót gì.</p>
+<h2>Khi nào dùng</h2>
+<ul><li>Khi yêu cầu cần được chốt trước khi thiết kế, ví dụ khi có hợp đồng cố định về phạm vi.</li><li>Khi hệ thống có ràng buộc pháp lý hoặc quy định cần đối chiếu.</li><li>Khi nhiều bên cần hiểu chung một phạm vi trước khi làm.</li></ul>
+<h2>Mẫu</h2>
+<pre><code>1. Giới thiệu
+1.1 Mục đích tài liệu: ___
+1.2 Phạm vi hệ thống: ___ (những gì nằm trong và ngoài phạm vi)
+1.3 Thuật ngữ và viết tắt: ___
+1.4 Tài liệu tham chiếu: ___
+
+2. Mô tả tổng quan
+2.1 Bối cảnh và mục tiêu kinh doanh: ___
+2.2 Người dùng và vai trò: ___
+2.3 Môi trường vận hành: ___
+2.4 Giả định: ___
+2.5 Phụ thuộc vào hệ thống khác: ___
+
+3. Yêu cầu chức năng
+Mỗi yêu cầu có mã riêng, không đổi theo thời gian.
+| Mã | Mô tả | Vai trò | Ưu tiên | Tiêu chí kiểm thử |
+|---|---|---|---|---|
+| REQ-001 | ___ | ___ | Cao / Trung bình / Thấp | ___ |
+
+4. Yêu cầu phi chức năng
+| Mã | Loại | Mô tả | Cách đo |
+|---|---|---|---|
+| NFR-001 | Hiệu năng / Bảo mật / Khả dụng / Khả năng mở rộng / Khác | ___ | ___ |
+
+5. Ràng buộc
+- Ràng buộc kỹ thuật: ___
+- Ràng buộc pháp lý hoặc quy định: ___
+- Ràng buộc thời gian và ngân sách: ___
+
+6. Yêu cầu về giao diện
+- Giao diện người dùng: ___
+- Giao diện với hệ thống khác: ___
+
+7. Ma trận truy vết
+| Mã yêu cầu | Thiết kế tương ứng | Mã kiểm thử tương ứng |
+|---|---|---|
+| REQ-001 | ___ | ___ |
+
+8. Phê duyệt
+| Vai trò | Họ tên | Ngày | Chữ ký |
+|---|---|---|---|
+| Khách hàng | ___ | ___ | ___ |
+| Trưởng dự án | ___ | ___ | ___ |</code></pre>
+<h2>Ví dụ điền sẵn (một yêu cầu)</h2>
+<pre><code>Mã: REQ-014
+Mô tả: Hệ thống phải cho phép khách hàng hoàn tiền cho đơn hàng trong vòng 7 ngày kể từ khi nhận hàng.
+Vai trò: Khách hàng
+Ưu tiên: Cao
+Tiêu chí kiểm thử:
+- Đơn hàng nhận hàng 6 ngày trước: cho phép hoàn tiền
+- Đơn hàng nhận hàng 8 ngày trước: không cho phép, hiển thị thông báo lý do
+- Đơn hàng chưa giao: không hiển thị nút hoàn tiền</code></pre>
+<h2>Nguyên tắc viết yêu cầu tốt</h2>
+<ol><li><strong>Một yêu cầu, một ý.</strong> Nếu một câu có chữ &quot;và&quot; nối hai hành vi, nên tách thành hai yêu cầu.</li><li><strong>Kiểm tra được.</strong> Mỗi yêu cầu phải có cách xác định là đã đạt. Tránh các từ mơ hồ như &quot;nhanh&quot;, &quot;đẹp&quot;, &quot;dễ dùng&quot; nếu không có con số hoặc tiêu chí đi kèm.</li><li><strong>Không viết giải pháp thay cho nhu cầu.</strong> Ghi &quot;người dùng cần tìm lại đơn hàng cũ&quot;, không viết &quot;phải có ô tìm kiếm màu xanh&quot;.</li><li><strong>Mã không đổi.</strong> Khi yêu cầu bị bỏ, đánh dấu là đã bỏ, không xoá mã để tránh nhầm lẫn về sau.</li></ol>
+<h2>Dấu hiệu SRS khoẻ</h2>
+<ul><li>Mỗi yêu cầu có mã và tiêu chí kiểm thử.</li><li>Ma trận truy vết nối được từ yêu cầu đến kiểm thử, nên không có yêu cầu nào bị bỏ sót khi kiểm thử.</li><li>Khách hàng đã ký duyệt trước khi bước sang thiết kế.</li></ul>
+<h2>Lỗi thường gặp</h2>
+<ul><li>SRS viết quá dài, không ai đọc hết, nên lỗi không được phát hiện đến khi làm xong.</li><li>Yêu cầu mơ hồ, mỗi bên hiểu một kiểu.</li><li>Không có phần phi chức năng, nên hệ thống đúng chức năng nhưng quá chậm hoặc không an toàn.</li><li>SRS được ký duyệt nhưng khi thay đổi lại không cập nhật, dẫn đến hai phiên bản song song.</li></ul>
+<h2>Liên kết</h2>
+<ul><li>Phương pháp Waterfall: <a href="../index.html">Waterfall</a></li><li>Mô hình kiểm thử đối ứng với yêu cầu: <a href="../../v-model/index.html">V-Model</a></li><li>Khi yêu cầu thay đổi thường xuyên, cân nhắc cách làm khác: <a href="../../../frameworks/agile/index.html">Agile</a></li></ul>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/waterfall/artifacts/srs.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>

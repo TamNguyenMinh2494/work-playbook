@@ -280,6 +280,67 @@ def build():
     artifacts = {}
     for lang in LANGS:
         artifacts[lang] = collect_artifacts(lang)
+    for lang in LANGS:
+        out_dir = SITE / lang
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        other = "en" if lang == "vi" else "vi"
+
+        jobs = []
+        for src in (CONTENT / lang).rglob("*.md"):
+            rel_src = src.relative_to(CONTENT / lang)
+            jobs.append((src, rel_src.with_suffix(".html"), rel_src))
+        if lang == "vi":
+            for name, (html_name, _) in ROOT_PAGES.items():
+                jobs.append((ROOT / name, Path(html_name), None))
+
+        for src, rel_html, rel_src in jobs:
+            dest = out_dir / rel_html
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            depth = len(rel_html.parts) - 1
+            root = "../" * (depth + 1)
+            CUR["root"] = root
+
+            meta, body = parse_front(src.read_text(encoding="utf-8"))
+            body_html = md_to_html(body, src)
+
+            if rel_src is not None and rel_src.name == "index.md":
+                body_html = make_meta_bar(meta, src, lang) + body_html
+                items = artifacts[lang].get(rel_src.parent.as_posix())
+                if items:
+                    body_html += "\n" + artifact_section(items, lang)
+
+            if rel_src is None:
+                title = ROOT_PAGES[src.name][1]
+                switch = f"{root}en/index.html"
+                switch_label = "English"
+            else:
+                title = meta.get("title", src.stem)
+                if (CONTENT / other / rel_src).exists():
+                    switch = f"{root}{other}/{rel_html.as_posix()}"
+                else:
+                    switch = f"{root}{other}/index.html"
+                switch_label = "English" if lang == "vi" else "Tiếng Việt"
+
+            is_vi = lang == "vi"
+            page = PAGE.format(
+                lang=lang,
+                back_label="← Trang chủ" if is_vi else "← Home",
+                title=html.escape(title),
+                root=root,
+                switch=switch,
+                switch_label=switch_label,
+                body=body_html,
+                github_edit=GITHUB + src.relative_to(ROOT).as_posix(),
+                footer_label="Nội dung theo CC BY-SA 4.0"
+                if is_vi
+                else "Content under CC BY-SA 4.0",
+                edit_label="Sửa trang này trên GitHub"
+                if is_vi
+                else "Edit this page on GitHub",
+            )
+            dest.write_text(page, encoding="utf-8")
+            print("built", dest.relative_to(ROOT).as_posix())
 
     def build_library(lang):
         """Tạo trang thư viện artifact cho một ngôn ngữ, nhóm theo nội dung cha."""

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/js/init.js"></script>
+<title>Prototyping · Work Playbook</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="../../../index.html">Work Playbook</a>
+<a href="../../../en/methods/prototyping/index.html">English</a>
+</div></header>
+<main class="page">
+<p class="back-link"><a href="../../../index.html#catalog">← Trang chủ</a></p>
+<div class="meta-bar"><span class="pill">#3</span><span class="pill accent">1980s</span><span class="pill">Bản mẫu</span></div>
+<div class="diagram-slot" data-lab="prototyping" data-lang="vi"></div>
+<h1>Prototyping</h1>
+<h2>Bối cảnh ra đời</h2>
+<p>Khi yêu cầu khó nói rõ bằng văn bản, người dùng thường chỉ hình dung được hệ thống khi nhìn thấy một thứ gì đó chạy được. Prototyping ra đời để tạo ra bản thử nhanh, cho người dùng thao tác và góp ý trước khi đầu tư vào bản chính thức.</p>
+<h2>Nỗi đau cần giải quyết</h2>
+<p>Trong Waterfall, người dùng chỉ thấy sản phẩm sau khi đã trải qua nhiều giai đoạn. Đến lúc đó, những hiểu lầm về yêu cầu đã nằm sâu trong thiết kế và code, và sửa lại rất tốn kém.</p>
+<h2>Nguyên lý cốt lõi</h2>
+<p>Nhóm làm một bản mẫu tạm thời trong thời gian ngắn. Người dùng kiểm thử và đánh giá, rồi đặc tả được chốt dần qua nhiều lần chỉnh sửa. Sau khi xác nhận, có hai hướng đi:</p>
+<ul><li>Bỏ bản mẫu, rồi xây hệ thống mới theo đặc tả đã chốt.</li><li>Phát triển tiếp bản mẫu bằng cách bổ sung chức năng, cho đến khi nó trở thành hệ thống chính thức.</li></ul>
+<p>Hướng thứ hai tiết kiệm công sức hơn, nhưng dễ dẫn đến một hệ thống được dựng vội, thiếu thiết kế nền tảng nếu không kiểm soát.</p>
+<h2>Artifact đi kèm</h2>
+<ul><li>Bản mẫu chạy được hoặc mock-up giao diện</li><li>Biên bản phản hồi từ người dùng sau mỗi vòng thử</li><li>Danh sách yêu cầu được cập nhật sau mỗi vòng</li><li>Với hướng phát triển tiếp, cần thêm tài liệu thiết kế kiến trúc được viết sau khi bản mẫu ổn định</li></ul>
+<h2>Khi nào nên dùng</h2>
+<ul><li>Yêu cầu ban đầu mơ hồ, người dùng khó mô tả bằng chữ.</li><li>Hệ thống có giao diện tương tác là trọng tâm, ví dụ ứng dụng đặt hàng hoặc công cụ nội bộ cho nhân viên.</li><li>Hệ thống có quy mô nhỏ hoặc vừa, vì bản mẫu có thể làm nhanh.</li></ul>
+<h2>Khi nào không nên dùng</h2>
+<ul><li>Hệ thống lớn, nhiều thành phần kết nối với nhau. Bản mẫu dễ bị đẩy thành sản phẩm thật mà không có thiết kế đủ chắc.</li><li>Lịch trình cố định và khó điều chỉnh, vì mỗi vòng thử có thể kéo dài không đoán trước được.</li></ul>
+<h2>Ví dụ trong dự án thật</h2>
+<p>Một ứng dụng đặt lịch cho quán cà phê. Thay vì viết đặc tả dài, nhóm làm một bản mẫu gồm màn hình chọn giờ và xác nhận, để chủ quán dùng thử vài ngày. Qua đó phát hiện ra khách cần xem được bàn còn trống theo tầng, một yêu cầu mà không ai nêu trong buổi họp đầu tiên.</p>
+<h2>Giới hạn và mốc tiếp theo</h2>
+<p>Prototyping giỏi trong việc làm rõ yêu cầu, nhưng không tự nó đảm bảo chất lượng kỹ thuật. Khi cần kết hợp việc làm rõ yêu cầu với quản lý rủi ro cho hệ thống lớn, người ta chuyển sang <a href="../spiral/index.html">Spiral</a>. Khi cần giao từng phần chức năng cho người dùng dùng thật, người ta đi tiếp tới <a href="../iterative/index.html">Iterative</a>.</p>
+<hr>
+<p><strong>Tham khảo:</strong> IPA / ITSS Việt Nam, <em>FE Textbook Vol.2 – IT Strategy &amp; Management</em>, Chương 4, mục 2-1-1(2).</p>
+</main>
+<footer class="foot">Nội dung theo CC BY-SA 4.0 · <a href="https://github.com/TamNguyenMinh2494/work-playbook/blob/main/content/vi/methods/prototyping/index.md">Sửa trang này trên GitHub</a></footer>
+<script src="../../../diagrams/shared/lab.js" defer></script>
+</body>
+</html>
