@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="vi" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Work Playbook: Bản đồ các mô hình làm việc</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link rel="stylesheet" href="assets/style.css" />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+      :root {
+        --apple-bg: #ffffff;
+        --apple-surface: #f5f5f7;
+        --apple-text: #1d1d1f;
+        --apple-muted: #6e6e73;
+        --apple-blue: #0071e3;
+        --apple-blue-hover: #0077ed;
+      }
+
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "SF Pro Display",
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: var(--apple-text);
+        background-color: var(--apple-bg);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .glass-nav {
+        background: rgba(255, 255, 255, 0.84);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+      }
+
+      .bento-card {
+        transition:
+          transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+          box-shadow 0.24s ease;
+      }
+      .bento-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.14);
+      }
+
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      .lab-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px;
+        border-radius: 18px;
+        background: #1c1c1e;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .lab-tab {
+        flex: 0 0 auto;
+        padding: 6px 13px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #a1a1a6;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background 0.18s ease,
+          color 0.18s ease;
+      }
+      .lab-tab:hover {
+        color: #ffffff;
+      }
+      .lab-tab.is-active {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      @keyframes wpFlow {
+        from {
+          stroke-dashoffset: 24;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes wpRevFlow {
+        from {
+          stroke-dashoffset: 0;
+        }
+        to {
+          stroke-dashoffset: 24;
+        }
+      }
+      @keyframes wpPulse {
+        0%,
+        100% {
+          filter: drop-shadow(0 0 0 rgba(10, 132, 255, 0));
+        }
+        50% {
+          filter: drop-shadow(0 0 8px rgba(10, 132, 255, 0.55));
+        }
+      }
+      .wp-flow {
+        stroke-dasharray: 7 5;
+        animation: wpFlow 0.85s linear infinite;
+      }
+      .wp-rev-flow {
+        stroke-dasharray: 7 5;
+        animation: wpRevFlow 0.45s linear infinite;
+      }
+      .wp-active-node {
+        animation: wpPulse 1.8s ease-in-out infinite;
+        transition:
+          fill 0.35s ease,
+          stroke 0.35s ease;
+      }
+
+      .lab-btn {
+        padding: 8px 16px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.12);
+        border: 0;
+        cursor: pointer;
+        transition: background 0.18s ease;
+      }
+      .lab-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .lab-btn-primary {
+        background: #0071e3;
+      }
+      .lab-btn-primary:hover {
+        background: #0077ed;
+      }
+      .lab-btn-danger {
+        background: #ff453a;
+      }
+      .lab-btn-danger:hover {
+        background: #ff5f57;
+      }
+
+      @keyframes modalIn {
+        from {
+          opacity: 0;
+          transform: translateY(14px) scale(0.99);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .modal-panel {
+        animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+    </style>
+  </head>
+  <body class="overflow-x-hidden">
+    <!-- Sticky Navigation -->
+    <header class="glass-nav sticky top-0 z-40 border-b border-black/[0.06]">
+      <div
+        class="max-w-6xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-4"
+      >
+        <a href="#top" class="flex items-center gap-2 shrink-0">
+          <span
+            class="w-5 h-5 rounded-md bg-[#1d1d1f] text-white text-[11px] font-bold flex items-center justify-center"
+            >W</span
+          >
+          <span class="text-[13px] font-semibold tracking-tight text-[#1d1d1f]"
+            >Work Playbook</span
+          >
+        </a>
+
+        <nav
+          class="hidden md:flex items-center gap-7 text-[12px] font-medium text-[#1d1d1f]/80"
+        >
+          <a
+            href="#chooser"
+            data-i18n="nav_chooser"
+            class="hover:text-[#1d1d1f] transition"
+            >Chọn mô hình</a
+          >
+          <a
+            href="#lab"
+            data-i18n="nav_lab"
+            class="hover:text-[#1d1d1f] transition"
+            >Mô phỏng</a
+          >
+          <a
+            href="#timeline"
+            data-i18n="nav_timeline"
+            class="hover:text-[#1d1d1f] transition"
+            >Tiến hóa 1970–2025</a
+          >
+          <a
+            href="#catalog"
+            data-i18n="nav_catalog"
+            class="hover:text-[#1d1d1f] transition"
+            >13 Phương pháp</a
+          >
+        </nav>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div
+            class="inline-flex items-center bg-[#f5f5f7] border border-black/[0.06] rounded-full p-0.5 text-[11px] font-semibold"
+          >
+            <button
+              id="lang-vi"
+              type="button"
+              class="px-2.5 py-0.5 rounded-full bg-white text-[#1d1d1f] shadow-sm transition cursor-pointer"
+            >
+              VI
+            </button>
+            <button
+              id="lang-en"
+              type="button"
+              class="px-2.5 py-0.5 rounded-full text-[#6e6e73] hover:text-[#1d1d1f] transition cursor-pointer"
+            >
+              EN
+            </button>
+          </div>
+          <a
+            href="https://github.com/TamNguyenMinh2494/work-playbook"
+            target="_blank"
+            rel="noopener"
+            class="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[#1d1d1f] text-white text-[11px] font-medium hover:bg-black/80 transition"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <section
+        class="bg-white pt-16 pb-14 md:pt-24 md:pb-20 px-4 sm:px-6 text-center"
+      >
+        <div class="max-w-4xl mx-auto">
+          <h1
+            class="text-4xl sm:text-6xl font-extrabold tracking-[-0.035em] leading-[1.08] text-[#1d1d1f]"
+            data-i18n="hero_title"
+          >
+            Hiểu các mô hình làm việc qua chuyển động
+          </h1>
+
+          <p
+            class="mt-5 text-[17px] sm:text-[19px] leading-relaxed text-[#6e6e73] max-w-2xl mx-auto font-normal"
+            data-i18n="hero_sub"
+          >
+            Bản đồ trực quan nối liền 13 phương pháp từ 1970 đến 2025, giúp sinh
+            viên, người khác ngành và người có kinh nghiệm thấy rõ lý do mỗi mô
+            hình cũ cần thay đổi và cách chọn cho dự án hôm nay.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#chooser"
+              data-i18n="hero_cta_primary"
+              class="px-6 py-3 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-[14px] font-semibold transition"
+            >
+              Tìm mô hình phù hợp
+            </a>
+            <a
+              href="#lab"
+              data-i18n="hero_cta_secondary"
+              class="px-6 py-3 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] text-[14px] font-semibold transition"
+            >
+              Mở phòng mô phỏng
+            </a>
+          </div>
+
+          <!-- Era Navigation Strip -->
+          <div
+            class="mt-14 max-w-4xl mx-auto bg-[#f5f5f7] rounded-[24px] p-4 sm:p-6 border border-black/[0.04]"
+          >
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+              <button
+                type="button"
+                data-jump-era="era-1"
+                class="era-jump bg-white rounded-2xl p-4 border border-black/[0.04] hover:border-[#0071e3]/40 transition cursor-pointer"
+              >
+                <div
+                  class="text-[11px] font-semibold text-[#0071e3] tabular-nums"
+                >
+                  1970 – 1980s
+                </div>
+                <div
+                  class="text-[15px] font-bold text-[#1d1d1f] mt-1"
+                  data-i18n="era1_short"
+                >
+                  Tuần tự và kiểm tra
+                </div>
+                <div class="text-[12px] text-[#6e6e73] mt-0.5">
+                  Waterfall, V-Model
+                </div>
+              </button>
+              <button
+                type="button"
+                data-jump-era="era-2"
+                class="era-jump bg-white rounded-2xl p-4 border border-black/[0.04] hover:border-[#0071e3]/40 transition cursor-pointer"
+              >
+                <div
+                  class="text-[11px] font-semibold text-[#af52de] tabular-nums"
+                >
+                  1988 – 1990s
+                </div>
+                <div
+                  class="text-[15px] font-bold text-[#1d1d1f] mt-1"
+                  data-i18n="era2_short"
+                >
+                  Lặp và quản trị rủi ro
+                </div>
+                <div class="text-[12px] text-[#6e6e73] mt-0.5">
+                  Spiral, RAD, Iterative
+                </div>
+              </button>
+              <button
+                type="button"
+                data-jump-era="era-3"
+                class="era-jump bg-white rounded-2xl p-4 border border-black/[0.04] hover:border-[#0071e3]/40 transition cursor-pointer"
+              >
+                <div
+                  class="text-[11px] font-semibold text-[#34c759] tabular-nums"
+                >
+                  1995 – 2004
+                </div>
+                <div
+                  class="text-[15px] font-bold text-[#1d1d1f] mt-1"
+                  data-i18n="era3_short"
+                >
+                  Linh hoạt và dòng chảy
+                </div>
+                <div class="text-[12px] text-[#6e6e73] mt-0.5">
+                  Scrum, XP, Kanban
+                </div>
+              </button>
+              <button
+                type="button"
+                data-jump-era="era-4"
+                class="era-jump bg-white rounded-2xl p-4 border border-black/[0.04] hover:border-[#0071e3]/40 transition cursor-pointer"
+              >
+                <div
+                  class="text-[11px] font-semibold text-[#ff9500] tabular-nums"
+                >
+                  2009 – 2025
+                </div>
+                <div
+                  class="text-[15px] font-bold text-[#1d1d1f] mt-1"
+                  data-i18n="era4_short"
+                >
+                  Tự động hóa và AI
+                </div>
+                <div class="text-[12px] text-[#6e6e73] mt-0.5">
+                  DevOps, Agentic SDLC
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODEL CHOOSER -->
+      <section
+        id="chooser"
+        class="bg-[#f5f5f7] py-16 md:py-24 px-4 sm:px-6 border-t border-black/[0.04]"
+      >
+        <div class="max-w-6xl mx-auto">
+          <div class="max-w-2xl mb-10">
+            <h2
+              class="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#1d1d1f]"
+              data-i18n="chooser_title"
+            >
+              Chọn mô hình theo tình huống dự án
+            </h2>
+            <p class="text-[15px] text-[#6e6e73] mt-2" data-i18n="chooser_sub">
+              Ba gợi ý phù hợp nhất sẽ cập nhật theo câu trả lời của bạn.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div
+              class="lg:col-span-5 bg-white rounded-[24px] p-6 border border-black/[0.04] shadow-sm space-y-6"
+            >
+              <div>
+                <label
+                  class="block text-[13px] font-bold text-[#1d1d1f] mb-2.5"
+                  data-i18n="q1_label"
+                  >1. Yêu cầu dự án có rõ từ đầu không?</label
+                >
+                <div class="grid grid-cols-3 gap-2" id="q1-group">
+                  <button
+                    type="button"
+                    data-q="clarity"
+                    data-val="clear"
+                    data-i18n-opt="q1_clear"
+                    class="q-btn px-3 py-2.5 rounded-xl text-[12px] font-semibold border transition cursor-pointer"
+                  >
+                    Rõ ràng
+                  </button>
+                  <button
+                    type="button"
+                    data-q="clarity"
+                    data-val="evolving"
+                    data-i18n-opt="q1_evolving"
+                    class="q-btn px-3 py-2.5 rounded-xl text-[12px] font-semibold border transition cursor-pointer"
+                  >
+                    Hay đổi
+                  </button>
+                  <button
+                    type="button"
+                    data-q="clarity"
+                    data-val="fuzzy"
+                    data-i18n-opt="q1_fuzzy"
+                    class="q-btn px-3 py-2.5 rounded-xl text-[12px] font-semibold border transition cursor-pointer"
+                  >
+                    Mơ hồ
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  class="block text-[13px] font-bold text-[#1d1d1f] mb-2.5"
+                  data-i18n="q2_label"
+                  >2. Nếu làm sai hoặc gặp lỗi, hậu quả thế nào?</label
+                >
+                <div class="grid grid-cols-2 gap-2" id="q2-group">
+                  <button
+                    type="button"
+                    data-q="risk"
+                    data-val="low"
+                    data-i18n-opt="q2_low"
+                    class="q-btn px-3 py-2.5 rounded-xl text-[12px] font-semibold border transition cursor-pointer"
+                  >
+                    Chấp nhận sửa dần
+                  </button>
+                  <button
+                    type="button"
+                    data-q="risk"
+                    data-val="high"
+                    data-i18n-opt="q2_high"
+                    class="q-btn px-3 py-2.5 rounded-xl text-[12px] font-semibold border transition cursor-pointer"
+                  >
+                    Rủi ro rất cao
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  class="block text-[13px] font-bold text-[#1d1d1f] mb-2.5"
+                  data-i18n="q3_label"
+                  >3. Bạn muốn bàn giao sản phẩm kiểu nào?</label
+                >
+                <div class="grid grid-cols-3 gap-2" id="q3-group">
+                  <button
+                    type="button"
+                    data-q="pace"
+                    data-val="once"
+                    data-i18n-opt="q3_once"
+                    class="q-btn px-3 py-2.5 rounded-xl text-[12px] font-semibold border transition cursor-pointer"
+                  >
+                    Một lần
+                  </button>
+                  <button
+                    type="button"
+                    data-q="pace"
+                    data-val="sprint"
+                    data-i18n-opt="q3_sprint"
+                    class="q-btn px-3 py-2.5 rounded-xl text-[12px] font-semibold border transition cursor-pointer"
+                  >
+                    Từng chặng
+                  </button>
+                  <button
+                    type="button"
+                    data-q="pace"
+                    data-val="continuous"
+                    data-i18n-opt="q3_continuous"
+                    class="q-btn px-3 py-2.5 rounded-xl text-[12px] font-semibold border transition cursor-pointer"
+                  >
+                    Liên tục
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4"
+              id="recommendations-grid"
+            ></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DARK STAGE: INTERACTIVE SIMULATION LAB (ALL 13 MODELS) -->
+      <section
+        id="lab"
+        class="bg-[#000000] text-white py-16 md:py-24 px-4 sm:px-6"
+      >
+        <div class="max-w-6xl mx-auto">
+          <div class="mb-6">
+            <h2
+              class="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em]"
+              data-i18n="lab_title"
+            >
+              Cùng một dự án. 13 cách vận hành khác nhau.
+            </h2>
+            <p
+              class="text-[15px] text-[#a1a1a6] mt-2 max-w-2xl"
+              data-i18n="lab_sub"
+            >
+              Chọn mô hình để xem ứng dụng đặt trà sữa đi qua từng quy trình,
+              rồi bấm nút đỏ để thử tình huống đổi yêu cầu giữa chừng.
+            </p>
+          </div>
+
+          <div class="lab-tabs mb-6" role="tablist" aria-label="Models">
+            <button
+              type="button"
+              class="lab-tab is-active"
+              data-lab="waterfall"
+              role="tab"
+              aria-selected="true"
+            >
+              Waterfall (1970)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="prototyping"
+              role="tab"
+              aria-selected="false"
+            >
+              Prototyping (1980s)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="v-model"
+              role="tab"
+              aria-selected="false"
+            >
+              V-Model (1980s)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="spiral"
+              role="tab"
+              aria-selected="false"
+            >
+              Spiral (1988)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="rad"
+              role="tab"
+              aria-selected="false"
+            >
+              RAD (1990s)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="iterative"
+              role="tab"
+              aria-selected="false"
+            >
+              Iterative (1990s)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="software-product-line"
+              role="tab"
+              aria-selected="false"
+            >
+              Product Line (1990s)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="scrum"
+              role="tab"
+              aria-selected="false"
+            >
+              Scrum (1995)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="xp"
+              role="tab"
+              aria-selected="false"
+            >
+              XP (1996)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="lean"
+              role="tab"
+              aria-selected="false"
+            >
+              Lean (2003)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="kanban"
+              role="tab"
+              aria-selected="false"
+            >
+              Kanban (2004)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="devops-cicd"
+              role="tab"
+              aria-selected="false"
+            >
+              DevOps &amp; CI/CD (2009)
+            </button>
+            <button
+              type="button"
+              class="lab-tab"
+              data-lab="agentic-sdlc"
+              role="tab"
+              aria-selected="false"
+            >
+              Agentic SDLC (2025)
+            </button>
+          </div>
+
+          <div
+            class="bg-[#161617] border border-white/10 rounded-[28px] p-5 sm:p-8 shadow-2xl"
+          >
+            <div
+              id="lab-stage"
+              class="bg-[#0a0a0c] rounded-2xl border border-white/[0.07] p-3 sm:p-5 overflow-x-auto no-scrollbar"
+            ></div>
+
+            <div
+              class="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-3"
+            >
+              <div
+                id="lab-caption"
+                class="text-[13px] text-[#d2d2d7] leading-relaxed"
+              ></div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  class="lab-btn lab-btn-primary"
+                  id="lab-play"
+                >
+                  Chạy mô phỏng
+                </button>
+                <button
+                  type="button"
+                  class="lab-btn lab-btn-danger"
+                  id="lab-chaos"
+                >
+                  Chèn đổi yêu cầu
+                </button>
+                <button type="button" class="lab-btn" id="lab-reset">
+                  Đặt lại
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORICAL EVOLUTION TIMELINE -->
+      <section id="timeline" class="bg-white py-16 md:py-24 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto">
+          <div class="max-w-2xl mb-12">
+            <h2
+              class="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#1d1d1f]"
+              data-i18n="tl_title"
+            >
+              Tại sao các mô hình liên tục thay đổi
+            </h2>
+            <p class="text-[15px] text-[#6e6e73] mt-2" data-i18n="tl_sub">
+              Mỗi phương pháp ra đời để giải quyết đúng giới hạn mà thế hệ trước
+              để lại.
+            </p>
+          </div>
+
+          <div id="timeline-container" class="space-y-12"></div>
+        </div>
+      </section>
+
+      <!-- FULL CATALOG -->
+      <section
+        id="catalog"
+        class="bg-[#f5f5f7] py-16 md:py-24 px-4 sm:px-6 border-t border-black/[0.04]"
+      >
+        <div class="max-w-6xl mx-auto">
+          <div
+            class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6"
+          >
+            <h2
+              class="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[#1d1d1f]"
+              data-i18n="cat_title"
+            >
+              13 phương pháp theo nhóm
+            </h2>
+
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Tìm phương pháp..."
+              class="w-full md:w-72 px-4 py-2.5 rounded-full bg-white border border-black/[0.08] text-[13px] text-[#1d1d1f] placeholder:text-[#86868b] focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30 focus:border-[#0071e3]"
+            />
+          </div>
+
+          <div id="family-pills" class="flex flex-wrap gap-2 mb-7"></div>
+          <div
+            id="catalog-grid"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+          ></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-black/[0.06] py-10 px-4 sm:px-6">
+      <div
+        class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[12px] text-[#6e6e73]"
+      >
+        <div>
+          <div class="font-semibold text-[#1d1d1f]">Work Playbook</div>
+          <p class="mt-0.5" data-i18n="footer_license">
+            Nội dung cấp phép CC BY-SA 4.0. Template và mã nguồn cấp phép MIT.
+          </p>
+        </div>
+        <div class="flex items-center gap-5 shrink-0">
+          <a
+            href="https://github.com/TamNguyenMinh2494/work-playbook"
+            target="_blank"
+            rel="noopener"
+            class="hover:text-[#1d1d1f] transition font-medium"
+            >GitHub</a
+          >
+          <a
+            href="#top"
+            data-i18n="back_top"
+            class="hover:text-[#1d1d1f] transition font-medium"
+            >Lên đầu trang</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- 7-SECTION DETAIL MODAL -->
+    <div
+      id="detail-modal"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-3 sm:p-6"
+    >
+      <div
+        class="modal-panel bg-white rounded-[28px] max-w-3xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-black/[0.06]"
+      >
+        <div
+          class="sticky top-0 bg-white/92 backdrop-blur-md border-b border-black/[0.06] px-6 py-4 flex items-start justify-between gap-4"
+        >
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                id="m-order"
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#f5f5f7] text-[#1d1d1f]"
+                >#1</span
+              >
+              <span
+                id="m-period"
+                class="text-[12px] font-semibold text-[#0071e3] tabular-nums"
+                >1970</span
+              >
+              <span
+                id="m-family"
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+              ></span>
+              <span
+                id="m-emerging"
+                class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200"
+                >emerging</span
+              >
+            </div>
+            <h3
+              id="m-title"
+              class="text-2xl font-extrabold tracking-tight text-[#1d1d1f] mt-1.5"
+            >
+              Waterfall
+            </h3>
+          </div>
+          <button
+            id="modal-close"
+            type="button"
+            aria-label="Đóng"
+            class="w-8 h-8 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] font-bold flex items-center justify-center transition cursor-pointer shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div id="modal-body" class="p-6 space-y-4"></div>
+      </div>
+    </div>
+
+    <script src="assets/main.js"></script>
+    <script src="diagrams/shared/lab.js"></script>
+  </body>
+</html>

@@ -40,7 +40,7 @@ The methods differ not in how many stages they have, but in three things:
 - [Spiral](../../methods/spiral/index.md)
 - [RAD](../../methods/rad/index.md)
 - [Iterative](../../methods/iterative/index.md)
-- [Software product line](../../methods/product-line/index.md)
+- [Product line](../../methods/product-line/index.md)
 
 **Agile** (see [Agile](../agile/index.md) for the shared values and principles)
 - [Scrum](../../methods/scrum/index.md)

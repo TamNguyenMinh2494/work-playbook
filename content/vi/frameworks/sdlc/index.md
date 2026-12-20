@@ -40,7 +40,7 @@ SDLC là cách mô tả các giai đoạn một phần mềm đi qua, từ lúc 
 - [Spiral](../../methods/spiral/index.md)
 - [RAD](../../methods/rad/index.md)
 - [Iterative](../../methods/iterative/index.md)
-- [Software product line](../../methods/product-line/index.md)
+- [Product line](../../methods/product-line/index.md)
 
 **Agile** (xem [Agile](../agile/index.md) để hiểu nhóm giá trị chung)
 - [Scrum](../../methods/scrum/index.md)

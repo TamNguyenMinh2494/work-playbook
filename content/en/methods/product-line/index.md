@@ -1,5 +1,5 @@
 ---
-title: Software product line
+title: Product line
 type: method
 family: reuse
 domain: software-delivery
@@ -8,11 +8,11 @@ order: 7
 tags: [sdlc, reuse, product-family, core-assets]
 ---
 
-# Software product line
+# Product line
 
 ## Background
 
-Many software companies build products that are similar to one another: a shared platform for many customers, or several versions of the same application. If each product is built from scratch, effort is repeated and quality is hard to keep consistent. Software product line emerged to exploit these shared features in a systematic way.
+Many software companies build products that are similar to one another: a shared platform for many customers, or several versions of the same application. If each product is built from scratch, effort is repeated and quality is hard to keep consistent. Product line emerged to exploit these shared features in a systematic way.
 
 ## Problem it solves
 

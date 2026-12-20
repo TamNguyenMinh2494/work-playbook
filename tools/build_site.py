@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Sinh trang HTML tĩnh từ content/. Chỉ dùng thư viện chuẩn của Python."""
+
+import html
+import json
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "content"
+SITE = ROOT / "site"
+DIAGRAMS = ROOT / "diagrams"
+LANGS = ["vi", "en"]
+GITHUB = "https://github.com/TamNguyenMinh2494/work-playbook/blob/main/"
+
+# File ở thư mục gốc được đưa vào site. Liên kết tới chúng đi vào site, không ra GitHub.
+# Cấu trúc: tên file gốc -> (tên file HTML, tiêu đề)
+ROOT_PAGES = {"taxonomy.md": ("taxonomy.html", "Quy ước phân loại")}
+
+# Trạng thái của trang đang được build (đường dẫn về gốc site/)
+CUR = {"root": "../"}
+
+
+PAGE = """<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js");</script>
+<title>{title} · Work Playbook</title>
+<link rel="stylesheet" href="{root}assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="nav-inner">
+<a class="brand" href="{root}index.html">Work Playbook</a>
+<a href="{switch}">{switch_label}</a>
+</div></header>
+<main class="page">
+{body}
+</main>
+<footer class="foot">{footer_label} · <a href="{github_edit}">{edit_label}</a></footer>
+<script src="{root}diagrams/shared/lab.js" defer></script>
+<script src="{root}assets/main.js" defer></script>
+</body>
+</html>
+"""
+
+
+def parse_front(text):
+    """Tách khối frontmatter (giữa hai dòng ---) và trả về (meta, phần thân)."""
+    if not text.startswith("---\n"):
+        return {}, text
+    end = text.index("\n---\n", 4)
+    meta = {}
+    for line in text[4:end].splitlines():
+        if ":" in line:
+            key, value = line.split(":", 1)
+            meta[key.strip()] = value.strip()
+    return meta, text[end + 5 :]
+
+
+def rewrite(url, src):
+    """Đổi liên kết .md thành .html nếu trỏ tới nội dung của site, còn lại trỏ về GitHub."""
+    if url.startswith(("http://", "https://", "#", "mailto:")) or not url.endswith(
+        ".md"
+    ):
+        return url
+    target = (src.parent / url).resolve()
+    if target.parent == ROOT and target.name in ROOT_PAGES:
+        return f"{CUR['root']}vi/{ROOT_PAGES[target.name][0]}"
+    try:
+        target.relative_to(CONTENT)
+        return url[:-3] + ".html"
+    except ValueError:
+        return GITHUB + target.relative_to(ROOT).as_posix()
+
+
+def inline(text, src):
+    text = html.escape(text, quote=False)
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
+    text = re.sub(
+        r"\[([^\]]+)\]\(([^)]+)\)",
+        lambda m: f'<a href="{rewrite(m.group(2), src)}">{m.group(1)}</a>',
+        text,
+    )
+    return text
+
+
+def table(rows, src):
+    cells = [[c.strip() for c in r.strip("|").split("|")] for r in rows]
+    data = [r for r in cells if not all(re.fullmatch(r":?-{2,}:?", c) for c in r)]
+    head, body = data[0], data[1:]
+    th = "".join(f"<th>{inline(c, src)}</th>" for c in head)
+    trs = "".join(
+        "<tr>" + "".join(f"<td>{inline(c, src)}</td>" for c in row) + "</tr>"
+        for row in body
+    )
+    return (
+        '<div class="table-wrap"><table>'
+        f"<thead><tr>{th}</tr></thead><tbody>{trs}</tbody>"
+        "</table></div>"
+    )
+
+
+def md_to_html(body, src):
+    out, para = [], []
+    lines = body.splitlines()
+
+    def flush():
+        if para:
+            out.append(f"<p>{inline(' '.join(para), src)}</p>")
+            para.clear()
+
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith("```"):
+            flush()
+            code = []
+            i += 1
+            while i < len(lines) and not lines[i].strip().startswith("```"):
+                code.append(lines[i])
+                i += 1
+            out.append("<pre><code>" + html.escape("\n".join(code)) + "</code></pre>")
+        elif s == "":
+            flush()
+        elif s == "---":
+            flush()
+            out.append("<hr>")
+        elif re.match(r"^#{1,3} ", s):
+            flush()
+            level = len(s) - len(s.lstrip("#"))
+            out.append(f"<h{level}>{inline(s[level:].strip(), src)}</h{level}>")
+        elif s.startswith(">"):
+            flush()
+            quote = []
+            while i < len(lines) and lines[i].strip().startswith(">"):
+                quote.append(lines[i].strip()[1:].strip())
+                i += 1
+            i -= 1
+            out.append(
+                f"<blockquote><p>{inline(' '.join(quote), src)}</p></blockquote>"
+            )
+        elif re.match(r"^(- |\* |\d+\. )", s):
+            flush()
+            tag = "ol" if re.match(r"^\d+\.", s) else "ul"
+            items = []
+            while i < len(lines) and re.match(r"^\s*(- |\* |\d+\. )", lines[i]):
+                items.append(re.sub(r"^\s*(- |\* |\d+\. )", "", lines[i]).strip())
+                i += 1
+            i -= 1
+            out.append(
+                f"<{tag}>"
+                + "".join(f"<li>{inline(x, src)}</li>" for x in items)
+                + f"</{tag}>"
+            )
+        elif s.startswith("|"):
+            flush()
+            rows = []
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                rows.append(lines[i].strip())
+                i += 1
+            i -= 1
+            out.append(table(rows, src))
+        else:
+            para.append(s)
+        i += 1
+    flush()
+    return "\n".join(out)
+
+
+def extract_section(body, keyword):
+    """Lấy đoạn văn ngắn đầu tiên của một mục H2 (ví dụ: 'Nỗi đau' hoặc 'Nguyên lý')."""
+    pattern = rf"^##\s+.*(?:{keyword}).*\n+([^#\n].+?)(?:\n\n|\n#|$)"
+    m = re.search(pattern, body, flags=re.IGNORECASE | re.MULTILINE | re.DOTALL)
+    if not m:
+        return ""
+    return re.sub(r"\s+", " ", m.group(1)).strip()[:180]
+
+
+def parse_order(value):
+    try:
+        return int(str(value).strip())
+    except (ValueError, TypeError):
+        return 99
+
+
+def make_meta_bar(meta, src, lang):
+    """Tạo cụm pill Apple + chỗ nhúng animation cho trang method."""
+    if meta.get("type") != "method":
+        return ""
+    pills = [
+        f'<span class="pill">#{html.escape(meta.get("order", ""))}</span>',
+        f'<span class="pill accent">{html.escape(meta.get("period", ""))}</span>',
+        f'<span class="pill">{html.escape(meta.get("family", ""))}</span>',
+    ]
+    if meta.get("status") == "emerging":
+        pills.append('<span class="pill emerging">emerging</span>')
+    slug = src.parent.name
+    return (
+        '<div class="meta-bar">' + "".join(pills) + "</div>\n"
+        f'<div class="diagram-slot" data-lab="{slug}" data-lang="{lang}"></div>\n'
+    )
+
+
+def build():
+    catalog = {"vi": [], "en": []}
+
+    for lang in LANGS:
+        out_dir = SITE / lang
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        other = "en" if lang == "vi" else "vi"
+
+        # (file nguồn, đường dẫn HTML tương đối, đường dẫn nguồn tương đối trong content/)
+        jobs = []
+        for src in (CONTENT / lang).rglob("*.md"):
+            rel_src = src.relative_to(CONTENT / lang)
+            jobs.append((src, rel_src.with_suffix(".html"), rel_src))
+        if lang == "vi":
+            for name, (html_name, _) in ROOT_PAGES.items():
+                jobs.append((ROOT / name, Path(html_name), None))
+
+        for src, rel_html, rel_src in jobs:
+            dest = out_dir / rel_html
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            depth = len(rel_html.parts) - 1
+            root = "../" * (depth + 1)
+            CUR["root"] = root
+
+            meta, body = parse_front(src.read_text(encoding="utf-8"))
+            if rel_src is None:
+                title = ROOT_PAGES[src.name][1]
+                switch = f"{root}en/index.html"
+                switch_label = "English"
+            else:
+                title = meta.get("title", src.stem)
+                if (CONTENT / other / rel_src).exists():
+                    switch = f"{root}{other}/{rel_html.as_posix()}"
+                else:
+                    switch = f"{root}{other}/index.html"
+                switch_label = "English" if lang == "vi" else "Tiếng Việt"
+
+            if rel_src is not None and meta.get("type") == "method":
+                catalog[lang].append(
+                    {
+                        "order": parse_order(meta.get("order")),
+                        "slug": src.parent.name,
+                        "title": title,
+                        "family": meta.get("family", ""),
+                        "period": meta.get("period", ""),
+                        "status": meta.get("status", "stable"),
+                        "tags": [
+                            t.strip(" []'\"")
+                            for t in meta.get("tags", "").split(",")
+                            if t.strip(" []'\"")
+                        ],
+                        "pain": extract_section(body, "Nỗi đau|Problem"),
+                        "idea": extract_section(body, "Nguyên lý|Core principle"),
+                        "url": f"{lang}/{rel_html.as_posix()}",
+                    }
+                )
+
+            page_body = make_meta_bar(meta, src, lang) + md_to_html(body, src)
+            is_vi = lang == "vi"
+            page = PAGE.format(
+                lang=lang,
+                title=html.escape(title),
+                root=root,
+                switch=switch,
+                switch_label=switch_label,
+                body=page_body,
+                github_edit=GITHUB + src.relative_to(ROOT).as_posix(),
+                footer_label="Nội dung theo CC BY-SA 4.0"
+                if is_vi
+                else "Content under CC BY-SA 4.0",
+                edit_label="Sửa trang này trên GitHub"
+                if is_vi
+                else "Edit this page on GitHub",
+            )
+            dest.write_text(page, encoding="utf-8")
+            print("built", dest.relative_to(ROOT).as_posix())
+
+    # Sau khi build xong cả vi và en: sắp xếp và xuất assets/methods.json
+    for lang in LANGS:
+        catalog[lang].sort(key=lambda x: x["order"])
+
+    assets_dir = SITE / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    (assets_dir / "methods.json").write_text(
+        json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print("built site/assets/methods.json")
+
+    # Copy thư mục diagrams/ sang site/diagrams/
+    if DIAGRAMS.exists():
+        out_diag = SITE / "diagrams"
+        if out_diag.exists():
+            shutil.rmtree(out_diag)
+        shutil.copytree(DIAGRAMS, out_diag)
+        print("copied site/diagrams/")
+
+
+if __name__ == "__main__":
+    build()

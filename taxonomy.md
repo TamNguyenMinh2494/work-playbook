@@ -80,7 +80,7 @@ status: stable | emerging   # tuỳ chọn, mặc định là stable
 | `iterative-risk` | Lặp theo vòng có đánh giá rủi ro | Spiral |
 | `iterative-rapid` | Phát triển nhanh bằng nhóm nhỏ và công cụ | RAD |
 | `iterative` | Lặp theo chức năng hoặc theo tiến hoá | Iterative |
-| `reuse` | Tái sử dụng có hệ thống | Software product line |
+| `reuse` | Tái sử dụng có hệ thống | Product line |
 | `agile` | Các method trong họ Agile | Scrum, XP |
 | `flow` | Quản lý và tối ưu luồng công việc | Kanban, Lean |
 | `operations` | Liên kết phát triển với vận hành | DevOps và CI/CD |
@@ -109,7 +109,7 @@ Thứ tự hiện tại của các method:
 | 4 | Spiral | 1988 |
 | 5 | RAD | 1990s |
 | 6 | Iterative | 1990s |
-| 7 | Software product line | 1990s |
+| 7 | Product line | 1990s |
 | 8 | Scrum | 1995 |
 | 9 | XP | 1996 |
 | 10 | Lean | 2003 |

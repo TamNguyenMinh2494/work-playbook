@@ -1,5 +1,5 @@
 ---
-title: Software product line
+title: Product line
 type: method
 family: reuse
 domain: software-delivery
@@ -8,11 +8,11 @@ order: 7
 tags: [sdlc, reuse, product-family, core-assets]
 ---
 
-# Software product line
+# Product line
 
 ## Bối cảnh ra đời
 
-Nhiều công ty phần mềm làm các sản phẩm na ná nhau, ví dụ cùng một nền tảng cho nhiều khách hàng, hoặc nhiều phiên bản của cùng một ứng dụng. Nếu mỗi sản phẩm được làm riêng từ đầu, công sức bị lặp lại và chất lượng khó đồng đều. Software product line ra đời để khai thác điểm chung này một cách có hệ thống.
+Nhiều công ty phần mềm làm các sản phẩm na ná nhau, ví dụ cùng một nền tảng cho nhiều khách hàng, hoặc nhiều phiên bản của cùng một ứng dụng. Nếu mỗi sản phẩm được làm riêng từ đầu, công sức bị lặp lại và chất lượng khó đồng đều. Product line ra đời để khai thác điểm chung này một cách có hệ thống.
 
 ## Nỗi đau cần giải quyết
 
