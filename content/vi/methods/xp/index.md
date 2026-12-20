@@ -59,3 +59,5 @@ XP đòi hỏi kỷ luật kỹ thuật cao và nhiều thời gian đầu tư b
 ---
 
 **Tham khảo:** IPA / ITSS Việt Nam, *FE Textbook Vol.2 – IT Strategy & Management*, Chương 4, mục 2-1-2 (XP và các thực hành liên quan).
+
+- Tiêu chí hoàn thành chung: [Definition of Done](../../frameworks/agile/artifacts/definition-of-done.md)

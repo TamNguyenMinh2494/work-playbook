@@ -61,3 +61,5 @@ Kanban không tự giải quyết vấn đề chất lượng code hay tự đ�
 ---
 
 **Tham khảo:** Taiichi Ohno, *Toyota Production System: Beyond Large-Scale Production* (bản tiếng Anh, 1988); David J. Anderson, *Kanban: Successful Evolutionary Change for Your Technology Business* (2010); Kanban Guide (Scrum.org, 2020).
+
+- Tiêu chí hoàn thành chung: [Definition of Done](../../frameworks/agile/artifacts/definition-of-done.md)

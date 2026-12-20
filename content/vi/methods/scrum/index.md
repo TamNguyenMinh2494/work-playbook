@@ -58,3 +58,5 @@ Scrum dễ bị làm máy móc, và khi nhóm chỉ làm theo nghi thức, việ
 ---
 
 **Tham khảo:** Schwaber & Sutherland, *The Scrum Guide* (bản 2020), CC BY-SA 4.0.
+
+- Tiêu chí hoàn thành chung: [Definition of Done](../../frameworks/agile/artifacts/definition-of-done.md)

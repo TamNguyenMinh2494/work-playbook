@@ -235,8 +235,42 @@ def make_meta_bar(meta, src, lang):
     )
 
 
+def collect_artifacts(lang):
+    """Gom artifact theo trường parent, ví dụ 'methods/scrum' -> danh sách artifact của Scrum."""
+    found = {}
+    for src in (CONTENT / lang).rglob("*.md"):
+        rel = src.relative_to(CONTENT / lang)
+        if "artifacts" not in rel.parts:
+            continue
+        meta, _ = parse_front(src.read_text(encoding="utf-8"))
+        if meta.get("type") != "artifact" or not meta.get("parent"):
+            continue
+        try:
+            order = int(meta.get("order", 99))
+        except ValueError:
+            order = 99
+        found.setdefault(meta["parent"], []).append(
+            (order, meta.get("title", src.stem), src.stem)
+        )
+    for items in found.values():
+        items.sort()
+    return found
+
+
+def artifact_section(items, lang):
+    """Tạo khối HTML liệt kê artifact, liên kết tương đối tới thư mục artifacts/ cạnh trang cha."""
+    heading = "Artifact đi kèm" if lang == "vi" else "Artifacts"
+    links = "".join(
+        f'<li><a href="artifacts/{slug}.html">{html.escape(title)}</a></li>'
+        for _, title, slug in items
+    )
+    return f"<h2>{heading}</h2>\n<ul>{links}</ul>"
+
+
 def build():
-    catalog = {"vi": [], "en": []}
+    artifacts = {}
+    for lang in LANGS:
+        artifacts[lang] = collect_artifacts(lang)
 
     for lang in LANGS:
         out_dir = SITE / lang
@@ -244,6 +278,7 @@ def build():
             shutil.rmtree(out_dir)
         other = "en" if lang == "vi" else "vi"
 
+        # (file nguồn, đường dẫn HTML tương đối, đường dẫn nguồn tương đối trong content/)
         jobs = []
         for src in (CONTENT / lang).rglob("*.md"):
             rel_src = src.relative_to(CONTENT / lang)
@@ -260,6 +295,15 @@ def build():
             CUR["root"] = root
 
             meta, body = parse_front(src.read_text(encoding="utf-8"))
+            body_html = md_to_html(body, src)
+
+            # Thêm danh sách artifact vào trang framework hoặc method
+            if rel_src is not None and rel_src.name == "index.md":
+                key = rel_src.parent.as_posix()
+                items = artifacts[lang].get(key)
+                if items:
+                    body_html += "\n" + artifact_section(items, lang)
+
             if rel_src is None:
                 title = ROOT_PAGES[src.name][1]
                 switch = f"{root}en/index.html"
@@ -272,36 +316,15 @@ def build():
                     switch = f"{root}{other}/index.html"
                 switch_label = "English" if lang == "vi" else "Tiếng Việt"
 
-            if rel_src is not None and meta.get("type") == "method":
-                catalog[lang].append(
-                    {
-                        "order": parse_order(meta.get("order")),
-                        "slug": src.parent.name,
-                        "title": title,
-                        "family": meta.get("family", ""),
-                        "period": meta.get("period", ""),
-                        "status": meta.get("status", "stable"),
-                        "tags": [
-                            t.strip(" []'\"")
-                            for t in meta.get("tags", "").split(",")
-                            if t.strip(" []'\"")
-                        ],
-                        "pain": extract_section(body, "Nỗi đau|Problem"),
-                        "idea": extract_section(body, "Nguyên lý|Core principle"),
-                        "url": f"{lang}/{rel_html.as_posix()}",
-                    }
-                )
-
-            page_body = make_meta_bar(meta, src, lang) + md_to_html(body, src)
             is_vi = lang == "vi"
             page = PAGE.format(
                 lang=lang,
+                back_label="← Trang chủ" if lang == "vi" else "← Home",
                 title=html.escape(title),
                 root=root,
                 switch=switch,
                 switch_label=switch_label,
-                back_label="← Quay lại danh sách" if is_vi else "← Back to catalog",
-                body=page_body,
+                body=body_html,
                 github_edit=GITHUB + src.relative_to(ROOT).as_posix(),
                 footer_label="Nội dung theo CC BY-SA 4.0"
                 if is_vi
@@ -312,23 +335,6 @@ def build():
             )
             dest.write_text(page, encoding="utf-8")
             print("built", dest.relative_to(ROOT).as_posix())
-
-    for lang in LANGS:
-        catalog[lang].sort(key=lambda x: x["order"])
-
-    assets_dir = SITE / "assets"
-    assets_dir.mkdir(parents=True, exist_ok=True)
-    (assets_dir / "methods.json").write_text(
-        json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    print("built site/assets/methods.json")
-
-    if DIAGRAMS.exists():
-        out_diag = SITE / "diagrams"
-        if out_diag.exists():
-            shutil.rmtree(out_diag)
-        shutil.copytree(DIAGRAMS, out_diag)
-        print("copied site/diagrams/")
 
 
 if __name__ == "__main__":

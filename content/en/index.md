@@ -1,3 +1,7 @@
+---
+title: Work Playbook
+type: index
+---
 # Work Playbook (English)
 
 Welcome. This is the English version of Work Playbook, an open collection of frameworks, methods, and workflows for getting work done.
