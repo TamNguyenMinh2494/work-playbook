@@ -3,7 +3,7 @@
 
 $broken = 0
 $linkCount = 0
-$files = Get-ChildItem -Path "content/en" -Filter "*.md" -Recurse
+$files = Get-ChildItem -Path "content/vi" -Filter "*.md" -Recurse
 
 foreach ($file in $files) {
     $dir = $file.DirectoryName

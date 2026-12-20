@@ -120,6 +120,7 @@ status: stable | draft   # tuỳ chọn, mặc định là stable
 | `flow` | Quản lý và tối ưu luồng công việc | Kanban, Lean |
 | `operations` | Liên kết phát triển với vận hành | DevOps và CI/CD |
 | `ai` | Cách làm có sự tham gia của AI | Agentic SDLC |
+| `quality` | Kiểm soát chất lượng công việc | Code review |
 
 Framework dùng family riêng: `software-development-lifecycle` cho SDLC, `agile` cho Agile.
 
