@@ -24,84 +24,6 @@
     },
   };
 
-  function injectStyles() {
-    if (document.getElementById("wp-lab-styles")) return;
-    const style = document.createElement("style");
-    style.id = "wp-lab-styles";
-    style.textContent = `
-      @keyframes wpDashFwd { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
-      @keyframes wpDashRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 24; } }
-      @keyframes wpNodeGlow {
-        0%, 100% { filter: drop-shadow(0 0 0 rgba(100, 210, 255, 0)); }
-        50% { filter: drop-shadow(0 0 10px rgba(100, 210, 255, 0.7)); }
-      }
-      @keyframes wpWarnGlow {
-        0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 69, 58, 0)); }
-        50% { filter: drop-shadow(0 0 12px rgba(255, 69, 58, 0.85)); }
-      }
-      @keyframes wpSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-      .wp-dash { stroke-dasharray: 8 6; animation: wpDashFwd 0.9s linear infinite; }
-      .wp-dash-rev { stroke-dasharray: 8 6; animation: wpDashRev 0.45s linear infinite; }
-      .wp-glow { animation: wpNodeGlow 1.6s ease-in-out infinite; }
-      .wp-warn { animation: wpWarnGlow 0.9s ease-in-out infinite; }
-      .wp-spin { transform-box: fill-box; transform-origin: center; animation: wpSpin 8s linear infinite; }
-
-      .wp-stepper {
-        margin-top: 14px;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        padding: 14px 16px;
-      }
-      .wp-stepper-bar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 10px;
-      }
-      .wp-step-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .wp-step-pill {
-        width: 28px;
-        height: 28px;
-        border-radius: 9999px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(255, 255, 255, 0.06);
-        color: #a1a1a6;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
-      }
-      .wp-step-pill:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
-      .wp-step-pill.is-done { background: rgba(10, 132, 255, 0.22); color: #64d2ff; border-color: rgba(100, 210, 255, 0.45); }
-      .wp-step-pill.is-current { background: #0071e3; color: #ffffff; border-color: #0071e3; }
-      .wp-step-nav { display: flex; gap: 8px; }
-      .wp-step-btn {
-        padding: 6px 13px;
-        border-radius: 9999px;
-        font-size: 12px;
-        font-weight: 600;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(255, 255, 255, 0.08);
-        color: #f5f5f7;
-        cursor: pointer;
-        transition: background 0.16s ease, opacity 0.16s ease;
-      }
-      .wp-step-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
-      .wp-step-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-      .wp-step-note-title { font-size: 13.5px; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
-      .wp-step-note-body { font-size: 13px; line-height: 1.55; color: #d2d2d7; margin: 0; }
-      .wp-step-note-warn { color: #ff9f0a; font-weight: 600; }
-    `;
-    document.head.appendChild(style);
-  }
-
   function packet(pathD, color, dur, delay = "0s", r = 5.5) {
     return `<circle r="${r}" fill="${color}" style="filter:drop-shadow(0 0 6px ${color})"><animateMotion dur="${dur}" begin="${delay}" repeatCount="indefinite" path="${pathD}" /></circle>`;
   }
@@ -1054,26 +976,54 @@
     },
   };
 
+  // ===== Trạng thái =====
   let currentId = "waterfall";
   let currentStep = 0;
   let chaos = false;
   let timer = null;
 
-  const getLang = () => (document.documentElement.lang === "en" ? "en" : "vi");
+  const AUTO_MS = 2400;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  const getLang = () => (document.documentElement.lang === "en" ? "en" : "vi");
+  const modelOf = (id) => MODELS[id] || MODELS.waterfall;
+  const textOf = (id) => modelOf(id)[getLang()];
+
+  // ===== Stepper =====
   function ensureStepper(stage) {
     let box = document.getElementById("wp-stepper");
     if (!box) {
       box = document.createElement("div");
       box.id = "wp-stepper";
       box.className = "wp-stepper";
+      // Gắn sự kiện một lần cho cả khung. Nội dung bên trong được vẽ lại, sự kiện vẫn giữ nguyên.
+      box.addEventListener("click", onStepperClick);
       stage.insertAdjacentElement("afterend", box);
     }
     return box;
   }
 
+  function onStepperClick(e) {
+    const btn = e.target.closest("button");
+    if (!btn || btn.disabled) return;
+    if (btn.hasAttribute("data-wp-step")) {
+      goTo(Number(btn.dataset.wpStep));
+    } else if (btn.id === "wp-prev-btn") {
+      goTo(currentStep - 1);
+    } else if (btn.id === "wp-next-btn") {
+      goTo(currentStep + 1);
+    }
+  }
+
+  function goTo(index) {
+    const total = textOf(currentId).steps.length;
+    stopTimer();
+    currentStep = Math.min(total - 1, Math.max(0, index));
+    render();
+  }
+
+  // ===== Render =====
   function render() {
-    injectStyles();
     const stage = document.getElementById("lab-stage");
     const caption = document.getElementById("lab-caption");
     const playBtn = document.getElementById("lab-play");
@@ -1083,17 +1033,21 @@
 
     const lang = getLang();
     const ui = UI[lang];
-    const model = MODELS[currentId] || MODELS.waterfall;
+    const model = modelOf(currentId);
     const text = model[lang];
     const total = text.steps.length;
     if (currentStep >= total) currentStep = 0;
 
     if (!stage.querySelector("svg")) {
-      stage.innerHTML = `<svg viewBox="0 0 780 288" width="100%" height="auto" role="img" aria-label="${text.name}"></svg>`;
+      stage.innerHTML = `<svg viewBox="0 0 780 288" width="100%" role="img" aria-label="${text.name}"></svg>`;
     }
     const svg = stage.querySelector("svg");
     svg.setAttribute("aria-label", text.name);
     model.render(svg, lang, currentStep, chaos);
+    svg.removeAttribute("height");
+
+    // Người dùng bật "giảm chuyển động": dừng các animation SMIL (chấm chạy trên đường)
+    if (reduceMotion.matches) svg.pauseAnimations();
 
     const stepName = text.steps[currentStep] || "";
     const stepNote = (text.notes && text.notes[currentStep]) || text.caption;
@@ -1103,7 +1057,8 @@
       .map((_, i) => {
         const cls =
           i === currentStep ? "is-current" : i < currentStep ? "is-done" : "";
-        return `<button type="button" class="wp-step-pill ${cls}" data-wp-step="${i}" aria-label="${ui.stepPrefix} ${i + 1}">${i + 1}</button>`;
+        const current = i === currentStep ? ' aria-current="step"' : "";
+        return `<button type="button" class="wp-step-pill ${cls}" data-wp-step="${i}" aria-label="${ui.stepPrefix} ${i + 1}"${current}>${i + 1}</button>`;
       })
       .join("");
 
@@ -1115,33 +1070,15 @@
           <button type="button" class="wp-step-btn" id="wp-next-btn" ${currentStep === total - 1 ? "disabled" : ""}>${ui.next}</button>
         </div>
       </div>
-      <div class="wp-step-note-title">${ui.stepPrefix} ${currentStep + 1}/${total}: ${stepName}</div>
+      <div class="wp-step-note-title" aria-live="polite">${ui.stepPrefix} ${currentStep + 1}/${total}: ${stepName}</div>
       <p class="wp-step-note-body">${chaos ? `<span class="wp-step-note-warn">${text.chaosMsg}</span><br>` : ""}${stepNote}</p>`;
 
-    stepper.querySelectorAll("[data-wp-step]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        stopTimer();
-        currentStep = Number(btn.dataset.wpStep);
-        render();
-      });
-    });
-    const prevBtn = document.getElementById("wp-prev-btn");
-    const nextBtn = document.getElementById("wp-next-btn");
-    if (prevBtn)
-      prevBtn.addEventListener("click", () => {
-        stopTimer();
-        currentStep = Math.max(0, currentStep - 1);
-        render();
-      });
-    if (nextBtn)
-      nextBtn.addEventListener("click", () => {
-        stopTimer();
-        currentStep = Math.min(total - 1, currentStep + 1);
-        render();
-      });
-
     caption.innerHTML = `<strong>${text.name} (${model.period}):</strong> ${text.caption}`;
-    if (playBtn) playBtn.textContent = timer ? ui.pause : ui.play;
+
+    if (playBtn) {
+      playBtn.textContent = timer ? ui.pause : ui.play;
+      playBtn.disabled = reduceMotion.matches;
+    }
     if (chaosBtn) chaosBtn.textContent = chaos ? ui.chaosActive : ui.chaos;
     if (resetBtn) resetBtn.textContent = ui.reset;
 
@@ -1149,9 +1086,11 @@
       const active = btn.dataset.lab === currentId;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.tabIndex = active ? 0 : -1;
     });
   }
 
+  // ===== Điều khiển =====
   function stopTimer() {
     if (timer) {
       clearInterval(timer);
@@ -1160,16 +1099,31 @@
   }
 
   function togglePlay() {
+    if (reduceMotion.matches) return;
     if (timer) {
       stopTimer();
       render();
       return;
     }
-    const len = (MODELS[currentId] || MODELS.waterfall)[getLang()].steps.length;
+    const len = textOf(currentId).steps.length;
     timer = setInterval(() => {
       currentStep = (currentStep + 1) % len;
       render();
-    }, 2400);
+    }, AUTO_MS);
+    render();
+  }
+
+  function toggleChaos() {
+    chaos = !chaos;
+    const chaosStep = modelOf(currentId).chaosStep ?? 2;
+    if (chaos && currentStep < chaosStep) currentStep = chaosStep;
+    render();
+  }
+
+  function reset() {
+    stopTimer();
+    currentStep = 0;
+    chaos = false;
     render();
   }
 
@@ -1182,27 +1136,52 @@
     render();
   }
 
+  // ===== Bàn phím cho thanh chọn mô hình =====
+  function onTabKeydown(e) {
+    const tabs = [...document.querySelectorAll("[data-lab]")];
+    const idx = tabs.findIndex((t) => t.dataset.lab === currentId);
+    let next = null;
+    if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+    else if (e.key === "ArrowLeft")
+      next = (idx - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = tabs.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    const id = tabs[next].dataset.lab;
+    select(id);
+    document.querySelector(`[data-lab="${id}"]`).focus();
+  }
+
+  // ===== Khởi tạo =====
   function init() {
-    document.querySelectorAll("[data-lab]").forEach((btn) => {
+    const tabs = document.querySelectorAll("[data-lab]");
+    const group =
+      document.getElementById("lab-tabs") || (tabs[0] && tabs[0].parentElement);
+    if (group) {
+      group.setAttribute("role", "tablist");
+      group.addEventListener("keydown", onTabKeydown);
+    }
+    tabs.forEach((btn) => {
+      btn.setAttribute("role", "tab");
       btn.addEventListener("click", () => select(btn.dataset.lab));
     });
-    const playBtn = document.getElementById("lab-play");
-    const chaosBtn = document.getElementById("lab-chaos");
-    const resetBtn = document.getElementById("lab-reset");
-    if (playBtn) playBtn.addEventListener("click", togglePlay);
-    if (chaosBtn)
-      chaosBtn.addEventListener("click", () => {
-        chaos = !chaos;
-        if (chaos && currentStep < 2) currentStep = 2;
-        render();
-      });
-    if (resetBtn)
-      resetBtn.addEventListener("click", () => {
+
+    document.getElementById("lab-play")?.addEventListener("click", togglePlay);
+    document
+      .getElementById("lab-chaos")
+      ?.addEventListener("click", toggleChaos);
+    document.getElementById("lab-reset")?.addEventListener("click", reset);
+
+    // Dừng tự động chạy khi người dùng rời tab, tránh tốn pin
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
         stopTimer();
-        currentStep = 0;
-        chaos = false;
         render();
-      });
+      }
+    });
+    reduceMotion.addEventListener("change", render);
+
     render();
   }
 
