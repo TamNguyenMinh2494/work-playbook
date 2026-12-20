@@ -68,7 +68,6 @@ PAGE = """<!doctype html>
 </main>
 <footer class="foot">{footer_label} · <a href="{github_edit}">{edit_label}</a></footer>
 <script src="{root}diagrams/shared/lab.js" defer></script>
-<script src="{root}assets/main.js" defer></script>
 </body>
 </html>
 """
