@@ -71,6 +71,7 @@ Before you open a pull request, check that:
 - [ ] A references section is included, and sources are cited properly.
 - [ ] No private or confidential information is included.
 - [ ] If you changed the Vietnamese text, the English text is updated or an issue is opened for it.
+- [ ] `python tools/check_content.py` reports no errors.
 
 ## Review process
 
@@ -86,4 +87,43 @@ Be respectful. Assume good intent. Criticise ideas, not people. Harassment, pers
 
 If you are not sure about anything, open an issue and ask. A question is a useful contribution too.
 
-Thank you for helping improve this project!
+## Building and publishing the site
+
+The website in `site/` is generated from `content/`. Do not edit the generated HTML by hand.
+
+### Adding or changing content
+
+1. Write in `content/vi/` first, then write the English version in `content/en/` with the same folder structure and file names.
+2. Check the structure and frontmatter:
+
+   ```powershell
+   python tools\check_content.py
+   ```
+
+   This reports errors (missing fields, wrong `parent`, duplicate `order`, unknown `family`) and warnings (missing translations). Errors must be fixed before committing. The script also regenerates `ARTIFACTS.md`, the index of all artifacts, so commit that file together with your content changes.
+3. Build the site locally and check the result:
+
+   ```powershell
+   python tools\build_site.py
+   ```
+
+   The build should print one `built ...` line per page for each language. Any traceback means the build failed; fix it before pushing.
+4. Commit the content, `ARTIFACTS.md`, and any tool changes together. Commit both languages in the same change where possible.
+
+### What not to commit
+
+- `site/vi/` and `site/en/` are generated. They are listed in `.gitignore` and rebuilt by the deploy workflow. Keep those two lines in `.gitignore`.
+- Do not commit `.wrangler/` (local Wrangler cache).
+
+### Deployment
+
+Pushing to `master` runs the **Deploy site** workflow, which builds the site and deploys it to Cloudflare Pages. Check the Actions tab after each push.
+
+### Security headers and scripts
+
+The site sends a strict Content Security Policy from `site/_headers`. In particular, `script-src 'self'` blocks inline scripts.
+
+- Do not add inline `<script>` blocks or `onclick=` attributes. Put JavaScript in a file under `site/assets/` and load it with `src`.
+- Do not add `'unsafe-inline'` to `script-src`.
+- Inline `style` attributes and stylesheets from `'self'` or the allowed font hosts are fine.
+- CSP errors only appear on the deployed site, not when opening files locally. After changing `_headers` or scripts, open the deployed page and check the browser Console for CSP or MIME-type errors.
