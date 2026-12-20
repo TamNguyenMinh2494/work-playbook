@@ -1089,7 +1089,7 @@
     if (currentStep >= total) currentStep = 0;
 
     if (!stage.querySelector("svg")) {
-      stage.innerHTML = `<svg viewBox="0 0 780 288" width="100%" height="auto" role="img" aria-label="${text.name}"></svg>`;
+      stage.innerHTML = `<svg viewBox="0 0 780 288" width="100%" role="img" aria-label="${text.name}"></svg>`;
     }
     const svg = stage.querySelector("svg");
     svg.setAttribute("aria-label", text.name);

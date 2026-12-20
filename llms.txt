@@ -1,0 +1,7 @@
+# Work Playbook
+
+> Bản đồ các mô hình làm việc và phát triển phần mềm qua sơ đồ chuyển động trực quan.
+
+## Links
+- [Trang chủ](https://work-playbook.pages.dev/)
+- [Mã nguồn GitHub](https://github.com/TamNguyenMinh2494/work-playbook)

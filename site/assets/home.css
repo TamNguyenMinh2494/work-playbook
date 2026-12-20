@@ -109,11 +109,11 @@ body {
 }
 
 .lab-btn-danger {
-  background: #ff453a;
+  background: #c92a2a;
 }
 
 .lab-btn-danger:hover {
-  background: #ff5f57;
+  background: #b02525;
 }
 
 /* SVG Flow & Modal Animations */
@@ -175,4 +175,54 @@ body {
 
 .modal-panel {
   animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* === Ghi đè màu đạt chuẩn tương phản WCAG AA (>= 4.5:1) === */
+
+/* 3 nhãn Era (class Tailwind) */
+.era-jump .text-\[\#af52de\] {
+  color: #943ec2 !important;
+}
+.era-jump .text-\[\#34c759\] {
+  color: #1b7f37 !important;
+}
+.era-jump .text-\[\#ff9500\] {
+  color: #b25e00 !important;
+}
+
+/* Badge Tuần tự (#0071e3 trên #eef6ff) */
+.text-\[\#0071e3\].bg-\[\#eef6ff\],
+span.px-2.py-0\.5[style*="#0071e3" i],
+span.px-2.py-0\.5[style*="0, 113, 227"] {
+  color: #0062c4 !important;
+}
+
+/* 7 badge còn lại (khớp cả dạng hex lẫn rgb nếu JS tự chuyển đổi) */
+span.px-2.py-0\.5[style*="#8e8e93" i],
+span.px-2.py-0\.5[style*="142, 142, 147"] {
+  color: #5c5c63 !important; /* Tái sử dụng */
+}
+span.px-2.py-0\.5[style*="#af52de" i],
+span.px-2.py-0\.5[style*="175, 82, 222"] {
+  color: #8b33b8 !important; /* Rủi ro */
+}
+span.px-2.py-0\.5[style*="#ff2d55" i],
+span.px-2.py-0\.5[style*="255, 45, 85"] {
+  color: #c4123c !important; /* Nhanh */
+}
+span.px-2.py-0\.5[style*="#00c7be" i],
+span.px-2.py-0\.5[style*="0, 199, 190"] {
+  color: #006e69 !important; /* Lặp tiến hóa */
+}
+span.px-2.py-0\.5[style*="#34c759" i],
+span.px-2.py-0\.5[style*="52, 199, 89"] {
+  color: #197732 !important; /* Agile */
+}
+span.px-2.py-0\.5[style*="#ff9500" i],
+span.px-2.py-0\.5[style*="255, 149, 0"] {
+  color: #a65400 !important; /* Dòng chảy */
+}
+span.px-2.py-0\.5[style*="#ff6b00" i],
+span.px-2.py-0\.5[style*="255, 107, 0"] {
+  color: #b84300 !important; /* Vận hành */
 }
