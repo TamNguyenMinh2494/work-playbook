@@ -4,173 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Work Playbook: Bản đồ các mô hình làm việc</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+
     <link rel="stylesheet" href="assets/tailwind.min.css" />
     <link rel="stylesheet" href="assets/style.css" />
-    <style>
-      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+    <link rel="stylesheet" href="assets/home.css" />
 
-      :root {
-        --apple-bg: #ffffff;
-        --apple-surface: #f5f5f7;
-        --apple-text: #1d1d1f;
-        --apple-muted: #6e6e73;
-        --apple-blue: #0071e3;
-        --apple-blue-hover: #0077ed;
-      }
-
-      body {
-        font-family:
-          "Inter",
-          -apple-system,
-          BlinkMacSystemFont,
-          "SF Pro Display",
-          "Segoe UI",
-          Roboto,
-          sans-serif;
-        color: var(--apple-text);
-        background-color: var(--apple-bg);
-        -webkit-font-smoothing: antialiased;
-      }
-
-      .glass-nav {
-        background: rgba(255, 255, 255, 0.84);
-        backdrop-filter: saturate(180%) blur(20px);
-        -webkit-backdrop-filter: saturate(180%) blur(20px);
-      }
-
-      .bento-card {
-        transition:
-          transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
-          box-shadow 0.24s ease;
-      }
-      .bento-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.14);
-      }
-
-      .no-scrollbar::-webkit-scrollbar {
-        display: none;
-      }
-      .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-      }
-
-      .lab-tabs {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding: 8px;
-        border-radius: 18px;
-        background: #1c1c1e;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-      }
-      .lab-tab {
-        flex: 0 0 auto;
-        padding: 6px 13px;
-        border-radius: 9999px;
-        font-size: 12px;
-        font-weight: 600;
-        color: #a1a1a6;
-        background: transparent;
-        border: 0;
-        cursor: pointer;
-        white-space: nowrap;
-        transition:
-          background 0.18s ease,
-          color 0.18s ease;
-      }
-      .lab-tab:hover {
-        color: #ffffff;
-      }
-      .lab-tab.is-active {
-        background: #ffffff;
-        color: #000000;
-      }
-
-      @keyframes wpFlow {
-        from {
-          stroke-dashoffset: 24;
-        }
-        to {
-          stroke-dashoffset: 0;
-        }
-      }
-      @keyframes wpRevFlow {
-        from {
-          stroke-dashoffset: 0;
-        }
-        to {
-          stroke-dashoffset: 24;
-        }
-      }
-      @keyframes wpPulse {
-        0%,
-        100% {
-          filter: drop-shadow(0 0 0 rgba(10, 132, 255, 0));
-        }
-        50% {
-          filter: drop-shadow(0 0 8px rgba(10, 132, 255, 0.55));
-        }
-      }
-      .wp-flow {
-        stroke-dasharray: 7 5;
-        animation: wpFlow 0.85s linear infinite;
-      }
-      .wp-rev-flow {
-        stroke-dasharray: 7 5;
-        animation: wpRevFlow 0.45s linear infinite;
-      }
-      .wp-active-node {
-        animation: wpPulse 1.8s ease-in-out infinite;
-        transition:
-          fill 0.35s ease,
-          stroke 0.35s ease;
-      }
-
-      .lab-btn {
-        padding: 8px 16px;
-        border-radius: 9999px;
-        font-size: 13px;
-        font-weight: 600;
-        color: #ffffff;
-        background: rgba(255, 255, 255, 0.12);
-        border: 0;
-        cursor: pointer;
-        transition: background 0.18s ease;
-      }
-      .lab-btn:hover {
-        background: rgba(255, 255, 255, 0.2);
-      }
-      .lab-btn-primary {
-        background: #0071e3;
-      }
-      .lab-btn-primary:hover {
-        background: #0077ed;
-      }
-      .lab-btn-danger {
-        background: #ff453a;
-      }
-      .lab-btn-danger:hover {
-        background: #ff5f57;
-      }
-
-      @keyframes modalIn {
-        from {
-          opacity: 0;
-          transform: translateY(14px) scale(0.99);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-      .modal-panel {
-        animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-    </style>
-    <link rel="modulepreload" />
+    <link rel="modulepreload" href="assets/js/main.js" />
+    <link rel="modulepreload" href="assets/js/store.js" />
+    <link rel="modulepreload" href="assets/js/dom.js" />
+    <link rel="modulepreload" href="assets/js/chooser.js" />
+    <link rel="modulepreload" href="assets/js/timeline.js" />
+    <link rel="modulepreload" href="assets/js/catalog.js" />
+    <link rel="modulepreload" href="assets/js/modal.js" />
+    <link rel="modulepreload" href="assets/data/i18n.js" />
+    <link rel="modulepreload" href="assets/data/methods.js" />
   </head>
+
   <body class="overflow-x-hidden">
     <!-- Sticky Navigation -->
     <header class="glass-nav sticky top-0 z-40 border-b border-black/[0.06]">
@@ -240,9 +96,8 @@
             target="_blank"
             rel="noopener"
             class="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[#1d1d1f] text-white text-[11px] font-medium hover:bg-black/80 transition"
+            >GitHub</a
           >
-            GitHub
-          </a>
         </div>
       </div>
     </header>
@@ -274,19 +129,16 @@
               href="#chooser"
               data-i18n="hero_cta_primary"
               class="px-6 py-3 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-[14px] font-semibold transition"
+              >Tìm mô hình phù hợp</a
             >
-              Tìm mô hình phù hợp
-            </a>
             <a
               href="#lab"
               data-i18n="hero_cta_secondary"
               class="px-6 py-3 rounded-full bg-[#f5f5f7] hover:bg-[#e8e8ed] text-[#1d1d1f] text-[14px] font-semibold transition"
+              >Mở phòng mô phỏng</a
             >
-              Mở phòng mô phỏng
-            </a>
           </div>
 
-          <!-- Era Navigation Strip -->
           <div
             class="mt-14 max-w-4xl mx-auto bg-[#f5f5f7] rounded-[24px] p-4 sm:p-6 border border-black/[0.04]"
           >
@@ -345,7 +197,7 @@
                   class="text-[15px] font-bold text-[#1d1d1f] mt-1"
                   data-i18n="era3_short"
                 >
-                  Linh hoạt và dòng chảy
+                  Agile và dòng chảy
                 </div>
                 <div class="text-[12px] text-[#6e6e73] mt-0.5">
                   Scrum, XP, Kanban
@@ -509,7 +361,7 @@
         </div>
       </section>
 
-      <!-- DARK STAGE: INTERACTIVE SIMULATION LAB (ALL 13 MODELS) -->
+      <!-- INTERACTIVE SIMULATION LAB -->
       <section
         id="lab"
         class="bg-[#000000] text-white py-16 md:py-24 px-4 sm:px-6"
@@ -690,7 +542,7 @@
         </div>
       </section>
 
-      <!-- HISTORICAL EVOLUTION TIMELINE -->
+      <!-- TIMELINE -->
       <section id="timeline" class="bg-white py-16 md:py-24 px-4 sm:px-6">
         <div class="max-w-6xl mx-auto">
           <div class="max-w-2xl mb-12">
@@ -705,12 +557,11 @@
               để lại.
             </p>
           </div>
-
           <div id="timeline-container" class="space-y-12"></div>
         </div>
       </section>
 
-      <!-- FULL CATALOG -->
+      <!-- CATALOG -->
       <section
         id="catalog"
         class="bg-[#f5f5f7] py-16 md:py-24 px-4 sm:px-6 border-t border-black/[0.04]"
@@ -725,7 +576,6 @@
             >
               13 phương pháp theo nhóm
             </h2>
-
             <input
               id="search-input"
               type="search"
@@ -772,7 +622,7 @@
       </div>
     </footer>
 
-    <!-- 7-SECTION DETAIL MODAL -->
+    <!-- DETAIL MODAL -->
     <div
       id="detail-modal"
       class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-3 sm:p-6"
