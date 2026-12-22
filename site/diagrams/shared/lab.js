@@ -1185,9 +1185,254 @@
     render();
   }
 
+
+  // ===== 6 mô phỏng nền tảng mới (tách theo chủ đề chuyên môn) =====
+  function renderFlowDiagram(svgEl, title, nodes, activeIdx, isChaos, chaosLabel) {
+    const W = 780, H = 288;
+    const count = nodes.length;
+    const boxW = count <= 4 ? 156 : 126;
+    const boxH = 68;
+    const gap = Math.round((W - 80 - count * boxW) / Math.max(1, count - 1));
+    const startX = 40;
+    const midY = 148;
+    const accent = isChaos ? "#ff453a" : "#2bc4d6";
+    const accentSoft = isChaos ? "rgba(255,69,58,0.16)" : "rgba(43,196,214,0.14)";
+
+    let paths = "";
+    for (let i = 0; i < count - 1; i++) {
+      const x1 = startX + i * (boxW + gap) + boxW;
+      const x2 = x1 + gap;
+      const lit = i < activeIdx;
+      const stroke = isChaos && i === activeIdx ? "#ff453a" : lit ? "#2bc4d6" : "rgba(255,255,255,0.22)";
+      const cls = lit ? "wp-dash" : "";
+      paths += `<line x1="${x1}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="${stroke}" stroke-width="${lit ? 3 : 2}" class="${cls}" />`;
+      paths += `<polygon points="${x2 - 8},${midY - 5} ${x2},${midY} ${x2 - 8},${midY + 5}" fill="${stroke}" />`;
+    }
+
+    let boxes = "";
+    nodes.forEach((n, i) => {
+      const x = startX + i * (boxW + gap);
+      const y = midY - boxH / 2;
+      const isCur = i === activeIdx;
+      const isDone = i < activeIdx;
+      const fill = isCur ? accentSoft : isDone ? "rgba(43,196,214,0.06)" : "#16161a";
+      const stroke = isCur ? accent : isDone ? "rgba(43,196,214,0.55)" : "rgba(255,255,255,0.12)";
+      const cls = isCur ? (isChaos ? "wp-warn" : "wp-glow") : "";
+      boxes += `<g class="${cls}">
+        <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="${isCur ? 2.2 : 1.2}" />
+        <text x="${x + boxW / 2}" y="${y + 28}" text-anchor="middle" fill="${isCur ? "#ffffff" : "#d4d4d8"}" font-size="13" font-weight="700">${n.title}</text>
+        <text x="${x + boxW / 2}" y="${y + 49}" text-anchor="middle" fill="${isCur ? accent : "#a1a1aa"}" font-size="11">${n.sub}</text>
+      </g>`;
+    });
+
+    const footerMsg = isChaos ? chaosLabel : title;
+    const footerColor = isChaos ? "#ff6961" : "#a1a1aa";
+
+    svgEl.innerHTML = `
+      <rect x="0" y="0" width="${W}" height="${H}" rx="14" fill="#0d0d10" />
+      <text x="${W / 2}" y="42" text-anchor="middle" fill="#f5f5f7" font-size="15" font-weight="700">${title}</text>
+      <circle cx="40" cy="246" r="5" fill="${accent}" />
+      <text x="54" y="250" fill="${footerColor}" font-size="12" font-weight="600">${footerMsg}</text>
+      ${paths}
+      ${boxes}
+    `;
+  }
+
+  function makeFlowModel(meta) {
+    return {
+      period: meta.period || "Core",
+      vi: meta.vi,
+      en: meta.en,
+      render(svgEl, lang, step, isChaos) {
+        const pack = lang === "en" ? meta.en : meta.vi;
+        const nodes = pack.steps.map((s, i) => ({ title: s, sub: (meta.subs[lang] || meta.subs.vi)[i] || "" }));
+        renderFlowDiagram(svgEl, pack.name, nodes, Math.min(step, nodes.length - 1), isChaos, pack.chaosMsg);
+      },
+    };
+  }
+
+  const EXTRA_MODELS = {
+    "cpu-cycle": makeFlowModel({
+      period: "Core",
+      subs: { vi: ["PC → IR", "Tách opcode", "ALU tính", "Ghi thanh ghi"], en: ["PC → IR", "Opcode", "ALU math", "Register"] },
+      vi: {
+        name: "Chu trình lệnh CPU",
+        caption: "Bốn bước Fetch → Decode → Execute → Write-back bên trong CPU.",
+        chaosMsg: "Cache miss xảy ra — CPU phải chờ đọc dữ liệu từ RAM chính.",
+        steps: ["Fetch", "Decode", "Execute", "Write-back"],
+        notes: [
+          "PC trỏ tới địa chỉ lệnh tiếp theo và nạp lệnh vào IR.",
+          "Bộ điều khiển tách opcode và operand.",
+          "ALU thực hiện phép toán số học hoặc logic tương ứng.",
+          "Kết quả được ghi lại vào thanh ghi tích lũy hoặc bộ nhớ.",
+        ],
+      },
+      en: {
+        name: "CPU Instruction Cycle",
+        caption: "Four steps: Fetch → Decode → Execute → Write-back.",
+        chaosMsg: "Cache miss — the CPU stalls waiting for main RAM.",
+        steps: ["Fetch", "Decode", "Execute", "Write-back"],
+        notes: [
+          "PC points to the next instruction and loads it into IR.",
+          "Control Unit splits opcode and operand.",
+          "ALU computes the arithmetic or logic operation.",
+          "Result is written back to the accumulator or memory.",
+        ],
+      },
+    }),
+    "db-transaction": makeFlowModel({
+      period: "Core",
+      subs: { vi: ["Mở cô lập", "X-Lock A", "Cộng B", "Ghi WAL"], en: ["Isolate", "X-Lock A", "Credit B", "Flush WAL"] },
+      vi: {
+        name: "Giao dịch CSDL & ACID",
+        caption: "Chuyển tiền giữa hai tài khoản bảo đảm nguyên tử (COMMIT hoặc ROLLBACK).",
+        chaosMsg: "Lỗi mạng trước khi cộng tài khoản B — toàn bộ giao dịch phải ROLLBACK.",
+        steps: ["Begin", "Khóa & Trừ A", "Cộng B", "Commit / WAL"],
+        notes: [
+          "Bắt đầu giao dịch và mở vùng cô lập.",
+          "Đặt khóa ghi (X-Lock) và trừ tiền khỏi tài khoản A.",
+          "Cộng đúng số tiền tương ứng vào tài khoản B.",
+          "Ghi nhật ký bền vững (WAL) rồi hoàn tất giao dịch.",
+        ],
+      },
+      en: {
+        name: "Database Transaction & ACID",
+        caption: "Atomic transfer ensuring both debit and credit succeed together.",
+        chaosMsg: "Failure before crediting B — entire transaction rolls back cleanly.",
+        steps: ["Begin", "Lock & Debit A", "Credit B", "Commit / WAL"],
+        notes: [
+          "Open transaction inside an isolated boundary.",
+          "Acquire exclusive lock and debit Account A.",
+          "Credit the matching amount into Account B.",
+          "Flush write-ahead log (WAL) and commit.",
+        ],
+      },
+    }),
+    "tcp-ip-packet": makeFlowModel({
+      period: "Core",
+      subs: { vi: ["HTTP Payload", "Port / Seq", "IP Nguồn-Đích", "MAC Frame"], en: ["HTTP Payload", "Port / Seq", "IP Routing", "MAC Frame"] },
+      vi: {
+        name: "Đóng gói gói tin TCP/IP",
+        caption: "Dữ liệu được gắn thêm header khi đi từ ứng dụng xuống đường truyền.",
+        chaosMsg: "Rớt gói tin trên đường truyền — TCP phát hiện thiếu ACK và gửi lại.",
+        steps: ["Application", "Transport (TCP)", "Internet (IP)", "Network Access"],
+        notes: [
+          "Ứng dụng tạo dữ liệu gốc (ví dụ HTTP request).",
+          "Gắn port nguồn/đích và số thứ tự TCP tạo segment.",
+          "Gắn địa chỉ IP nguồn/đích tạo packet để định tuyến.",
+          "Gắn địa chỉ MAC tạo frame đẩy ra Wi-Fi hoặc cáp mạng.",
+        ],
+      },
+      en: {
+        name: "TCP/IP Packet Encapsulation",
+        caption: "Headers wrap application data moving down the stack.",
+        chaosMsg: "Packet dropped in transit — TCP detects missing ACK and retransmits.",
+        steps: ["Application", "Transport (TCP)", "Internet (IP)", "Network Access"],
+        notes: [
+          "App builds the payload (e.g., an HTTP request).",
+          "TCP adds source/destination ports and sequence numbers.",
+          "IP adds logical source/destination addresses for routing.",
+          "Link layer wraps MAC headers into a frame for transmission.",
+        ],
+      },
+    }),
+    "breakeven-calc": makeFlowModel({
+      period: "Core",
+      subs: { vi: ["FC cố định", "VC mỗi đơn", "FC / (P - VC)", "Lãi ròng"], en: ["Fixed FC", "Unit VC", "FC / (P - VC)", "Net Profit"] },
+      vi: {
+        name: "Phân tích điểm hòa vốn",
+        caption: "So sánh doanh thu với tổng chi phí (cố định + biến đổi) khi tăng sản lượng bán.",
+        chaosMsg: "Chi phí cố định tăng 20% — điểm hòa vốn bị đẩy lùi sang phải.",
+        steps: ["Chi phí cố định", "Biến phí đơn vị", "Giao điểm hòa vốn", "Vùng có lãi"],
+        notes: [
+          "Mức chi phải trả mỗi tháng dù chưa bán được đơn nào.",
+          "Chi phí tăng thêm theo mỗi đơn vị sản phẩm bán ra.",
+          "Tại BEP = FC / (P - VC), doanh thu vừa bằng tổng chi phí.",
+          "Mọi đơn hàng vượt qua BEP đều đóng góp lãi ròng theo biên P - VC.",
+        ],
+      },
+      en: {
+        name: "Break-Even Analysis",
+        caption: "Comparing revenue against fixed plus variable cost across unit volume.",
+        chaosMsg: "Fixed costs rose 20% — break-even volume shifts right.",
+        steps: ["Fixed Cost", "Variable Cost", "Break-Even Point", "Profit Zone"],
+        notes: [
+          "Overhead owed every month even at zero sales.",
+          "Incremental cost added per unit sold.",
+          "At BEP = FC / (P - VC), total revenue matches total cost.",
+          "Every unit past BEP contributes margin directly to profit.",
+        ],
+      },
+    }),
+    "critical-path": makeFlowModel({
+      period: "Core",
+      subs: { vi: ["PERT 3 điểm", "Nối thứ tự", "Float / Slack", "Slack = 0"], en: ["3-pt PERT", "Links", "Float / Slack", "Slack = 0"] },
+      vi: {
+        name: "Đường găng (Critical Path)",
+        caption: "Nhìn rõ tác vụ nào trễ sẽ kéo lùi cả ngày bàn giao dự án.",
+        chaosMsg: "Một tác vụ trên đường găng trễ 2 ngày — toàn bộ deadline lùi đúng 2 ngày.",
+        steps: ["Khởi tạo & WBS", "Xác định phụ thuộc", "Tính Slack", "Chốt đường găng"],
+        notes: [
+          "Liệt kê các gói công việc và ước lượng thời gian bằng PERT.",
+          "Nối thứ tự việc nào phải xong trước việc nào.",
+          "Tìm khoảng dự trữ (float/slack) cho từng tác vụ.",
+          "Chuỗi việc có slack = 0 chính là đường găng cần theo sát nhất.",
+        ],
+      },
+      en: {
+        name: "Critical Path Method (CPM)",
+        caption: "Highlighting which delayed task shifts the final delivery date.",
+        chaosMsg: "A critical task slipped 2 days — total deadline slips by 2 days.",
+        steps: ["WBS & Estimates", "Dependencies", "Compute Slack", "Critical Path"],
+        notes: [
+          "List work packages with PERT duration estimates.",
+          "Map predecessor and successor links.",
+          "Calculate float/slack for every task.",
+          "The zero-slack chain drives the minimum project duration.",
+        ],
+      },
+    }),
+    "incident-flow": makeFlowModel({
+      period: "Core",
+      subs: { vi: ["Alerting", "MTTR nhanh", "RCA / Log", "PR & Rollout"], en: ["Alerting", "Fast MTTR", "RCA / Log", "Safe Rollout"] },
+      vi: {
+        name: "Luồng Incident → Problem → Change",
+        caption: "Khôi phục dịch vụ nhanh rồi xử lý nguyên nhân gốc để không tái diễn.",
+        chaosMsg: "Áp dụng bản vá nóng chưa kiểm thử — phát sinh sự cố mới.",
+        steps: ["Phát hiện", "Khôi phục", "Tìm gốc (RCA)", "Đổi an toàn"],
+        notes: [
+          "Giám sát phát hiện lỗi và phân loại mức độ nghiêm trọng.",
+          "Ưu tiên đưa hệ thống sống lại nhanh nhất (rollback/workaround).",
+          "Phân tích log và lập hậu kiểm để tìm nguyên nhân gốc.",
+          "Kiểm thử, duyệt và triển khai bản sửa bền vững.",
+        ],
+      },
+      en: {
+        name: "Incident → Problem → Change Flow",
+        caption: "Restore service first, then eliminate root cause permanently.",
+        chaosMsg: "Unverified hotfix deployed — secondary outage triggered.",
+        steps: ["Detect & Alert", "Restore", "RCA (Problem)", "Safe Fix"],
+        notes: [
+          "Monitoring triggers an alert and assigns severity.",
+          "Restore availability quickly via rollback or workaround.",
+          "Investigate logs and run a blameless postmortem.",
+          "Test, approve, and deploy the permanent fix.",
+        ],
+      },
+    }),
+  };
+
+  Object.assign(MODELS, EXTRA_MODELS);
+
   window.WorkPlaybookLab = {
     select,
     render,
+    renderTo(svgEl, id, lang, step, isChaos) {
+      const m = MODELS[id];
+      if (!m || !svgEl) return false;
+      m.render(svgEl, lang === "en" ? "en" : "vi", Number(step) || 0, Boolean(isChaos));
+      return true;
+    },
     setLang: () => render(),
     models: Object.keys(MODELS),
   };

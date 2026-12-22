@@ -59,6 +59,12 @@ export const FAMILIES = {
     color: "#1d1d1f",
     bg: "#f1f5f9",
   },
+  quality: {
+    labelVi: "Chất lượng",
+    labelEn: "Quality",
+    color: "#0f766e",
+    bg: "#e6f7f5",
+  },
 };
 
 export const ERAS = [

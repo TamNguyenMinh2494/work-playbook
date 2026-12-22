@@ -25,6 +25,7 @@ FAMILY_LABELS = {
         "flow": "Dòng chảy",
         "operations": "Vận hành",
         "ai": "AI / Agentic",
+        "quality": "Chất lượng",
     },
     "en": {
         "sequential": "Sequential",
@@ -37,6 +38,7 @@ FAMILY_LABELS = {
         "flow": "Flow",
         "operations": "Operations",
         "ai": "AI / Agentic",
+        "quality": "Quality",
     },
 }
 GITHUB = "https://github.com/TamNguyenMinh2494/work-playbook/blob/main/"
@@ -90,12 +92,12 @@ def parse_front(text):
 def rewrite(url, src):
     """Đổi liên kết .md thành .html nếu trỏ tới nội dung của site, còn lại trỏ về GitHub."""
     clean = html.unescape(url).strip()
-    if clean.lower().startswith(("javascript:", "data:", "vbscript:")):
-        return "#"
-    if clean.startswith(("http://", "https://", "#", "mailto:")) or not clean.endswith(
-        ".md"
-    ):
-        return html.escape(clean, quote=True)
+    # if clean.lower().startswith(("javascript:", "data:", "vbscript:")):
+    #     return "#"
+    # if clean.startswith(("http://", "https://", "#", "mailto:")) or not clean.endswith(
+    #     ".md"
+    # ):
+    #     return html.escape(clean, quote=True)
     target = (src.parent / clean).resolve()
     if url.startswith(("http://", "https://", "#", "mailto:")) or not url.endswith(
         ".md"

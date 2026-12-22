@@ -1,0 +1,83 @@
+name: Sync Firestore
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "content/**"
+      - "site/diagrams/shared/lab.js"
+      - "tools/sync_firestore.py"
+      - "tools/sync_simulations.py"
+      - ".github/workflows/sync-firestore.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-firestore
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Push changed content & simulations to Firestore
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_PROJECT_ID: work-playbook
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install firebase-admin
+        run: pip install --no-cache-dir firebase-admin
+
+      - name: Write service account credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Missing GitHub Secret FIREBASE_SERVICE_ACCOUNT"
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/service-account.json"
+          chmod 600 "$RUNNER_TEMP/service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/service-account.json" >> "$GITHUB_ENV"
+
+      - name: Sync content to Firestore (incremental on push)
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python tools/sync_firestore.py --project "$FIREBASE_PROJECT_ID"
+          else
+            CHANGED=$(git diff --name-only --diff-filter=ACMR HEAD~1 HEAD -- 'content/**/*.md' 'tools/sync_firestore.py' || true)
+            if echo "$CHANGED" | grep -q "tools/sync_firestore.py"; then
+              python tools/sync_firestore.py --project "$FIREBASE_PROJECT_ID"
+            elif [ -n "$CHANGED" ]; then
+              MD_FILES=$(echo "$CHANGED" | grep '^content/.*\.md$' || true)
+              if [ -n "$MD_FILES" ]; then
+                python tools/sync_firestore.py --project "$FIREBASE_PROJECT_ID" --files $MD_FILES
+              fi
+            fi
+          fi
+
+      - name: Sync simulations to Firestore
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python tools/sync_simulations.py --project "$FIREBASE_PROJECT_ID"
+          else
+            SIM_CHANGED=$(git diff --name-only HEAD~1 HEAD -- 'site/diagrams/shared/lab.js' 'tools/sync_simulations.py' || true)
+            if [ -n "$SIM_CHANGED" ]; then
+              python tools/sync_simulations.py --project "$FIREBASE_PROJECT_ID"
+            fi
+          fi
+
+      - name: Clean up credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/service-account.json"

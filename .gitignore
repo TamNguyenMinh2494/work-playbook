@@ -1,1 +1,16 @@
 .wrangler/
+service-account*.json
+firestore_preview.json
+service-account.json
+simulations_preview.json
+
+# Python & Firebase CLI cache
+__pycache__/
+*.pyc
+.firebase/
+
+tools/*_bundle.json
+
+# Secrets & local env
+.env
+.env.*

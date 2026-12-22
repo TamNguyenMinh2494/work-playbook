@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi" data-theme="system">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Work Playbook Hub</title>
+    <meta
+      name="description"
+      content="Kho kiến thức, bộ kỹ năng, blog và phòng mô phỏng tương tác đa lĩnh vực, đa ngôn ngữ của Work Playbook."
+    />
+    <link rel="icon" href="data:," />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("wp_theme") || "system";
+          document.documentElement.setAttribute("data-theme", saved);
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="assets/hub.css" />
+  </head>
+  <body>
+    <header class="hub-nav">
+      <div class="hub-nav__inner">
+        <a href="hub.html" class="hub-brand">
+          <span class="hub-brand__mark">W</span>
+          <span class="hub-brand__text">Work Playbook</span>
+        </a>
+
+        <nav class="hub-tabs" role="tablist" aria-label="Sections">
+          <button type="button" class="hub-tab is-active" data-tab="playbook" role="tab" aria-selected="true" data-ui="tab_playbook">Playbook</button>
+          <button type="button" class="hub-tab" data-tab="toolkits" role="tab" aria-selected="false" data-ui="tab_toolkits">Toolkits</button>
+          <button type="button" class="hub-tab" data-tab="blog" role="tab" aria-selected="false" data-ui="tab_blog">Blog</button>
+          <button type="button" class="hub-tab" data-tab="labs" role="tab" aria-selected="false" data-ui="tab_labs">Labs</button>
+        </nav>
+
+        <div class="hub-controls">
+          <label class="sr-only" for="lang-select">Language</label>
+          <select id="lang-select" class="hub-select" title="Language">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+          </select>
+
+          <div class="theme-switch" role="group" aria-label="Theme">
+            <button type="button" class="theme-btn" data-theme-val="light" title="Light" aria-label="Light">☀</button>
+            <button type="button" class="theme-btn" data-theme-val="dark" title="Dark" aria-label="Dark">☾</button>
+            <button type="button" class="theme-btn" data-theme-val="system" title="System" aria-label="System">◐</button>
+          </div>
+
+          <a href="index.html" class="hub-link-legacy" data-ui="legacy_link">Classic</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="hub-main">
+      <section class="hub-hero">
+        <h1 class="hub-hero__title" id="hero-title">Work Playbook Hub</h1>
+        <p class="hub-hero__sub" id="hero-sub">
+          Kiến thức nền tảng, bộ kỹ năng thực chiến, ghi chép và mô phỏng tương tác.
+        </p>
+
+        <div class="hub-toolbar" id="toolbar">
+          <div class="hub-search-wrap">
+            <svg class="hub-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="hub-search" type="search" class="hub-search" placeholder="Tìm kiếm bài học, phương pháp, tag..." />
+          </div>
+          <div class="hub-filters" id="domain-filters"></div>
+        </div>
+
+        <div class="hub-subfilters" id="type-filters"></div>
+      </section>
+
+      <div id="status-banner" class="hub-banner is-hidden" role="status"></div>
+
+      <section id="content-view" class="hub-grid" aria-live="polite"></section>
+
+      <section id="labs-view" class="labs-panel is-hidden" aria-live="polite"></section>
+    </main>
+
+    <footer class="hub-footer">
+      <div class="hub-footer__inner">
+        <span>Work Playbook · CC BY-SA 4.0</span>
+        <div class="hub-footer__links">
+          <a href="index.html">Classic SDLC Map</a>
+          <a href="https://github.com/TamNguyenMinh2494/work-playbook" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Reader Modal -->
+    <div id="reader-modal" class="reader-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+      <div class="reader-panel">
+        <div class="reader-head">
+          <div class="reader-meta" id="reader-meta"></div>
+          <button type="button" id="reader-close" class="reader-close" aria-label="Close">×</button>
+        </div>
+        <div class="reader-body">
+          <h2 id="reader-title" class="reader-title"></h2>
+          <div id="reader-fallback" class="reader-fallback is-hidden"></div>
+          <div id="reader-sim-slot" class="reader-sim-slot is-hidden"></div>
+          <article id="reader-content" class="reader-markdown"></article>
+        </div>
+      </div>
+    </div>
+
+    <script src="diagrams/shared/lab.js" defer></script>
+    <script type="module" src="assets/js/hub.js"></script>
+  </body>
+</html>

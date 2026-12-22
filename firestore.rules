@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// Work Playbook - Public read-only Firestore rules
+// Project ID: work-playbook
+// Writes are blocked from clients; publish content via tools/sync_firestore.py (Admin SDK).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /domains/{domainId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /tracks/{trackId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /items/{itemId} {
+      allow read: if true;
+      allow write: if false;
+
+      match /locales/{lang} {
+        allow read: if true;
+        allow write: if false;
+      }
+    }
+
+    match /simulations/{simId} {
+      allow read: if true;
+      allow write: if false;
+
+      match /locales/{lang} {
+        allow read: if true;
+        allow write: if false;
+      }
+    }
+  }
+}
