@@ -2310,9 +2310,9 @@
           </div>
           <div class="ilab-code-panel">
             <div class="ilab-code-head">${isVi ? "Mã giả đồng bộ" : "Synchronized Pseudocode"}</div>
-            <pre class="ilab-code">${code
-              .map((ln, i) => `<div class="ilab-code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span>${esc(ln)}</div>`)
-              .join("")}</pre>
+            ${code
+              .map((ln, i) => `<div class="code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`)
+              .join("")}
           </div>
         </div>
         <div class="lab-actions" style="margin-top:12px;">
@@ -2683,9 +2683,9 @@
           </div>
           <div class="ilab-code-panel">
             <div class="ilab-code-head">${isVi ? "Mã giả đồng bộ" : "Synchronized Pseudocode"}</div>
-            <pre class="ilab-code">${code
-              .map((ln, i) => `<div class="ilab-code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span>${esc(ln)}</div>`)
-              .join("")}</pre>
+            ${code
+              .map((ln, i) => `<div class="code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`)
+              .join("")}
           </div>
         </div>
         <div class="lab-actions" style="margin-top:12px;">
@@ -2866,7 +2866,7 @@
       const lFill = joinType === "LEFT" || joinType === "FULL" ? "rgba(43,196,214,0.45)" : "rgba(43,196,214,0.12)";
       const rFill = joinType === "RIGHT" || joinType === "FULL" ? "rgba(43,196,214,0.45)" : "rgba(43,196,214,0.12)";
       const mFill = "rgba(43,196,214,0.8)";
-      return `<svg viewBox="0 0 320 120" width="100%" style="max-width:340px;display:block;margin:0 auto 10px;">
+      return `<svg viewBox="0 0 320 124" width="100%" style="max-width:380px;display:block;margin:0 auto 10px;background:#0a0f17;border-radius:12px;border:1px solid var(--border);padding:6px;">
         <defs>
           <clipPath id="sql-l-clip"><circle cx="128" cy="60" r="44" /></clipPath>
         </defs>
@@ -2919,19 +2919,23 @@
               <strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${steps.length}:</strong> ${esc(st.msg)}
             </div>
           </div>
-          <div class="ilab-code-panel">
-            <div class="ilab-code-head">${isVi ? "Câu lệnh SQL đồng bộ" : "Synchronized SQL Query"}</div>
-            <pre class="ilab-code">${sqlLines
-              .map((ln, i) => `<div class="ilab-code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span>${esc(ln)}</div>`)
-              .join("")}</pre>
-            <div style="margin-top:12px;">
-              <div class="ilab-code-head" style="margin-bottom:6px;">${isVi ? "Bảng kết quả" : "Result Set"}</div>
-              <table class="ilab-table">
-                <thead><tr><th>u.id</th><th>u.name</th><th>o.oid</th><th>o.item</th></tr></thead>
-                <tbody>
-                  ${st.rows.length ? st.rows.map((r) => `<tr class="${r.kind === "match" ? "ilab-sql-row-match" : "ilab-sql-row-null"}"><td>${r.uid}</td><td>${r.name}</td><td>${r.oid}</td><td>${r.item}</td></tr>`).join("") : `<tr><td colspan="4" class="ilab-muted">${isVi ? "(chưa có dòng nào)" : "(no rows yet)"}</td></tr>`}
-                </tbody>
-              </table>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="ilab-code-panel">
+              <div class="ilab-code-head">${isVi ? "Câu lệnh SQL đồng bộ" : "Synchronized SQL Query"}</div>
+              ${sqlLines
+                .map((ln, i) => `<div class="code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`)
+                .join("")}
+            </div>
+            <div class="ilab-sql-card">
+              <h4>${isVi ? "Bảng kết quả (Result Set)" : "Result Set"}</h4>
+              <div class="ilab-table-wrap">
+                <table class="ilab-table">
+                  <thead><tr><th>u.id</th><th>u.name</th><th>o.oid</th><th>o.item</th></tr></thead>
+                  <tbody>
+                    ${st.rows.length ? st.rows.map((r) => `<tr class="${r.kind === "match" ? "ilab-sql-row-match" : "ilab-sql-row-null"}"><td>${r.uid}</td><td>${r.name}</td><td>${r.oid}</td><td>${r.item}</td></tr>`).join("") : `<tr><td colspan="4" class="ilab-muted">${isVi ? "(chưa có dòng nào)" : "(no rows yet)"}</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
