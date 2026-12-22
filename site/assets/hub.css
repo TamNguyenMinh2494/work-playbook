@@ -1059,3 +1059,230 @@ body {
   font-family: var(--font-sans);
   font-size: 0.95em;
 }
+
+/* Interactive educational labs (Radix, Sorting, Binary Search) */
+.ilab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ilab-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ilab-input {
+  width: 180px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.ilab-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ilab-chip {
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
+.ilab-muted {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ilab-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ilab-kpi {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ilab-kpi__k {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ilab-kpi__v {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+}
+
+.ilab-panel {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.ilab-h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ilab-bits {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ilab-bit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.ilab-bit.is-on {
+  background: #2bc4d6;
+  border-color: #2bc4d6;
+  color: #082428;
+}
+
+.ilab-bit__d {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.ilab-bit__w {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.ilab-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.ilab-table-wrap {
+  overflow-x: auto;
+}
+
+.ilab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ilab-table th,
+.ilab-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.ilab-rem {
+  display: inline-block;
+  min-width: 22px;
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.ilab-twos {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.ilab-twos li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ilab-accent-code {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.ilab-hint {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ilab-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ilab-legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.dot-def { background: #2bc4d6; }
+.dot-cmp { background: #f59e0b; }
+.dot-swp { background: #ff5e57; }
+.dot-ok  { background: #22c55e; }
+
+.ilab-stats {
+  margin-left: auto;
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .ilab-bits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

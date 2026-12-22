@@ -156,6 +156,12 @@ const CORE_SIM_IDS = [
   "incident-flow",
 ];
 
+const INTERACTIVE_LAB_IDS = [
+  "radix-converter",
+  "sorting-visualizer",
+  "binary-search-lab",
+];
+
 const SIM_META = {
   waterfall: { name: "Waterfall", period: "1970" },
   prototyping: { name: "Prototyping", period: "1980s" },
@@ -176,6 +182,9 @@ const SIM_META = {
   "breakeven-calc": { name: "Break-Even", vi: "Phân tích điểm hòa vốn", period: "Core" },
   "critical-path": { name: "Critical Path (CPM)", vi: "Đường găng (CPM)", period: "Core" },
   "incident-flow": { name: "Incident Flow", vi: "Luồng xử lý sự cố", period: "Core" },
+  "radix-converter": { name: "Radix & Two's Comp", vi: "Đổi hệ cơ số & Bù 2", period: "Lab" },
+  "sorting-visualizer": { name: "Sorting Visualizer", vi: "Trực quan Sắp xếp", period: "DSA" },
+  "binary-search-lab": { name: "Binary vs Linear Search", vi: "Tìm kiếm Nhị phân", period: "DSA" },
 };
 
 function getSimLabel(id) {
@@ -669,6 +678,10 @@ function stopSimTimer() {
     clearInterval(state.simTimer);
     state.simTimer = null;
   }
+  if (typeof state.interactiveCleanup === "function") {
+    state.interactiveCleanup();
+    state.interactiveCleanup = null;
+  }
 }
 
 async function loadAndRenderLab(simId = state.activeSimId) {
@@ -688,6 +701,14 @@ async function loadAndRenderLab(simId = state.activeSimId) {
             <span class="lab-item__period">${escapeHtml(SIM_META[id]?.period || "")}</span>
           </button>`,
       ).join("")}
+      <div class="lab-group-title">${escapeHtml(t("lab_group_interactive"))}</div>
+      ${INTERACTIVE_LAB_IDS.map(
+        (id) =>
+          `<button type="button" class="lab-item ${id === simId ? "is-active" : ""}" data-select-sim="${id}">
+            <span>${escapeHtml(getSimLabel(id))}</span>
+            <span class="lab-item__period">${escapeHtml(SIM_META[id]?.period || "")}</span>
+          </button>`,
+      ).join("")}
       <div class="lab-group-title">${escapeHtml(t("lab_group_core"))}</div>
       ${CORE_SIM_IDS.map(
         (id) =>
@@ -698,6 +719,15 @@ async function loadAndRenderLab(simId = state.activeSimId) {
       ).join("")}
     </aside>
     <div class="lab-stage" id="lab-stage-inner">${escapeHtml(t("loading"))}</div>`;
+
+  if (INTERACTIVE_LAB_IDS.includes(simId)) {
+    const stage = $("#lab-stage-inner");
+    state.activeSimData = null;
+    if (stage && window.InteractiveLabs?.mount) {
+      state.interactiveCleanup = window.InteractiveLabs.mount(stage, simId, state.lang);
+    }
+    return;
+  }
 
   try {
     state.activeSimData = await getSimulationLocale(simId, state.lang);
