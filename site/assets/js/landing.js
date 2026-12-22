@@ -4,27 +4,27 @@
 
   var I18N = {
     vi: {
-      nav_pillars: "Nền tảng",
-      nav_labs: "Phòng Lab",
-      nav_domains: "10 Lĩnh vực",
-      nav_arch: "Kiến trúc",
-      nav_open_hub: "Mở Hub →",
-      hero_eyebrow: "Static-First · Firestore · Song ngữ VI / EN",
+      tab_playbook: "Playbook",
+      tab_toolkits: "Toolkits",
+      tab_blog: "Blog",
+      tab_labs: "Labs",
+      cmdk_placeholder: "Tìm nhanh...",
+      hero_eyebrow: "10 Lĩnh vực · Thực hành trực tiếp · Song ngữ VI / EN",
       hero_title_1: "Một nền tảng chuẩn cho ",
       hero_title_accent: "Kiến thức CNTT, Toolkit & Mô phỏng",
       hero_title_2: ".",
       hero_lead:
-        "Từ cấu trúc dữ liệu, mạng, bảo mật đến quản trị dự án và chiến lược — được hệ thống hóa theo chuẩn kỹ sư, chạy tức thì trên Edge và đi kèm phòng lab tương tác trực tiếp.",
+        "Từ cấu trúc dữ liệu, mạng, bảo mật đến quản trị dự án và chiến lược — được hệ thống hóa mạch lạc, dễ tra cứu và đi kèm phòng lab tương tác trực tiếp.",
       hero_cta_primary: "Khám phá Hub →",
       hero_cta_secondary: "Mở Phòng Lab",
-      trust_1: "Miễn phí & không quảng cáo",
-      trust_2: "Chính sách CSP nghiêm ngặt",
-      trust_3: "Cập nhật trực tiếp qua Firestore",
-      topo_label: "work-playbook · edge topology",
+      trust_1: "Học qua mô phỏng trực quan",
+      trust_2: "18 bộ checklist áp dụng ngay",
+      trust_3: "Song ngữ Việt – Anh mạch lạc",
+      topo_label: "work-playbook · overview",
       topo_live: "LIVE",
       topo_kpi_1_l: "Domains",
-      topo_kpi_2_l: "Latency (Edge)",
-      topo_kpi_3_l: "Locales",
+      topo_kpi_2_l: "Trải nghiệm",
+      topo_kpi_3_l: "Ngôn ngữ",
       m1_label: "Lĩnh vực cốt lõi",
       m1_sub: "Từ phần cứng đến chiến lược IT",
       m2_label: "Tài liệu Playbook",
@@ -46,9 +46,9 @@
       p3_title: "Bộ Toolkit Áp dụng Ngay",
       p3_text:
         "18 checklist và biểu mẫu bám chuẩn quốc tế: OWASP API Security 2023, NIST CSF 2.0, WCAG 2.2 AA, ADR/MADR, WBS/PERT, RACI và SLI/SLO Error Budget.",
-      p4_title: "Hiệu năng Edge & Song ngữ Bản địa",
+      p4_title: "Song ngữ Bản địa & Giao diện Linh hoạt",
       p4_text:
-        "Triển khai tĩnh trên Cloudflare Pages kết hợp dữ liệu đọc-chỉ trên Cloud Firestore, hỗ trợ chuyển đổi song ngữ Việt – Anh và Dark/Light Mode đồng bộ.",
+        "Chuyển đổi mượt mà giữa tiếng Việt và tiếng Anh, đi kèm giao diện Sáng / Tối / Theo hệ thống đồng bộ trên toàn bộ trang.",
       spot_eyebrow: "Trải nghiệm thực hành",
       spot_title: "Không chỉ đọc lý thuyết — tự tay chạy từng bước",
       spot_desc: "Chuyển qua từng mô phỏng tiêu biểu bên dưới hoặc mở thẳng trong Hub để tương tác toàn màn hình.",
@@ -80,15 +80,6 @@
       f_all: "Tất cả (10)",
       f_core: "Nền tảng CNTT (6)",
       f_mgmt: "Quản trị & Giao vận (4)",
-      arch_eyebrow: "Kiến trúc hệ thống",
-      arch_title: "Vận hành nhẹ, bảo mật chặt, mở rộng không giới hạn",
-      arch_desc: "Toàn bộ hệ thống chạy trên hạ tầng serverless tĩnh — không server trung gian, không lộ khóa ghi.",
-      a1_title: "GitHub Repository",
-      a1_desc: "Mã nguồn Work Playbook, các phòng lab tương tác và gói dữ liệu JSON song ngữ được kiểm soát phiên bản trên nhánh master.",
-      a2_title: "Cloudflare Pages Edge",
-      a2_desc: "Phân phối tệp tĩnh toàn cầu kèm HTTP Security Headers và CSP khóa chặt nguồn script được phép thực thi.",
-      a3_title: "Cloud Firestore (Read-Only)",
-      a3_desc: "Client chỉ có quyền đọc; mọi thao tác cập nhật đều đi qua import_bundle.py và service account ở máy local hoặc CI.",
       cta_title: "Sẵn sàng khám phá toàn bộ Work Playbook?",
       cta_desc: "Truy cập Hub ngay để tra cứu tài liệu, chạy 19+ mô phỏng tương tác và tải các checklist thực chiến.",
       cta_primary: "Mở Work Playbook Hub →",
@@ -97,31 +88,29 @@
       ft_col1: "Sản phẩm",
       ft_col2: "Nhóm chủ đề",
       ft_col3: "Tài nguyên",
-      ft_copy: "Vận hành trên Cloudflare Pages & Cloud Firestore.",
-      copy_idle: "Sao chép",
-      copy_done: "Đã chép ✓"
+      ft_copy: "Kiến thức rõ ràng, công cụ thực chiến."
     },
     en: {
-      nav_pillars: "Platform",
-      nav_labs: "Labs",
-      nav_domains: "10 Domains",
-      nav_arch: "Architecture",
-      nav_open_hub: "Open Hub →",
-      hero_eyebrow: "Static-First · Firestore · Bilingual VI / EN",
+      tab_playbook: "Playbook",
+      tab_toolkits: "Toolkits",
+      tab_blog: "Blog",
+      tab_labs: "Labs",
+      cmdk_placeholder: "Quick search...",
+      hero_eyebrow: "10 Domains · Hands-On · Bilingual VI / EN",
       hero_title_1: "One engineering platform for ",
       hero_title_accent: "IT Playbooks, Toolkits & Interactive Labs",
       hero_title_2: ".",
       hero_lead:
-        "From data structures, networking, and security to project delivery and IT strategy—structured cleanly, served at the edge, and paired with live interactive simulations.",
+        "From data structures, networking, and security to project delivery and IT strategy—structured cleanly, easy to reference, and paired with live interactive simulations.",
       hero_cta_primary: "Explore Hub →",
       hero_cta_secondary: "Launch Labs",
-      trust_1: "Free & ad-free",
-      trust_2: "Strict CSP headers",
-      trust_3: "Live Cloud Firestore sync",
-      topo_label: "work-playbook · edge topology",
+      trust_1: "Learn with live simulations",
+      trust_2: "18 copy-ready checklists",
+      trust_3: "Native VI / EN bilingual",
+      topo_label: "work-playbook · overview",
       topo_live: "LIVE",
       topo_kpi_1_l: "Domains",
-      topo_kpi_2_l: "Edge Latency",
+      topo_kpi_2_l: "Experience",
       topo_kpi_3_l: "Locales",
       m1_label: "Core Domains",
       m1_sub: "From hardware to IT strategy",
@@ -144,9 +133,9 @@
       p3_title: "Copy-Ready Practitioner Toolkits",
       p3_text:
         "18 standards-backed checklists and templates: OWASP API Security 2023, NIST CSF 2.0, WCAG 2.2 AA, ADR/MADR, WBS/PERT, RACI, and SLI/SLO Error Budgets.",
-      p4_title: "Edge Performance & Native Bilingual",
+      p4_title: "Native Bilingual & Flexible Themes",
       p4_text:
-        "Static-first hosting on Cloudflare Pages backed by read-only Cloud Firestore collections, with synchronized VI/EN switching and Light/Dark themes.",
+        "Switch smoothly between Vietnamese and English with synchronized Light, Dark, and System themes across every page.",
       spot_eyebrow: "Hands-On Preview",
       spot_title: "Don't just read the theory—step through it live",
       spot_desc: "Preview featured labs below or launch the full interactive workspace inside the Hub.",
@@ -178,15 +167,6 @@
       f_all: "All (10)",
       f_core: "IT Foundations (6)",
       f_mgmt: "Strategy & Delivery (4)",
-      arch_eyebrow: "System Architecture",
-      arch_title: "Lightweight ops, strict security, global delivery",
-      arch_desc: "Everything runs on static serverless infrastructure—no backend servers to patch, no write keys exposed.",
-      a1_title: "GitHub Repository",
-      a1_desc: "Work Playbook frontend, interactive simulation engine, and bilingual JSON bundles version-controlled on master.",
-      a2_title: "Cloudflare Pages Edge",
-      a2_desc: "Global static asset delivery hardened with strict HTTP security headers and pinned CSP rules.",
-      a3_title: "Cloud Firestore (Read-Only)",
-      a3_desc: "Public clients are strictly read-only; all writes run via import_bundle.py using service-account credentials.",
       cta_title: "Ready to explore the full Work Playbook?",
       cta_desc: "Open the Hub to browse docs, run 19+ live simulations, and grab practical engineering checklists.",
       cta_primary: "Open Work Playbook Hub →",
@@ -195,25 +175,23 @@
       ft_col1: "Product",
       ft_col2: "Domains",
       ft_col3: "Resources",
-      ft_copy: "Powered by Cloudflare Pages & Cloud Firestore.",
-      copy_idle: "Copy",
-      copy_done: "Copied ✓"
+      ft_copy: "Clear knowledge, practical tools."
     }
   };
 
   function getStoredTheme() {
     try {
       var saved = localStorage.getItem("wp_theme");
-      if (saved === "light" || saved === "dark") return saved;
+      if (saved === "light" || saved === "dark" || saved === "system") return saved;
     } catch (e) {}
-    return "light";
+    return "system";
   }
 
   function applyTheme(theme) {
-    var root = document.documentElement;
-    root.setAttribute("data-theme", theme);
-    var btn = document.getElementById("theme-toggle");
-    if (btn) btn.textContent = theme === "dark" ? "☀ Light" : "☾ Dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    document.querySelectorAll(".theme-btn").forEach(function (btn) {
+      btn.classList.toggle("is-active", btn.getAttribute("data-theme-val") === theme);
+    });
     try {
       localStorage.setItem("wp_theme", theme);
     } catch (e) {}
@@ -233,31 +211,39 @@
       var key = el.getAttribute("data-i18n");
       if (dict[key] !== undefined) el.textContent = dict[key];
     });
-    var langBtn = document.getElementById("lang-toggle");
-    if (langBtn) langBtn.textContent = lang === "vi" ? "EN" : "VI";
+    var langSelect = document.getElementById("lang-select");
+    if (langSelect && langSelect.value !== lang) langSelect.value = lang;
     try {
       localStorage.setItem("wp_lang", lang);
     } catch (e) {}
   }
 
-  // Theme & Language initial state
+  // Initial state
   applyTheme(getStoredTheme());
   applyLang(currentLang);
 
-  var themeBtn = document.getElementById("theme-toggle");
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      applyTheme(next);
+  // 3-way theme buttons (same behavior as hub.js)
+  document.querySelectorAll(".theme-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyTheme(btn.getAttribute("data-theme-val") || "system");
+    });
+  });
+
+  // Language select dropdown (same behavior as hub.js)
+  var langSelect = document.getElementById("lang-select");
+  if (langSelect) {
+    langSelect.addEventListener("change", function () {
+      applyLang(langSelect.value === "en" ? "en" : "vi");
     });
   }
 
-  var langBtn = document.getElementById("lang-toggle");
-  if (langBtn) {
-    langBtn.addEventListener("click", function () {
-      applyLang(currentLang === "vi" ? "en" : "vi");
-    });
-  }
+  // Ctrl+K / Cmd+K opens Hub quick search
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      window.location.href = "hub.html#playbook";
+    }
+  });
 
   // Spotlight lab tabs
   var spotTabs = document.querySelectorAll(".spot-tab");
@@ -291,23 +277,6 @@
       });
     });
   });
-
-  // CLI copy button
-  var copyBtn = document.getElementById("cli-copy-btn");
-  var cliCmd = document.getElementById("cli-cmd-text");
-  if (copyBtn && cliCmd) {
-    copyBtn.addEventListener("click", function () {
-      var text = cliCmd.textContent.trim();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
-          copyBtn.textContent = I18N[currentLang].copy_done;
-          setTimeout(function () {
-            copyBtn.textContent = I18N[currentLang].copy_idle;
-          }, 1800);
-        });
-      }
-    });
-  }
 
   // Scroll reveal
   var reveals = document.querySelectorAll(".reveal");

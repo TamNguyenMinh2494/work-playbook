@@ -20,42 +20,7 @@
     <link rel="stylesheet" href="assets/hub.css" />
   </head>
   <body>
-    <header class="hub-nav">
-      <div class="hub-nav__inner">
-        <a href="hub.html" class="hub-brand">
-          <span class="hub-brand__mark">W</span>
-          <span class="hub-brand__text">Work Playbook</span>
-        </a>
-
-        <nav class="hub-tabs" role="tablist" aria-label="Sections">
-          <button type="button" class="hub-tab is-active" data-tab="playbook" role="tab" aria-selected="true" data-ui="tab_playbook">Playbook</button>
-          <button type="button" class="hub-tab" data-tab="toolkits" role="tab" aria-selected="false" data-ui="tab_toolkits">Toolkits</button>
-          <button type="button" class="hub-tab" data-tab="blog" role="tab" aria-selected="false" data-ui="tab_blog">Blog</button>
-          <button type="button" class="hub-tab" data-tab="labs" role="tab" aria-selected="false" data-ui="tab_labs">Labs</button>
-        </nav>
-
-        <div class="hub-controls">
-          <button type="button" id="cmdk-trigger" class="cmdk-trigger" aria-label="Search">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-            <span class="cmdk-trigger__text" data-ui="cmdk_placeholder">Tìm nhanh...</span>
-            <kbd class="cmdk-kbd">Ctrl K</kbd>
-          </button>
-          <label class="sr-only" for="lang-select">Language</label>
-          <select id="lang-select" class="hub-select" title="Language">
-            <option value="vi">Tiếng Việt</option>
-            <option value="en">English</option>
-          </select>
-
-          <div class="theme-switch" role="group" aria-label="Theme">
-            <button type="button" class="theme-btn" data-theme-val="light" title="Light" aria-label="Light">☀</button>
-            <button type="button" class="theme-btn" data-theme-val="dark" title="Dark" aria-label="Dark">☾</button>
-            <button type="button" class="theme-btn" data-theme-val="system" title="System" aria-label="System">◐</button>
-          </div>
-
-          <a href="index.html" class="hub-link-legacy" aria-label="Home">Home</a>
-        </div>
-      </div>
-    </header>
+    <div id="wp-header"></div>
 
     <main class="hub-main">
       <section class="hub-hero">
@@ -122,9 +87,6 @@
         </div>
       </div>
     </div>
-
-    <script src="diagrams/shared/lab.js" defer></script>
-    <script src="assets/js/interactive-labs.js" defer></script>
-    <script type="module" src="assets/js/hub.js"></script>
+    <script type="module" src="assets/js/app.hub.js"></script>
   </body>
 </html>

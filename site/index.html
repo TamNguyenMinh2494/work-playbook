@@ -6,7 +6,7 @@
     <title>Work Playbook — IT Knowledge, Toolkits &amp; Interactive Labs</title>
     <meta
       name="description"
-      content="Nền tảng kiến thức CNTT, quản trị dự án, 18 bộ toolkit thực chiến và 19+ phòng mô phỏng tương tác chạy tức thì trên Cloudflare Pages & Cloud Firestore."
+      content="Nền tảng kiến thức CNTT, quản trị dự án, 18 bộ toolkit thực chiến và 19+ phòng mô phỏng tương tác song ngữ Việt – Anh."
     />
     <link rel="icon" href="data:," />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,27 +19,7 @@
   </head>
   <body>
     <!-- Top Navigation -->
-    <header class="nav">
-      <div class="container nav__inner">
-        <a href="index.html" class="brand" aria-label="Work Playbook Home">
-          <span class="brand__mark" aria-hidden="true">W</span>
-          <span>Work Playbook</span>
-        </a>
-
-        <nav class="nav__links" aria-label="Primary navigation">
-          <a href="#pillars" class="nav__link" data-i18n="nav_pillars">Nền tảng</a>
-          <a href="#spotlight" class="nav__link" data-i18n="nav_labs">Phòng Lab</a>
-          <a href="#domains" class="nav__link" data-i18n="nav_domains">10 Lĩnh vực</a>
-          <a href="#architecture" class="nav__link" data-i18n="nav_arch">Kiến trúc</a>
-        </nav>
-
-        <div class="nav__actions">
-          <button type="button" id="lang-toggle" class="pill-btn" aria-label="Switch language">EN</button>
-          <button type="button" id="theme-toggle" class="pill-btn" aria-label="Switch theme">☾ Dark</button>
-          <a href="hub.html" class="btn btn--primary btn--sm" data-i18n="nav_open_hub">Mở Hub →</a>
-        </div>
-      </div>
-    </header>
+    <div id="wp-header"></div>
 
     <main>
       <!-- Hero Section -->
@@ -48,7 +28,7 @@
           <div>
             <div class="eyebrow">
               <span class="eyebrow__dot" aria-hidden="true"></span>
-              <span data-i18n="hero_eyebrow">Static-First · Firestore · Song ngữ VI / EN</span>
+              <span data-i18n="hero_eyebrow">10 Lĩnh vực · Thực hành trực tiếp · Song ngữ VI / EN</span>
             </div>
 
             <h1 class="hero__title">
@@ -58,7 +38,7 @@
             </h1>
 
             <p class="hero__lead" data-i18n="hero_lead">
-              Từ cấu trúc dữ liệu, mạng, bảo mật đến quản trị dự án và chiến lược — được hệ thống hóa theo chuẩn kỹ sư, chạy tức thì trên Edge và đi kèm phòng lab tương tác trực tiếp.
+              Từ cấu trúc dữ liệu, mạng, bảo mật đến quản trị dự án và chiến lược — được hệ thống hóa mạch lạc, dễ tra cứu và đi kèm phòng lab tương tác trực tiếp.
             </p>
 
             <div class="hero__ctas">
@@ -69,29 +49,29 @@
             <div class="hero__trust">
               <span class="trust-item">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span data-i18n="trust_1">Miễn phí &amp; không quảng cáo</span>
+                <span data-i18n="trust_1">Học qua mô phỏng trực quan</span>
               </span>
               <span class="trust-item">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span data-i18n="trust_2">Chính sách CSP nghiêm ngặt</span>
+                <span data-i18n="trust_2">18 bộ checklist áp dụng ngay</span>
               </span>
               <span class="trust-item">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                <span data-i18n="trust_3">Cập nhật trực tiếp qua Firestore</span>
+                <span data-i18n="trust_3">Song ngữ Việt – Anh mạch lạc</span>
               </span>
             </div>
           </div>
 
           <!-- Architectural Edge Topology Diagram -->
-          <aside class="topo-card" aria-label="System Architecture Topology">
+          <aside class="topo-card" aria-label="Work Playbook Content Map">
             <div class="topo-card__bar">
               <span class="topo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span data-i18n="topo_label">work-playbook · edge topology</span>
+              <span data-i18n="topo_label">work-playbook · overview</span>
               <span class="topo-status" data-i18n="topo_live">LIVE</span>
             </div>
 
             <div class="topo-svg-wrap">
-              <svg class="topo-svg" viewBox="0 0 460 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Work Playbook Edge Architecture Diagram">
+              <svg class="topo-svg" viewBox="0 0 460 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Work Playbook Content Overview Diagram">
                 <!-- Grid dots -->
                 <defs>
                   <pattern id="wpDots" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -108,7 +88,7 @@
 
                 <!-- Top Node: Edge -->
                 <rect x="115" y="16" width="230" height="46" rx="8" fill="#0d191b" stroke="#2bc4d6" stroke-width="1.5" />
-                <text x="230" y="36" text-anchor="middle" fill="#2bc4d6" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">CLOUDFLARE PAGES EDGE</text>
+                <text x="230" y="36" text-anchor="middle" fill="#2bc4d6" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">WORK PLAYBOOK PLATFORM</text>
                 <text x="230" y="52" text-anchor="middle" fill="#f3f4f6" font-family="Inter, sans-serif" font-size="11.5" font-weight="600">work-playbook.pages.dev</text>
 
                 <!-- Center Hub Node -->
@@ -137,8 +117,8 @@
                 <span class="topo-kpi__val">10 / 10</span>
               </div>
               <div class="topo-kpi">
-                <span class="topo-kpi__label" data-i18n="topo_kpi_2_l">Latency (Edge)</span>
-                <span class="topo-kpi__val">Static CDN</span>
+                <span class="topo-kpi__label" data-i18n="topo_kpi_2_l">Experience</span>
+                <span class="topo-kpi__val">Web &amp; Labs</span>
               </div>
               <div class="topo-kpi">
                 <span class="topo-kpi__label" data-i18n="topo_kpi_3_l">Locales</span>
@@ -246,15 +226,15 @@
               <div class="bento__icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
               </div>
-              <h3 class="bento__title" data-i18n="p4_title">Hiệu năng Edge &amp; Song ngữ Bản địa</h3>
+              <h3 class="bento__title" data-i18n="p4_title">Song ngữ Bản địa &amp; Giao diện Linh hoạt</h3>
               <p class="bento__text" data-i18n="p4_text">
-                Triển khai tĩnh trên Cloudflare Pages kết hợp dữ liệu đọc-chỉ trên Cloud Firestore, hỗ trợ chuyển đổi song ngữ Việt – Anh và Dark/Light Mode đồng bộ.
+                Chuyển đổi mượt mà giữa tiếng Việt và tiếng Anh, đi kèm giao diện Sáng / Tối / Theo hệ thống đồng bộ trên toàn bộ trang.
               </p>
               <div class="bento__chips">
-                <span class="chip">Cloudflare Pages</span>
-                <span class="chip">Firestore RO</span>
-                <span class="chip">Strict CSP</span>
                 <span class="chip">VI / EN</span>
+                <span class="chip">Light / Dark</span>
+                <span class="chip">Ctrl + K</span>
+                <span class="chip">Responsive</span>
               </div>
             </article>
           </div>
@@ -461,45 +441,6 @@
         </div>
       </section>
 
-      <!-- Dark Edge Architecture Band -->
-      <section id="architecture" class="arch-band">
-        <div class="container">
-          <div class="section__head reveal">
-            <div class="section__eyebrow" data-i18n="arch_eyebrow">Kiến trúc hệ thống</div>
-            <h2 class="section__title" data-i18n="arch_title">Vận hành nhẹ, bảo mật chặt, mở rộng không giới hạn</h2>
-            <p class="section__desc" data-i18n="arch_desc">
-              Toàn bộ hệ thống chạy trên hạ tầng serverless tĩnh — không server trung gian, không lộ khóa ghi.
-            </p>
-          </div>
-
-          <div class="arch-grid reveal">
-            <div class="arch-step">
-              <div class="arch-step__num">STEP 01</div>
-              <h3 data-i18n="a1_title">GitHub Repository</h3>
-              <p data-i18n="a1_desc">Mã nguồn Work Playbook, các phòng lab tương tác và gói dữ liệu JSON song ngữ được kiểm soát phiên bản trên nhánh master.</p>
-            </div>
-            <div class="arch-step">
-              <div class="arch-step__num">STEP 02</div>
-              <h3 data-i18n="a2_title">Cloudflare Pages Edge</h3>
-              <p data-i18n="a2_desc">Phân phối tệp tĩnh toàn cầu kèm HTTP Security Headers và CSP khóa chặt nguồn script được phép thực thi.</p>
-            </div>
-            <div class="arch-step">
-              <div class="arch-step__num">STEP 03</div>
-              <h3 data-i18n="a3_title">Cloud Firestore (Read-Only)</h3>
-              <p data-i18n="a3_desc">Client chỉ có quyền đọc; mọi thao tác cập nhật đều đi qua import_bundle.py và service account ở máy local hoặc CI.</p>
-            </div>
-          </div>
-
-          <div class="cli-box reveal">
-            <span>
-              <span class="cli-box__prompt">$</span>
-              <span id="cli-cmd-text">python tools/import_bundle.py --file tools/toolkits_bundle.json</span>
-            </span>
-            <button type="button" id="cli-copy-btn" class="copy-btn">Sao chép</button>
-          </div>
-        </div>
-      </section>
-
       <!-- Final CTA -->
       <section class="cta-band">
         <div class="container">
@@ -551,18 +492,17 @@
             <ul>
               <li><a href="https://github.com/TamNguyenMinh2494/work-playbook" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
               <li><a href="https://work-playbook.pages.dev/hub" target="_blank" rel="noopener noreferrer">Live Hub</a></li>
-              <li><a href="#architecture">Edge Architecture</a></li>
             </ul>
           </div>
         </div>
 
         <div class="footer__bottom">
           <span>© 2026 Work Playbook.</span>
-          <span data-i18n="ft_copy">Vận hành trên Cloudflare Pages &amp; Cloud Firestore.</span>
+          <span data-i18n="ft_copy">Kiến thức rõ ràng, công cụ thực chiến.</span>
         </div>
       </div>
     </footer>
 
-    <script src="assets/js/landing.js" defer></script>
+    <script type="module" src="assets/js/features/landing/landing.page.js"></script>
   </body>
 </html>
