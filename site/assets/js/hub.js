@@ -289,10 +289,25 @@ function escapeHtml(str = "") {
 }
 
 function renderInline(text) {
-  let s = escapeHtml(text);
-  s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+  const rawCodes = [];
+  let s = String(text).replace(/`([^`]+)`/g, (_, code) => {
+    const idx = rawCodes.length;
+    rawCodes.push(`<code>${escapeHtml(code)}</code>`);
+    return `\u0000CODE${idx}\u0000`;
+  });
+  const rawMath = [];
+  s = s.replace(/(?<!\\)\$([^$\n]+?)\$/g, (full, expr) => {
+    const trimmed = expr.trim();
+    if (!trimmed || /^\d/.test(trimmed) || trimmed.length !== expr.length) return full;
+    const idx = rawMath.length;
+    rawMath.push(`<span class="math-inline">${renderLatexExpr(trimmed)}</span>`);
+    return `\u0000MATH${idx}\u0000`;
+  });
+  s = escapeHtml(s);
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  s = s.replace(/\u0000MATH(\d+)\u0000/g, (_, i) => rawMath[Number(i)]);
+  s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => rawCodes[Number(i)]);
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, rawUrl) => {
     const url = rawUrl.trim();
     const isSafeAbsolute = /^https?:\/\//i.test(url) || /^mailto:/i.test(url);
@@ -377,6 +392,38 @@ function renderLatexExpr(raw = "") {
             out += `<span class="math-text">${escapeHtml(body.content)}</span>`;
             continue;
           }
+        } else if (cmd === "sum") {
+          let sub = "";
+          let sup = "";
+          let consumed = true;
+          while (consumed && i < raw.length) {
+            consumed = false;
+            while (i < raw.length && raw[i] === " ") i++;
+            if (raw[i] === "_" || raw[i] === "^") {
+              const isSub = raw[i] === "_";
+              let val = "";
+              if (raw[i + 1] === "{") {
+                const body = readBalancedBraces(raw, i + 1);
+                if (body) {
+                  val = renderLatexExpr(body.content);
+                  i = body.end;
+                  consumed = true;
+                }
+              } else if (i + 1 < raw.length) {
+                val = escapeHtml(raw[i + 1]);
+                i += 2;
+                consumed = true;
+              }
+              if (isSub) sub = val;
+              else sup = val;
+            }
+          }
+          if (sub || sup) {
+            out += `<span class="math-op">${sup ? `<span class="math-op-sup">${sup}</span>` : ""}<span class="math-op-sym">∑</span>${sub ? `<span class="math-op-sub">${sub}</span>` : ""}</span>`;
+          } else {
+            out += "∑";
+          }
+          continue;
         } else if (symMap[cmd]) {
           out += symMap[cmd];
           continue;
@@ -459,7 +506,7 @@ function markdownToHtml(md = "") {
         }
         tex = mLines.join(" ").trim();
       }
-      out.push(`<div class="math-block" role="math" aria-label="${escapeHtml(tex)}">${renderLatexExpr(tex)}</div>`);
+      out.push(`<div class="math-block" role="math" aria-label="${escapeHtml(tex)}"><span class="math-expr">${renderLatexExpr(tex)}</span></div>`);
     } else if (s === "---") {
       flush();
       out.push("<hr>");

@@ -1911,3 +1911,58 @@ body {
     transition: none !important;
   }
 }
+
+.math-expr {
+  display: inline-block;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.math-expr sub,
+.math-expr sup,
+.math-inline sub,
+.math-inline sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: baseline;
+  position: relative;
+}
+
+.math-expr sub,
+.math-inline sub {
+  bottom: -0.24em;
+}
+
+.math-expr sup,
+.math-inline sup {
+  top: -0.42em;
+}
+
+.math-op {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 0 0.25em;
+  line-height: 1;
+}
+
+.math-op-sym {
+  font-size: 1.65em;
+  line-height: 0.92;
+}
+
+.math-op-sup,
+.math-op-sub {
+  font-size: 0.68em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.math-inline {
+  font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  font-size: 1.03em;
+  padding: 0 0.12em;
+  white-space: nowrap;
+}
