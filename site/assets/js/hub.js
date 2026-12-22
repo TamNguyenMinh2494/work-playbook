@@ -58,7 +58,7 @@ const UI_STRINGS = {
     tab_toolkits: "Toolkits",
     tab_blog: "Blog",
     tab_labs: "Labs",
-    legacy_link: "Classic",
+    legacy_link: "Home",
     hero_sub:
       "Foundational knowledge, practical skill kits, notes, and interactive simulations.",
     search_placeholder: "Search lessons, methods, tags...",
@@ -255,7 +255,7 @@ const PLAYBOOK_TYPES = new Set(["framework", "method", "workflow", "artifact"]);
 
 const state = {
   lang: localStorage.getItem("wp_lang") || "vi",
-  tab: "playbook",
+  tab: (["playbook", "toolkits", "blog", "labs"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "playbook"),
   domain: "all",
   typeFilter: "all",
   search: "",
@@ -923,6 +923,11 @@ function renderLabStage() {
 
 function renderCurrentView() {
   const isLabs = state.tab === "labs";
+  $$(".hub-tab").forEach((b) => {
+    const active = b.dataset.tab === state.tab;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-selected", active ? "true" : "false");
+  });
   $("#toolbar").classList.toggle("is-hidden", isLabs);
   $("#type-filters").classList.toggle("is-hidden", isLabs || state.tab !== "playbook");
   $("#content-view").classList.toggle("is-hidden", isLabs);
@@ -1335,3 +1340,13 @@ function animateLabStage() {
   void stage.offsetWidth;
   stage.classList.add("is-animating");
 }
+
+window.addEventListener("hashchange", () => {
+  const h = location.hash.slice(1);
+  if (["playbook", "toolkits", "blog", "labs"].includes(h) && state.tab !== h) {
+    state.tab = h;
+    state.domain = "all";
+    state.typeFilter = "all";
+    renderCurrentView();
+  }
+});
