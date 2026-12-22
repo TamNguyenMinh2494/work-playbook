@@ -640,13 +640,432 @@
     return stop;
   }
 
+
+  // =========================================================================
+  // 4. IPv4 SUBNET & CIDR CALCULATOR
+  // =========================================================================
+  function mountSubnetLab(root, lang) {
+    const isVi = lang === "vi";
+    let ipStr = "192.168.10.45";
+    let prefix = 26;
+
+    const ipToInt = (str) => {
+      const parts = str.trim().split(".").map((x) => Number(x));
+      if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+      return (((parts[0] << 24) >>> 0) + (parts[1] << 16) + (parts[2] << 8) + parts[3]) >>> 0;
+    };
+    const intToIp = (num) => [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255].join(".");
+    const intToBinOctets = (num) =>
+      [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255]
+        .map((n) => n.toString(2).padStart(8, "0"))
+        .join("");
+
+    function render() {
+      const ipInt = ipToInt(ipStr) ?? ipToInt("192.168.10.45");
+      const maskInt = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+      const netInt = (ipInt & maskInt) >>> 0;
+      const bcInt = (netInt | (~maskInt >>> 0)) >>> 0;
+      const total = Math.pow(2, 32 - prefix);
+      const usable = prefix <= 30 ? total - 2 : prefix === 31 ? 2 : 1;
+      const firstInt = prefix <= 30 ? (netInt + 1) >>> 0 : netInt;
+      const lastInt = prefix <= 30 ? (bcInt - 1) >>> 0 : bcInt;
+
+      const ipBin = intToBinOctets(ipInt);
+      const bitSpans = ipBin
+        .split("")
+        .map((b, i) => {
+          const sep = i > 0 && i % 8 === 0 ? '<span class="sub-dot">.</span>' : "";
+          const cls = i < prefix ? "sub-net" : "sub-host";
+          return `${sep}<span class="${cls}">${b}</span>`;
+        })
+        .join("");
+
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Tính nhanh IPv4 Subnet & CIDR" : "IPv4 Subnet & CIDR Calculator"}</h2>
+            <p class="lab-stage__caption">${
+              isVi
+                ? "Kéo thanh trượt prefix (/8 đến /30) để xem phần Network bit (xanh) và Host bit (cam) thay đổi trực tiếp."
+                : "Drag the CIDR prefix (/8 to /30) to see network bits (cyan) vs host bits (amber) update live."
+            }</p>
+          </div>
+          <span class="pill is-accent">/${prefix}</span>
+        </div>
+
+        <div class="ilab-controls">
+          <label class="ilab-label">
+            <span>${isVi ? "Địa chỉ IPv4" : "IPv4 Address"}</span>
+            <input type="text" id="subnet-ip" class="ilab-input" value="${esc(ipStr)}" placeholder="192.168.10.45" />
+          </label>
+          <label class="ilab-label ilab-slider-wrap">
+            <span>CIDR Prefix: <strong>/${prefix}</strong> (${isVi ? "mask" : "mask"} <code>${intToIp(maskInt)}</code>)</span>
+            <input type="range" id="subnet-prefix" min="8" max="30" value="${prefix}" />
+          </label>
+          <div class="ilab-presets">
+            ${[24, 25, 26, 27, 28, 30]
+              .map((p) => `<button type="button" class="btn ilab-chip ${prefix === p ? "btn-primary" : ""}" data-cidr="${p}">/${p}</button>`)
+              .join("")}
+          </div>
+        </div>
+
+        <div class="ilab-panel">
+          <h3 class="ilab-h3">${isVi ? `Cấu trúc 32 bit (${prefix} bit mạng · ${32 - prefix} bit host)` : `32-bit Split (${prefix} network · ${32 - prefix} host)`}</h3>
+          <div class="sub-bits">${bitSpans}</div>
+          <div class="ilab-legend" style="margin-bottom:0">
+            <span><i class="dot dot-def"></i>${isVi ? "Bit mạng (Network ID)" : "Network bits"}</span>
+            <span><i class="dot dot-cmp"></i>${isVi ? "Bit thiết bị (Host ID)" : "Host bits"}</span>
+          </div>
+        </div>
+
+        <div class="ilab-kpi-grid">
+          <div class="ilab-kpi"><span class="ilab-kpi__k">Network ID</span><code class="ilab-kpi__v">${intToIp(netInt)}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">Broadcast</span><code class="ilab-kpi__v">${intToIp(bcInt)}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Subnet Mask" : "Subnet Mask"}</span><code class="ilab-kpi__v">${intToIp(maskInt)}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "IP khả dụng / Tổng" : "Usable / Total"}</span><code class="ilab-kpi__v">${usable.toLocaleString()} / ${total.toLocaleString()}</code></div>
+        </div>
+
+        <div class="lab-note">
+          <strong>${isVi ? "Dải IP gán cho thiết bị:" : "Usable Host Range:"}</strong>
+          <code>${intToIp(firstInt)}</code> → <code>${intToIp(lastInt)}</code><br />
+          ${
+            isVi
+              ? `Công thức: <code>2^(32 - ${prefix}) - 2 = 2^${32 - prefix} - 2 = ${usable.toLocaleString()}</code> thiết bị (trừ 2 địa chỉ Network và Broadcast).`
+              : `Formula: <code>2^(32 - ${prefix}) - 2 = ${usable.toLocaleString()}</code> usable hosts (excluding Network & Broadcast).`
+          }
+        </div>`;
+
+      const ipEl = root.querySelector("#subnet-ip");
+      ipEl?.addEventListener("change", () => {
+        if (ipToInt(ipEl.value) !== null) {
+          ipStr = ipEl.value.trim();
+          render();
+        }
+      });
+      const rangeEl = root.querySelector("#subnet-prefix");
+      rangeEl?.addEventListener("input", () => {
+        prefix = Number(rangeEl.value);
+        render();
+      });
+      root.querySelectorAll("[data-cidr]").forEach((b) =>
+        b.addEventListener("click", () => {
+          prefix = Number(b.dataset.cidr);
+          render();
+        }),
+      );
+    }
+
+    render();
+    return () => {};
+  }
+
+  // =========================================================================
+  // 5. CPU SCHEDULING SIMULATOR (FCFS / SJF / Round Robin)
+  // =========================================================================
+  function mountCpuSchedulerLab(root, lang) {
+    const isVi = lang === "vi";
+    const procs = [
+      { id: "P1", at: 0, bt: 6, color: "#2BC4D6" },
+      { id: "P2", at: 1, bt: 3, color: "#f59e0b" },
+      { id: "P3", at: 2, bt: 8, color: "#a78bfa" },
+      { id: "P4", at: 3, bt: 2, color: "#22c55e" },
+    ];
+    let algo = "fcfs";
+    let quantum = 2;
+
+    function simulate() {
+      const rem = procs.map((p) => ({ ...p, left: p.bt, ct: 0 }));
+      const slices = [];
+      let t = 0;
+
+      if (algo === "fcfs") {
+        rem.sort((a, b) => a.at - b.at);
+        for (const p of rem) {
+          if (t < p.at) t = p.at;
+          slices.push({ id: p.id, start: t, end: t + p.bt, color: p.color });
+          t += p.bt;
+          p.ct = t;
+        }
+      } else if (algo === "sjf") {
+        let done = 0;
+        while (done < rem.length) {
+          const ready = rem.filter((p) => p.left > 0 && p.at <= t).sort((a, b) => a.bt - b.bt);
+          if (!ready.length) {
+            t++;
+            continue;
+          }
+          const p = ready[0];
+          slices.push({ id: p.id, start: t, end: t + p.bt, color: p.color });
+          t += p.bt;
+          p.left = 0;
+          p.ct = t;
+          done++;
+        }
+      } else {
+        const q = [];
+        const added = new Set();
+        const enqueueReady = () => {
+          rem
+            .filter((p) => p.left > 0 && p.at <= t && !added.has(p.id))
+            .sort((a, b) => a.at - b.at)
+            .forEach((p) => {
+              q.push(p);
+              added.add(p.id);
+            });
+        };
+        enqueueReady();
+        while (rem.some((p) => p.left > 0)) {
+          if (!q.length) {
+            t++;
+            enqueueReady();
+            continue;
+          }
+          const p = q.shift();
+          const run = Math.min(quantum, p.left);
+          slices.push({ id: p.id, start: t, end: t + run, color: p.color });
+          t += run;
+          p.left -= run;
+          enqueueReady();
+          if (p.left > 0) q.push(p);
+          else p.ct = t;
+        }
+      }
+
+      const rows = procs.map((orig) => {
+        const f = rem.find((x) => x.id === orig.id);
+        const tat = f.ct - orig.at;
+        const wt = tat - orig.bt;
+        return { ...orig, ct: f.ct, tat, wt };
+      });
+      const avgWt = rows.reduce((s, r) => s + r.wt, 0) / rows.length;
+      const avgTat = rows.reduce((s, r) => s + r.tat, 0) / rows.length;
+      return { slices, rows, totalTime: t, avgWt, avgTat };
+    }
+
+    function render() {
+      const { slices, rows, totalTime, avgWt, avgTat } = simulate();
+      const chartW = 700;
+      const x0 = 40;
+      const scale = chartW / Math.max(totalTime, 1);
+
+      const ganttSvg = slices
+        .map((s) => {
+          const x = x0 + s.start * scale;
+          const w = Math.max((s.end - s.start) * scale - 2, 10);
+          return `
+            <rect x="${x}" y="44" width="${w}" height="62" rx="8" fill="${s.color}" opacity="0.92" />
+            <text x="${x + w / 2}" y="80" text-anchor="middle" fill="#082428" font-size="13" font-weight="700">${s.id}</text>
+            <text x="${x}" y="128" text-anchor="middle" fill="#9ca3af" font-size="11">${s.start}</text>`;
+        })
+        .join("") + `<text x="${x0 + totalTime * scale}" y="128" text-anchor="middle" fill="#e5e7eb" font-size="11" font-weight="700">${totalTime}</text>`;
+
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Mô phỏng Lập lịch CPU (Gantt)" : "CPU Scheduling Simulator (Gantt)"}</h2>
+            <p class="lab-stage__caption">${
+              isVi
+                ? "So sánh trực tiếp thứ tự chạy và thời gian chờ trung bình giữa FCFS, SJF và Round Robin."
+                : "Compare execution order and average waiting time across FCFS, SJF, and Round Robin."
+            }</p>
+          </div>
+          <span class="pill is-accent">OS</span>
+        </div>
+
+        <div class="ilab-controls">
+          <div class="ilab-presets">
+            ${[
+              ["fcfs", "FCFS (FIFO)"],
+              ["sjf", "SJF (Non-preemptive)"],
+              ["rr", "Round Robin"],
+            ]
+              .map(([k, lbl]) => `<button type="button" class="btn ${algo === k ? "btn-primary" : ""}" data-cpu-algo="${k}">${lbl}</button>`)
+              .join("")}
+          </div>
+          ${
+            algo === "rr"
+              ? `<label class="ilab-label" style="flex-direction:row;align-items:center;gap:8px">
+                  <span>Quantum: <strong>${quantum}</strong></span>
+                  <input type="range" id="cpu-q" min="1" max="5" value="${quantum}" />
+                </label>`
+              : ""
+          }
+        </div>
+
+        <div class="lab-svg-box">
+          <svg viewBox="0 0 780 154" width="100%" role="img" aria-label="CPU Gantt Chart">${ganttSvg}</svg>
+        </div>
+
+        <div class="ilab-kpi-grid">
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Chờ trung bình (Avg WT)" : "Avg Waiting Time"}</span><code class="ilab-kpi__v">${avgWt.toFixed(2)}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Hoàn tất TB (Avg TAT)" : "Avg Turnaround"}</span><code class="ilab-kpi__v">${avgTat.toFixed(2)}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Tổng lát cắt (Slices)" : "Context Slices"}</span><code class="ilab-kpi__v">${slices.length}</code></div>
+        </div>
+
+        <div class="ilab-panel">
+          <div class="ilab-table-wrap">
+            <table class="ilab-table">
+              <thead>
+                <tr>
+                  <th>Process</th>
+                  <th>Arrival (AT)</th>
+                  <th>Burst (BT)</th>
+                  <th>Finish (CT)</th>
+                  <th>Turnaround (CT−AT)</th>
+                  <th>Waiting (TAT−BT)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows
+                  .map(
+                    (r) => `<tr>
+                      <td><strong style="color:${r.color}">${r.id}</strong></td>
+                      <td>${r.at}</td>
+                      <td>${r.bt}</td>
+                      <td>${r.ct}</td>
+                      <td>${r.tat}</td>
+                      <td><strong>${r.wt}</strong></td>
+                    </tr>`,
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      root.querySelectorAll("[data-cpu-algo]").forEach((b) =>
+        b.addEventListener("click", () => {
+          algo = b.dataset.cpuAlgo;
+          render();
+        }),
+      );
+      root.querySelector("#cpu-q")?.addEventListener("input", (e) => {
+        quantum = Number(e.target.value);
+        render();
+      });
+    }
+
+    render();
+    return () => {};
+  }
+
+  // =========================================================================
+  // 6. LIVE BREAK-EVEN CHART & SLIDER LAB
+  // =========================================================================
+  function mountBreakEvenLab(root, lang) {
+    const isVi = lang === "vi";
+    let fc = 100; // triệu/tháng
+    let price = 500; // nghìn/sp
+    let vc = 300; // nghìn/sp
+    let qty = 650; // sp/tháng
+
+    function render() {
+      const margin = Math.max(price - vc, 1);
+      const bepUnits = (fc * 1000) / margin;
+      const bepRev = (bepUnits * price) / 1000; // triệu
+      const maxQ = Math.max(1000, Math.ceil((bepUnits * 1.6) / 100) * 100, qty + 100);
+      const maxY = Math.max((maxQ * price) / 1000, fc + (maxQ * vc) / 1000, 100) * 1.08;
+
+      const x0 = 64,
+        y0 = 240,
+        pw = 676,
+        ph = 200;
+      const sx = (q) => x0 + (q / maxQ) * pw;
+      const sy = (v) => y0 - (v / maxY) * ph;
+
+      const revAtQ = (qty * price) / 1000;
+      const costAtQ = fc + (qty * vc) / 1000;
+      const profit = revAtQ - costAtQ;
+      const bepValid = price > vc;
+      const bx = bepValid ? sx(Math.min(bepUnits, maxQ)) : x0;
+      const by = bepValid ? sy(Math.min(bepRev, maxY)) : y0;
+
+      const svg = `
+        <line x1="${x0}" y1="${y0}" x2="${x0 + pw}" y2="${y0}" stroke="#4b5563" stroke-width="1.5" />
+        <line x1="${x0}" y1="${y0 - ph}" x2="${x0}" y2="${y0}" stroke="#4b5563" stroke-width="1.5" />
+        <line x1="${x0}" y1="${sy(fc)}" x2="${x0 + pw}" y2="${sy(fc)}" stroke="#6b7280" stroke-dasharray="6 5" stroke-width="1.5" />
+        <text x="${x0 + 8}" y="${sy(fc) - 6}" fill="#9ca3af" font-size="11">FC = ${fc}M</text>
+        <line x1="${x0}" y1="${sy(fc)}" x2="${x0 + pw}" y2="${sy(fc + (maxQ * vc) / 1000)}" stroke="#ff5e57" stroke-width="2.5" />
+        <line x1="${x0}" y1="${sy(0)}" x2="${x0 + pw}" y2="${sy((maxQ * price) / 1000)}" stroke="#22c55e" stroke-width="2.5" />
+        <line x1="${sx(qty)}" y1="${y0 - ph}" x2="${sx(qty)}" y2="${y0}" stroke="#2BC4D6" stroke-dasharray="4 4" stroke-width="1.5" />
+        ${bepValid && bepUnits <= maxQ ? `<circle cx="${bx}" cy="${by}" r="7" fill="#f59e0b" stroke="#0b0f19" stroke-width="2" /><text x="${bx}" y="${by - 12}" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">BEP: ${Math.round(bepUnits)}</text>` : ""}
+        <text x="${x0 + pw}" y="${y0 + 18}" text-anchor="end" fill="#9ca3af" font-size="11">${maxQ} ${isVi ? "sp" : "units"}</text>
+        <text x="${x0 - 8}" y="${y0 - ph + 8}" text-anchor="end" fill="#9ca3af" font-size="11">${Math.round(maxY)}M</text>`;
+
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Mô phỏng Điểm hòa vốn trực tiếp (BEP)" : "Interactive Break-Even Chart"}</h2>
+            <p class="lab-stage__caption">${
+              isVi
+                ? "Kéo thanh trượt để thấy đường Doanh thu (xanh) cắt Tổng chi phí (đỏ) ở điểm hòa vốn."
+                : "Adjust sliders to see where Revenue (green) crosses Total Cost (red)."
+            }</p>
+          </div>
+          <span class="pill is-accent">${bepValid ? `${Math.ceil(bepUnits)} ${isVi ? "sp" : "units"}` : "—"}</span>
+        </div>
+
+        <div class="ilab-two-col" style="margin-bottom:14px">
+          <div class="ilab-panel" style="margin-bottom:0">
+            <label class="ilab-label" style="margin-bottom:10px">
+              <span>${isVi ? "Chi phí cố định (FC):" : "Fixed Cost (FC):"} <strong>${fc}M</strong></span>
+              <input type="range" id="bep-fc" min="20" max="300" step="10" value="${fc}" />
+            </label>
+            <label class="ilab-label">
+              <span>${isVi ? "Sản lượng dự kiến (Q):" : "Planned Volume (Q):"} <strong>${qty}</strong></span>
+              <input type="range" id="bep-q" min="0" max="1500" step="25" value="${qty}" />
+            </label>
+          </div>
+          <div class="ilab-panel" style="margin-bottom:0">
+            <label class="ilab-label" style="margin-bottom:10px">
+              <span>${isVi ? "Giá bán đơn vị (P):" : "Unit Price (P):"} <strong>${price}k</strong></span>
+              <input type="range" id="bep-p" min="100" max="1000" step="20" value="${price}" />
+            </label>
+            <label class="ilab-label">
+              <span>${isVi ? "Biến phí đơn vị (VC):" : "Variable Cost (VC):"} <strong>${vc}k</strong></span>
+              <input type="range" id="bep-vc" min="50" max="900" step="20" value="${vc}" />
+            </label>
+          </div>
+        </div>
+
+        <div class="lab-svg-box">
+          <svg viewBox="0 0 780 268" width="100%" role="img" aria-label="Break-Even Chart">${svg}</svg>
+        </div>
+
+        <div class="ilab-kpi-grid" style="margin-top:12px">
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Biên đóng góp (P−VC)" : "Unit Margin"}</span><code class="ilab-kpi__v">${price - vc}k</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Sản lượng hòa vốn" : "BEP Units"}</span><code class="ilab-kpi__v">${bepValid ? Math.ceil(bepUnits) : "∞"}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Doanh thu hòa vốn" : "BEP Revenue"}</span><code class="ilab-kpi__v">${bepValid ? `${bepRev.toFixed(1)}M` : "∞"}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? `Lãi/Lỗ ở Q=${qty}` : `Profit @ Q=${qty}`}</span><code class="ilab-kpi__v" style="color:${profit >= 0 ? "#16a34a" : "#dc2626"}">${profit >= 0 ? "+" : ""}${profit.toFixed(1)}M</code></div>
+        </div>`;
+
+      root.querySelector("#bep-fc")?.addEventListener("input", (e) => { fc = Number(e.target.value); render(); });
+      root.querySelector("#bep-p")?.addEventListener("input", (e) => { price = Number(e.target.value); render(); });
+      root.querySelector("#bep-vc")?.addEventListener("input", (e) => { vc = Number(e.target.value); render(); });
+      root.querySelector("#bep-q")?.addEventListener("input", (e) => { qty = Number(e.target.value); render(); });
+    }
+
+    render();
+    return () => {};
+  }
+
   window.InteractiveLabs = {
-    ids: ["radix-converter", "sorting-visualizer", "binary-search-lab"],
+    ids: [
+      "radix-converter",
+      "sorting-visualizer",
+      "binary-search-lab",
+      "subnet-calc",
+      "cpu-scheduler",
+      "breakeven-lab",
+    ],
     mount(el, id, lang) {
       if (!el) return () => {};
       if (id === "radix-converter") return mountRadixLab(el, lang);
       if (id === "sorting-visualizer") return mountSortingLab(el, lang);
       if (id === "binary-search-lab") return mountBinarySearchLab(el, lang);
+      if (id === "subnet-calc") return mountSubnetLab(el, lang);
+      if (id === "cpu-scheduler") return mountCpuSchedulerLab(el, lang);
+      if (id === "breakeven-lab") return mountBreakEvenLab(el, lang);
       return () => {};
     },
   };

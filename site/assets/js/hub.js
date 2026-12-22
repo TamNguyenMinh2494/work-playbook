@@ -160,6 +160,9 @@ const INTERACTIVE_LAB_IDS = [
   "radix-converter",
   "sorting-visualizer",
   "binary-search-lab",
+  "subnet-calc",
+  "cpu-scheduler",
+  "breakeven-lab",
 ];
 
 const SIM_META = {
@@ -185,6 +188,9 @@ const SIM_META = {
   "radix-converter": { name: "Radix & Two's Comp", vi: "Đổi hệ cơ số & Bù 2", period: "Lab" },
   "sorting-visualizer": { name: "Sorting Visualizer", vi: "Trực quan Sắp xếp", period: "DSA" },
   "binary-search-lab": { name: "Binary vs Linear Search", vi: "Tìm kiếm Nhị phân", period: "DSA" },
+  "subnet-calc": { name: "IPv4 Subnet / CIDR", vi: "Tính IPv4 Subnet & CIDR", period: "Net" },
+  "cpu-scheduler": { name: "CPU Scheduler (Gantt)", vi: "Lập lịch CPU (FCFS/SJF/RR)", period: "OS" },
+  "breakeven-lab": { name: "Break-Even Chart", vi: "Biểu đồ Điểm hòa vốn", period: "Biz" },
 };
 
 function getSimLabel(id) {

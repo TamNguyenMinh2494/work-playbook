@@ -1286,3 +1286,45 @@ body {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Subnet bits & sliders */
+.ilab-slider-wrap {
+  min-width: 220px;
+}
+
+.ilab-slider-wrap input[type="range"],
+.ilab-label input[type="range"] {
+  accent-color: #2bc4d6;
+  cursor: pointer;
+}
+
+.sub-bits {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 6px 0;
+}
+
+.sub-net {
+  color: #0b7380;
+}
+
+[data-theme="dark"] .sub-net {
+  color: #53d4e3;
+}
+
+.sub-host {
+  color: #d97706;
+}
+
+[data-theme="dark"] .sub-host {
+  color: #fbbf24;
+}
+
+.sub-dot {
+  color: var(--muted);
+  margin: 0 3px;
+}
