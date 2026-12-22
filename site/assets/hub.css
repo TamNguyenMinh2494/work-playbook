@@ -1358,3 +1358,35 @@ body {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   overflow-x: auto;
 }
+
+/* Smooth SVG transitions & keyframe animations across all interactive labs */
+.lab-svg-box rect,
+.lab-svg-box circle {
+  transition: fill 0.24s ease, stroke 0.24s ease, opacity 0.24s ease, transform 0.22s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.lab-svg-box text {
+  transition: fill 0.22s ease, opacity 0.22s ease;
+}
+
+@keyframes ilabPulse {
+  0% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.12); filter: brightness(1.35); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.ilab-pulse {
+  animation: ilabPulse 0.42s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-svg-box rect,
+  .lab-svg-box circle,
+  .lab-svg-box text,
+  .ilab-pulse {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -177,6 +177,7 @@
             ]
               .map(([b, v]) => `<button type="button" class="btn ilab-chip" data-ex-base="${b}" data-ex-val="${v}">${v}<sub>${b}</sub></button>`)
               .join("")}
+            <button type="button" class="btn btn-primary ilab-chip" data-radix-anim>${isVi ? "▶ Chạy hoạt ảnh bit" : "▶ Animate bits"}</button>
           </div>
         </div>
 
@@ -291,6 +292,16 @@
           render();
         }),
       );
+      root.querySelector("[data-radix-anim]")?.addEventListener("click", () => {
+        const rects = root.querySelectorAll(".lab-svg-box rect");
+        rects.forEach((r) => r.classList.remove("ilab-pulse"));
+        rects.forEach((r, idx) => {
+          setTimeout(() => {
+            r.classList.add("ilab-pulse");
+            setTimeout(() => r.classList.remove("ilab-pulse"), 420);
+          }, idx * 140);
+        });
+      });
     }
 
     render();
@@ -425,6 +436,40 @@
       }
       msort(0, a.length - 1);
       push([], [], a.map((_, k) => k), isVi ? "Hoàn tất Merge Sort (ổn định, đảm bảo O(n log n))!" : "Merge Sort complete!");
+    } else if (algo === "heap") {
+      const n = a.length;
+      const done = [];
+      function heapify(size, i) {
+        let largest = i;
+        const l = 2 * i + 1;
+        const r = 2 * i + 2;
+        if (l < size) {
+          comps++;
+          push([i, l], [], done, isVi ? `Heapify: so sánh cha [${i}]=${a[i]} với con trái [${l}]=${a[l]}` : `Heapify: compare parent [${i}]=${a[i]} vs left [${l}]=${a[l]}`);
+          if (a[l] > a[largest]) largest = l;
+        }
+        if (r < size) {
+          comps++;
+          push([largest, r], [], done, isVi ? `Heapify: so sánh max tạm [${largest}]=${a[largest]} với con phải [${r}]=${a[r]}` : `Heapify: compare [${largest}]=${a[largest]} vs right [${r}]=${a[r]}`);
+          if (a[r] > a[largest]) largest = r;
+        }
+        if (largest !== i) {
+          [a[i], a[largest]] = [a[largest], a[i]];
+          swaps++;
+          push([], [i, largest], done, isVi ? `Hoán đổi để giữ tính chất Max-Heap` : `Swap to preserve Max-Heap property`);
+          heapify(size, largest);
+        }
+      }
+      for (let i = Math.floor(n / 2) - 1; i >= 0; i--) heapify(n, i);
+      for (let end = n - 1; end > 0; end--) {
+        [a[0], a[end]] = [a[end], a[0]];
+        swaps++;
+        push([], [0, end], done, isVi ? `Đưa max ở đỉnh Heap (${a[end]}) về cuối [${end}]` : `Extract heap max (${a[end]}) to [${end}]`);
+        done.push(end);
+        heapify(end, 0);
+      }
+      done.push(0);
+      push([], [], done, isVi ? "Hoàn tất Heap Sort (O(n log n), O(1) bộ nhớ phụ)!" : "Heap Sort complete (O(n log n), O(1) extra space)!");
     } else {
       const done = [0];
       for (let i = 1; i < a.length; i++) {
@@ -503,7 +548,7 @@
                 : "In production: Python/Java/JS use Timsort (Merge + Insertion hybrid); C++/Rust favor Introsort (Quicksort hybrid) — Bubble Sort is strictly pedagogical."
             }</p>
           </div>
-          <span class="pill is-accent">${algo === "quick" || algo === "merge" ? "O(n log n)" : "O(n²)"}</span>
+          <span class="pill is-accent">${algo === "quick" || algo === "merge" || algo === "heap" ? "O(n log n)" : "O(n²)"}</span>
         </div>
 
         <div class="ilab-controls">
@@ -511,6 +556,7 @@
             ${[
               ["quick", "Quick Sort ★"],
               ["merge", "Merge Sort ★"],
+              ["heap", "Heap Sort ★"],
               ["insertion", "Insertion Sort"],
               ["bubble", "Bubble Sort"],
               ["selection", "Selection Sort"],
@@ -1230,6 +1276,7 @@
     let queue = [10, 22, 35];
     let bstRoot = null;
     let highlight = null;
+    let travTimer = null;
     let note = isVi ? "Chọn cấu trúc và bấm thao tác để xem con trỏ & nút thay đổi trực quan." : "Pick a structure and run operations to visualize pointer and node updates.";
 
     function bstInsert(node, val) {
@@ -1354,6 +1401,7 @@
 
       root.querySelectorAll("[data-dsa-mode]").forEach((b) =>
         b.addEventListener("click", () => {
+          if (travTimer) { clearInterval(travTimer); travTimer = null; }
           mode = b.dataset.dsaMode;
           highlight = null;
           render();
@@ -1398,16 +1446,33 @@
       });
       root.querySelectorAll("[data-trav]").forEach((b) =>
         b.addEventListener("click", () => {
+          if (travTimer) { clearInterval(travTimer); travTimer = null; }
           const ord = b.dataset.trav;
           const seq = traverse(bstRoot, ord);
-          note = `${ord.toUpperCase()}-order: ${seq.join(" → ")}`;
+          let step = 0;
+          highlight = seq[0];
+          note = `${ord.toUpperCase()}-order (1/${seq.length}): ${seq.slice(0, 1).join(" → ")}`;
           render();
+          travTimer = setInterval(() => {
+            step++;
+            if (step >= seq.length) {
+              clearInterval(travTimer);
+              travTimer = null;
+              highlight = null;
+              note = `${ord.toUpperCase()}-order (${isVi ? "hoàn tất" : "done"}): ${seq.join(" → ")}`;
+              render();
+              return;
+            }
+            highlight = seq[step];
+            note = `${ord.toUpperCase()}-order (${step + 1}/${seq.length}): ${seq.slice(0, step + 1).join(" → ")}`;
+            render();
+          }, 600);
         }),
       );
     }
 
     render();
-    return () => {};
+    return () => { if (travTimer) { clearInterval(travTimer); travTimer = null; } };
   }
 
   window.InteractiveLabs = {
