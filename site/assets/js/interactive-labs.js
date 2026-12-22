@@ -17,40 +17,73 @@
   // =========================================================================
   function mountRadixLab(root, lang) {
     const isVi = lang === "vi";
-    let value = 25;
+    let fromBase = 10;
+    let rawInput = "25";
 
-    function computeSteps(n) {
-      if (n === 0) return [{ n: 0, q: 0, r: 0 }];
-      const steps = [];
+    function parseValue(str, base) {
+      const clean = String(str || "").trim().replace(/\s+/g, "").replace(/^0[xXbBoO]/, "");
+      if (!clean) return 0;
+      const rx = { 2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^[0-9]+$/, 16: /^[0-9a-fA-F]+$/ }[base];
+      if (!rx.test(clean)) return null;
+      const num = parseInt(clean, base);
+      return Number.isFinite(num) ? Math.min(65535, Math.max(0, num)) : null;
+    }
+
+    function divSteps(n, base) {
+      const digits = "0123456789ABCDEF";
+      if (n === 0) return [{ n: 0, q: 0, r: "0" }];
+      const out = [];
       let cur = n;
       while (cur > 0) {
-        steps.push({ n: cur, q: Math.floor(cur / 2), r: cur % 2 });
-        cur = Math.floor(cur / 2);
+        out.push({ n: cur, q: Math.floor(cur / base), r: digits[cur % base] });
+        cur = Math.floor(cur / base);
       }
-      return steps;
+      return out;
+    }
+
+    function weightedSumHtml(str, base) {
+      const clean = str.toUpperCase();
+      const len = clean.length;
+      return clean
+        .split("")
+        .map((ch, i) => {
+          const d = parseInt(ch, base);
+          const pow = len - 1 - i;
+          return `<span>${ch}×${base}<sup>${pow}</sup> (${d * Math.pow(base, pow)})</span>`;
+        })
+        .join(" + ");
     }
 
     function render() {
-      const clamped = Math.max(0, Math.min(65535, Math.floor(Number(value) || 0)));
-      value = clamped;
-      const bitLen = clamped <= 255 ? 8 : 16;
-      const binRaw = clamped.toString(2).padStart(bitLen, "0");
-      const binGrouped = binRaw.match(/.{1,4}/g).join(" ");
-      const oct = clamped.toString(8);
-      const hex = clamped.toString(16).toUpperCase();
-      const steps = computeSteps(clamped);
+      const parsed = parseValue(rawInput, fromBase);
+      const valid = parsed !== null;
+      const val = valid ? parsed : 25;
+      const bitLen = val <= 255 ? 8 : 16;
+      const binRaw = val.toString(2).padStart(bitLen, "0");
+      const binNibbles = binRaw.match(/.{1,4}/g) || [binRaw];
+      const binGrouped = binNibbles.join(" ");
+      const oct = val.toString(8);
+      const hex = val.toString(16).toUpperCase();
+      const cleanInput = valid ? rawInput.trim().replace(/\s+/g, "").replace(/^0[xXbBoO]/, "").toUpperCase() || "0" : "25";
 
-      const canTwos = clamped <= 127;
-      const pos8 = clamped.toString(2).padStart(8, "0");
-      const inv8 = pos8
-        .split("")
-        .map((b) => (b === "0" ? "1" : "0"))
+      const nibbleMapHtml = binNibbles
+        .map((nb) => {
+          const h = parseInt(nb, 2).toString(16).toUpperCase();
+          return `<div class="nib-box"><code>${nb}</code><span>→</span><strong>${h}</strong></div>`;
+        })
         .join("");
-      const neg8 = ((~clamped + 1) & 0xff).toString(2).padStart(8, "0");
 
+      const dec2Steps = divSteps(val, 2);
+      const dec8Steps = divSteps(val, 8);
+      const dec16Steps = divSteps(val, 16);
+
+      const canTwos = val <= 127;
+      const pos8 = val.toString(2).padStart(8, "0");
+      const inv8 = pos8.split("").map((b) => (b === "0" ? "1" : "0")).join("");
+      const neg8 = ((~val + 1) & 0xff).toString(2).padStart(8, "0");
       const weights = [128, 64, 32, 16, 8, 4, 2, 1];
       const bitButtons =
-        clamped <= 255
+        val <= 255
           ? weights
               .map((w, idx) => {
                 const on = pos8[idx] === "1";
@@ -62,136 +95,159 @@
               .join("")
           : "";
 
+      const baseLabel = { 2: "Nhị phân (Base 2)", 8: "Bát phân (Base 8)", 10: "Thập phân (Base 10)", 16: "Hex (Base 16)" };
+      const baseLabelEn = { 2: "Binary (Base 2)", 8: "Octal (Base 8)", 10: "Decimal (Base 10)", 16: "Hex (Base 16)" };
+
       root.innerHTML = `
         <div class="lab-stage__head">
           <div>
-            <h2 class="lab-stage__title">${isVi ? "Đổi hệ cơ số & Bù 2 tương tác" : "Interactive Radix & Two's Complement Lab"}</h2>
+            <h2 class="lab-stage__title">${isVi ? "Đổi qua lại 4 hệ cơ số (2 ↔ 8 ↔ 10 ↔ 16)" : "Any-Base Radix Converter (2 ↔ 8 ↔ 10 ↔ 16)"}</h2>
             <p class="lab-stage__caption">${
               isVi
-                ? "Nhập số nguyên hoặc bật/tắt từng bit để xem phép chia 2 từng bước và số âm Bù 2."
-                : "Enter an integer or toggle individual bits to inspect step-by-step division and two's complement."
+                ? "Chọn hệ đầu vào bất kỳ để xem từng bước quy đổi sang cả 3 hệ còn lại và Bù 2."
+                : "Choose any source base to see step-by-step conversion to all other bases and two's complement."
             }</p>
           </div>
           <span class="pill is-accent">${isVi ? "Tương tác" : "Interactive"}</span>
         </div>
 
         <div class="ilab-controls">
+          <div class="ilab-presets">
+            ${[10, 2, 8, 16]
+              .map(
+                (b) =>
+                  `<button type="button" class="btn ilab-chip ${fromBase === b ? "btn-primary" : ""}" data-from-base="${b}">${
+                    isVi ? `Từ hệ ${b}` : `From Base ${b}`
+                  }</button>`,
+              )
+              .join("")}
+          </div>
           <label class="ilab-label">
-            <span>${isVi ? "Số thập phân (0–65535)" : "Decimal (0–65535)"}</span>
-            <input type="number" id="radix-input" class="ilab-input" min="0" max="65535" value="${clamped}" />
+            <span>${(isVi ? baseLabel : baseLabelEn)[fromBase]}</span>
+            <input type="text" id="radix-input" class="ilab-input" value="${esc(rawInput)}" placeholder="${fromBase === 16 ? "1A" : fromBase === 2 ? "11001" : "25"}" />
           </label>
           <div class="ilab-presets">
-            <span class="ilab-muted">${isVi ? "Thử nhanh:" : "Presets:"}</span>
-            ${[5, 25, 42, 127, 255, 1994]
-              .map((p) => `<button type="button" class="btn ilab-chip" data-preset="${p}">${p}</button>`)
+            ${[
+              [10, "25"],
+              [2, "11001"],
+              [8, "31"],
+              [16, "19"],
+              [16, "FF"],
+            ]
+              .map(([b, v]) => `<button type="button" class="btn ilab-chip" data-ex-base="${b}" data-ex-val="${v}">${v}<sub>${b}</sub></button>`)
               .join("")}
           </div>
         </div>
 
+        ${!valid ? `<div class="lab-note is-chaos">${isVi ? `Ký tự không hợp lệ cho hệ ${fromBase}. Đang tạm hiển thị giá trị 25.` : `Invalid digits for base ${fromBase}. Showing fallback 25.`}</div>` : ""}
+
         <div class="ilab-kpi-grid">
-          <div class="ilab-kpi">
-            <span class="ilab-kpi__k">${isVi ? "Nhị phân (Base 2)" : "Binary (Base 2)"}</span>
-            <code class="ilab-kpi__v">${esc(binGrouped)}</code>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Thập phân (Base 10)" : "Decimal (10)"}</span><code class="ilab-kpi__v">${val}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Nhị phân (Base 2)" : "Binary (2)"}</span><code class="ilab-kpi__v">${esc(binGrouped)}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Bát phân (Base 8)" : "Octal (8)"}</span><code class="ilab-kpi__v">${esc(oct)}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">Hex (Base 16)</span><code class="ilab-kpi__v">0x${esc(hex)}</code></div>
+        </div>
+
+        ${
+          fromBase !== 10
+            ? `<div class="ilab-panel">
+                <h3 class="ilab-h3">${isVi ? `Bước 1 — Đổi từ hệ ${fromBase} sang thập phân (nhân trọng số)` : `Step 1 — Base ${fromBase} → Decimal (weighted sum)`}</h3>
+                <div class="ilab-formula">${cleanInput}<sub>${fromBase}</sub> = ${weightedSumHtml(cleanInput, fromBase)} = <strong>${val}<sub>10</sub></strong></div>
+              </div>`
+            : ""
+        }
+
+        <div class="ilab-panel">
+          <h3 class="ilab-h3">${isVi ? "Chuyển nhanh Nhị phân ↔ Hex (gom từng cụm 4 bit)" : "Fast Binary ↔ Hex (4-bit nibble grouping)"}</h3>
+          <div class="nib-row">${nibbleMapHtml}</div>
+          <p class="ilab-hint">${
+            isVi
+              ? `Nhờ <code>16 = 2⁴</code>, mỗi 4 bit nhị phân ánh xạ đúng 1 ký tự Hex — không cần qua thập phân.`
+              : `Because <code>16 = 2⁴</code>, each 4-bit nibble maps directly to one hex digit.`
+          }</p>
+        </div>
+
+        <div class="ilab-two-col">
+          <div class="ilab-panel">
+            <h3 class="ilab-h3">${isVi ? "Đổi thập phân → Nhị phân (÷ 2)" : "Decimal → Binary (÷ 2)"}</h3>
+            <div class="ilab-table-wrap">
+              <table class="ilab-table">
+                <thead><tr><th>${isVi ? "Phép chia" : "Div"}</th><th>${isVi ? "Thương" : "Quot"}</th><th>${isVi ? "Dư" : "Rem"}</th></tr></thead>
+                <tbody>${dec2Steps.map((s) => `<tr><td><code>${s.n} ÷ 2</code></td><td><code>${s.q}</code></td><td><span class="ilab-rem">${s.r}</span></td></tr>`).join("")}</tbody>
+              </table>
+            </div>
           </div>
-          <div class="ilab-kpi">
-            <span class="ilab-kpi__k">${isVi ? "Bát phân (Base 8)" : "Octal (Base 8)"}</span>
-            <code class="ilab-kpi__v">${esc(oct)}</code>
-          </div>
-          <div class="ilab-kpi">
-            <span class="ilab-kpi__k">${isVi ? "Thập lục phân (Base 16)" : "Hex (Base 16)"}</span>
-            <code class="ilab-kpi__v">0x${esc(hex)}</code>
+          <div class="ilab-panel">
+            <h3 class="ilab-h3">${isVi ? "Đổi thập phân → Bát phân (÷ 8) & Hex (÷ 16)" : "Decimal → Octal (÷ 8) & Hex (÷ 16)"}</h3>
+            <div class="ilab-table-wrap">
+              <table class="ilab-table">
+                <thead><tr><th>÷ 8</th><th>${isVi ? "Dư (Oct)" : "Rem (8)"}</th><th>÷ 16</th><th>${isVi ? "Dư (Hex)" : "Rem (16)"}</th></tr></thead>
+                <tbody>${Array.from({ length: Math.max(dec8Steps.length, dec16Steps.length) })
+                  .map((_, i) => {
+                    const s8 = dec8Steps[i];
+                    const s16 = dec16Steps[i];
+                    return `<tr>
+                      <td>${s8 ? `<code>${s8.n}÷8=${s8.q}</code>` : ""}</td>
+                      <td>${s8 ? `<span class="ilab-rem">${s8.r}</span>` : ""}</td>
+                      <td>${s16 ? `<code>${s16.n}÷16=${s16.q}</code>` : ""}</td>
+                      <td>${s16 ? `<span class="ilab-rem">${s16.r}</span>` : ""}</td>
+                    </tr>`;
+                  })
+                  .join("")}</tbody>
+              </table>
+            </div>
           </div>
         </div>
 
         ${
-          clamped <= 255
+          val <= 255
             ? `<div class="ilab-panel">
-                <h3 class="ilab-h3">${isVi ? "Bật / tắt 8 bit trực tiếp (cộng trọng số)" : "Toggle 8 bits directly (sum of weights)"}</h3>
+                <h3 class="ilab-h3">${isVi ? "Bật / tắt 8 bit trực tiếp" : "Toggle 8 bits directly"}</h3>
                 <div class="ilab-bits">${bitButtons}</div>
               </div>`
             : ""
         }
 
-        <div class="ilab-two-col">
-          <div class="ilab-panel">
-            <h3 class="ilab-h3">${isVi ? "Các bước chia liên tiếp cho 2 (đọc số dư từ dưới lên)" : "Repeated division by 2 (read remainders bottom-up)"}</h3>
-            <div class="ilab-table-wrap">
-              <table class="ilab-table">
-                <thead>
-                  <tr>
-                    <th>${isVi ? "Phép chia" : "Division"}</th>
-                    <th>${isVi ? "Thương" : "Quotient"}</th>
-                    <th>${isVi ? "Số dư (bit)" : "Remainder"}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${steps
-                    .map(
-                      (s) => `<tr>
-                        <td><code>${s.n} ÷ 2</code></td>
-                        <td><code>${s.q}</code></td>
-                        <td><span class="ilab-rem">${s.r}</span></td>
-                      </tr>`,
-                    )
-                    .join("")}
-                </tbody>
-              </table>
-            </div>
-            <p class="ilab-hint">${
-              isVi
-                ? `Đọc ngược cột số dư: <strong>${esc(clamped.toString(2))}</strong>₂ → gom cụm 4 bit = <strong>0x${esc(hex)}</strong>.`
-                : `Reading remainders upward: <strong>${esc(clamped.toString(2))}</strong>₂ → 4-bit groups = <strong>0x${esc(hex)}</strong>.`
-            }</p>
-          </div>
-
-          <div class="ilab-panel">
-            <h3 class="ilab-h3">${isVi ? "Biểu diễn số âm bằng Bù 2 (8-bit)" : "Two's Complement Negative (8-bit)"}</h3>
-            ${
-              canTwos
-                ? `<ol class="ilab-twos">
-                    <li><span>${isVi ? `Số dương +${clamped}:` : `Positive +${clamped}:`}</span> <code>${pos8}</code></li>
-                    <li><span>${isVi ? "Đảo toàn bộ bit (Bù 1):" : "Invert all bits (1's comp):"}</span> <code>${inv8}</code></li>
-                    <li><span>${isVi ? "Cộng thêm 1 (Bù 2):" : "Add 1 (2's comp):"}</span> <code class="ilab-accent-code">${neg8}</code></li>
-                  </ol>
-                  <p class="ilab-hint">${
-                    isVi
-                      ? `Kiểm tra: <code>+${clamped} + (-${clamped})</code> = <code>(1)00000000</code> (bỏ bit nhớ thứ 9 = <strong>0</strong>).`
-                      : `Check: <code>+${clamped} + (-${clamped})</code> = <code>(1)00000000</code> (drop carry = <strong>0</strong>).`
-                  }</p>`
-                : `<p class="ilab-muted">${
-                    isVi
-                      ? "Chọn số từ 0 đến 127 để xem cách tạo số âm 8-bit có dấu (dải -128 đến +127)."
-                      : "Pick a value between 0 and 127 to inspect signed 8-bit two's complement (-128 to +127)."
-                  }</p>`
-            }
-          </div>
+        <div class="ilab-panel">
+          <h3 class="ilab-h3">${isVi ? "Số âm Bù 2 (8-bit)" : "Two's Complement Negative (8-bit)"}</h3>
+          ${
+            canTwos
+              ? `<ol class="ilab-twos">
+                  <li><span>+${val}:</span> <code>${pos8}</code></li>
+                  <li><span>${isVi ? "Đảo bit (Bù 1):" : "Invert (1's comp):"}</span> <code>${inv8}</code></li>
+                  <li><span>${isVi ? "Cộng 1 (Bù 2):" : "Add 1 (2's comp):"}</span> <code class="ilab-accent-code">${neg8}</code></li>
+                </ol>`
+              : `<p class="ilab-muted">${isVi ? "Chọn giá trị 0–127 để xem biểu diễn số âm 8-bit." : "Pick 0–127 to inspect 8-bit signed two's complement."}</p>`
+          }
         </div>`;
 
+      root.querySelectorAll("[data-from-base]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const nextBase = Number(btn.dataset.fromBase);
+          rawInput = val.toString(nextBase).toUpperCase();
+          fromBase = nextBase;
+          render();
+        }),
+      );
+      root.querySelectorAll("[data-ex-base]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          fromBase = Number(btn.dataset.exBase);
+          rawInput = btn.dataset.exVal;
+          render();
+        }),
+      );
       const inp = root.querySelector("#radix-input");
-      inp?.addEventListener("input", () => {
-        const next = Math.max(0, Math.min(65535, Math.floor(Number(inp.value) || 0)));
-        if (next !== value) {
-          value = next;
-          render();
-          const newInp = root.querySelector("#radix-input");
-          if (newInp) {
-            newInp.focus();
-            newInp.setSelectionRange?.(newInp.value.length, newInp.value.length);
-          }
-        }
+      inp?.addEventListener("change", () => {
+        rawInput = inp.value;
+        render();
       });
-      root.querySelectorAll("[data-preset]").forEach((btn) => {
+      root.querySelectorAll("[data-bit-val]").forEach((btn) =>
         btn.addEventListener("click", () => {
-          value = Number(btn.dataset.preset);
+          const nextVal = val ^ Number(btn.dataset.bitVal);
+          rawInput = nextVal.toString(fromBase).toUpperCase();
           render();
-        });
-      });
-      root.querySelectorAll("[data-bit-val]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          value = value ^ Number(btn.dataset.bitVal);
-          render();
-        });
-      });
+        }),
+      );
     }
 
     render();
@@ -257,6 +313,75 @@
       }
       done.push(a.length - 1);
       push([], [], done, isVi ? "Hoàn tất Selection Sort!" : "Selection Sort complete!");
+    } else if (algo === "quick") {
+      const done = new Set();
+      function qsort(lo, hi) {
+        if (lo >= hi) {
+          if (lo === hi) done.add(lo);
+          return;
+        }
+        const pivot = a[hi];
+        let p = lo;
+        push([hi], [], Array.from(done), isVi ? `Chọn pivot = ${pivot} ở [${hi}], phân vùng [${lo}..${hi}]` : `Choose pivot = ${pivot} at [${hi}], partition [${lo}..${hi}]`);
+        for (let j = lo; j < hi; j++) {
+          comps++;
+          push([j, hi], [], Array.from(done), isVi ? `So sánh ${a[j]} với pivot ${pivot}` : `Compare ${a[j]} with pivot ${pivot}`);
+          if (a[j] < pivot) {
+            if (p !== j) {
+              [a[p], a[j]] = [a[j], a[p]];
+              swaps++;
+              push([hi], [p, j], Array.from(done), isVi ? `Đưa ${a[p]} (< ${pivot}) sang trái vùng pivot` : `Move ${a[p]} (< ${pivot}) left of pivot boundary`);
+            }
+            p++;
+          }
+        }
+        if (p !== hi) {
+          [a[p], a[hi]] = [a[hi], a[p]];
+          swaps++;
+        }
+        done.add(p);
+        push([], [p, hi], Array.from(done), isVi ? `Chốt vị trí pivot ${a[p]} tại [${p}]` : `Lock pivot ${a[p]} at [${p}]`);
+        qsort(lo, p - 1);
+        qsort(p + 1, hi);
+      }
+      qsort(0, a.length - 1);
+      push([], [], a.map((_, k) => k), isVi ? "Hoàn tất Quick Sort (chia để trị O(n log n))!" : "Quick Sort complete!");
+    } else if (algo === "merge") {
+      function msort(lo, hi) {
+        if (lo >= hi) return;
+        const mid = Math.floor((lo + hi) / 2);
+        msort(lo, mid);
+        msort(mid + 1, hi);
+        const left = a.slice(lo, mid + 1);
+        const right = a.slice(mid + 1, hi + 1);
+        let i = 0, j = 0, k = lo;
+        while (i < left.length && j < right.length) {
+          comps++;
+          push([lo + i, mid + 1 + j], [], [], isVi ? `Trộn [${lo}..${mid}] & [${mid + 1}..${hi}]: so sánh ${left[i]} và ${right[j]}` : `Merge [${lo}..${mid}] & [${mid + 1}..${hi}]: compare ${left[i]} vs ${right[j]}`);
+          if (left[i] <= right[j]) {
+            a[k] = left[i++];
+          } else {
+            a[k] = right[j++];
+          }
+          swaps++;
+          push([], [k], [], isVi ? `Ghi ${a[k]} vào vị trí [${k}]` : `Write ${a[k]} into [${k}]`);
+          k++;
+        }
+        while (i < left.length) {
+          a[k] = left[i++];
+          swaps++;
+          push([], [k], [], isVi ? `Sao chép phần dư trái ${a[k]} → [${k}]` : `Copy remaining left ${a[k]} → [${k}]`);
+          k++;
+        }
+        while (j < right.length) {
+          a[k] = right[j++];
+          swaps++;
+          push([], [k], [], isVi ? `Sao chép phần dư phải ${a[k]} → [${k}]` : `Copy remaining right ${a[k]} → [${k}]`);
+          k++;
+        }
+      }
+      msort(0, a.length - 1);
+      push([], [], a.map((_, k) => k), isVi ? "Hoàn tất Merge Sort (ổn định, đảm bảo O(n log n))!" : "Merge Sort complete!");
     } else {
       const done = [0];
       for (let i = 1; i < a.length; i++) {
@@ -282,7 +407,7 @@
 
   function mountSortingLab(root, lang) {
     const isVi = lang === "vi";
-    let algo = "bubble";
+    let algo = "quick";
     let baseArr = [42, 18, 65, 27, 9, 53, 34, 71];
     let frames = buildSortFrames(baseArr, algo, isVi);
     let idx = 0;
@@ -331,18 +456,20 @@
             <h2 class="lab-stage__title">${isVi ? "Trực quan thuật toán Sắp xếp" : "Sorting Algorithm Visualizer"}</h2>
             <p class="lab-stage__caption">${
               isVi
-                ? "Quan sát từng bước so sánh (vàng), hoán đổi (đỏ) và vùng đã sắp xếp (xanh lá)."
-                : "Step through comparisons (amber), swaps (red), and sorted regions (green)."
+                ? "Thực tế production: Python/Java/JS dùng Timsort (lai giữa Merge Sort + Insertion Sort), còn C++/Rust ưu tiên Quick/IntroSort — hiếm ai dùng Bubble Sort."
+                : "In production: Python/Java/JS use Timsort (Merge + Insertion hybrid); C++/Rust favor Introsort (Quicksort hybrid) — Bubble Sort is strictly pedagogical."
             }</p>
           </div>
-          <span class="pill is-accent">O(n²)</span>
+          <span class="pill is-accent">${algo === "quick" || algo === "merge" ? "O(n log n)" : "O(n²)"}</span>
         </div>
 
         <div class="ilab-controls">
           <div class="ilab-presets">
             ${[
-              ["bubble", "Bubble Sort"],
+              ["quick", "Quick Sort ★"],
+              ["merge", "Merge Sort ★"],
               ["insertion", "Insertion Sort"],
+              ["bubble", "Bubble Sort"],
               ["selection", "Selection Sort"],
             ]
               .map(

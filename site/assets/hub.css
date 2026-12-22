@@ -1328,3 +1328,33 @@ body {
   color: var(--muted);
   margin: 0 3px;
 }
+
+/* Radix any-base conversion visual helpers */
+.nib-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nib-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+}
+
+.nib-box strong {
+  color: var(--accent-strong);
+  font-size: 15px;
+}
+
+.ilab-formula {
+  font-size: 14px;
+  line-height: 1.7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-x: auto;
+}
