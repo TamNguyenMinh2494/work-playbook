@@ -311,62 +311,124 @@
   // =========================================================================
   // 2. SORTING ALGORITHM VISUALIZER (Bubble / Insertion / Selection)
   // =========================================================================
+  const SORT_INFO = {
+    quick: {
+      best: "O(n log n)", avg: "O(n log n)", worst: "O(n²)", space: "O(log n)", stable: false,
+      code: [
+        "function quickSort(a, lo, hi):",
+        "  if lo >= hi: return",
+        "  pivot = a[hi]; p = lo",
+        "  for j = lo to hi - 1:",
+        "    if a[j] < pivot:",
+        "      swap(a[p], a[j]); p++",
+        "  swap(a[p], a[hi])  // lock pivot",
+        "  quickSort(a, lo, p - 1)",
+        "  quickSort(a, p + 1, hi)",
+      ],
+    },
+    merge: {
+      best: "O(n log n)", avg: "O(n log n)", worst: "O(n log n)", space: "O(n)", stable: true,
+      code: [
+        "function mergeSort(a, lo, hi):",
+        "  if lo >= hi: return",
+        "  mid = floor((lo + hi) / 2)",
+        "  mergeSort(a, lo, mid)",
+        "  mergeSort(a, mid + 1, hi)",
+        "  // merge sorted halves L & R",
+        "  if L[i] <= R[j]: a[k++] = L[i++]",
+        "  else: a[k++] = R[j++]",
+        "  copy remaining elements",
+      ],
+    },
+    heap: {
+      best: "O(n log n)", avg: "O(n log n)", worst: "O(n log n)", space: "O(1)", stable: false,
+      code: [
+        "function heapSort(a):",
+        "  buildMaxHeap(a)",
+        "  for end = n - 1 down to 1:",
+        "    swap(a[0], a[end])  // max → end",
+        "    heapify(a, end, 0)",
+        "  // compare parent with children",
+        "  if child > largest: swap()",
+      ],
+    },
+    insertion: {
+      best: "O(n)", avg: "O(n²)", worst: "O(n²)", space: "O(1)", stable: true,
+      code: [
+        "for i = 1 to n - 1:",
+        "  j = i",
+        "  while j > 0 and a[j - 1] > a[j]:",
+        "    swap(a[j - 1], a[j])",
+        "    j--",
+      ],
+    },
+    bubble: {
+      best: "O(n)", avg: "O(n²)", worst: "O(n²)", space: "O(1)", stable: true,
+      code: [
+        "for i = 0 to n - 2:",
+        "  for j = 0 to n - 2 - i:",
+        "    if a[j] > a[j + 1]:",
+        "      swap(a[j], a[j + 1])",
+      ],
+    },
+    selection: {
+      best: "O(n²)", avg: "O(n²)", worst: "O(n²)", space: "O(1)", stable: false,
+      code: [
+        "for i = 0 to n - 2:",
+        "  minIdx = i",
+        "  for j = i + 1 to n - 1:",
+        "    if a[j] < a[minIdx]: minIdx = j",
+        "  swap(a[i], a[minIdx])",
+      ],
+    },
+  };
+
   function buildSortFrames(arr, algo, isVi) {
     const a = arr.slice();
     const frames = [];
     let comps = 0;
     let swaps = 0;
 
-    const push = (active = [], swap = [], sorted = [], msg = "") => {
-      frames.push({ arr: a.slice(), active, swap, sorted: sorted.slice(), comps, swaps, msg });
+    const push = (active = [], swap = [], sorted = [], msg = "", line = 0) => {
+      frames.push({ arr: a.slice(), active, swap, sorted: sorted.slice(), comps, swaps, msg, line });
     };
 
-    push(
-      [],
-      [],
-      [],
-      isVi ? `Mảng ban đầu (${a.length} phần tử). Nhấn Bước tiếp hoặc Chạy tự động.` : `Initial array (${a.length} items). Press Next or Auto-play.`,
-    );
+    push([], [], [], isVi ? `Mảng ban đầu (${a.length} phần tử). Nhấn Bước tiếp hoặc Chạy tự động.` : `Initial array (${a.length} items). Press Next or Auto-play.`, 0);
 
     if (algo === "bubble") {
       const done = [];
       for (let i = 0; i < a.length - 1; i++) {
         for (let j = 0; j < a.length - 1 - i; j++) {
           comps++;
-          push([j, j + 1], [], done, isVi ? `So sánh ${a[j]} và ${a[j + 1]}` : `Compare ${a[j]} and ${a[j + 1]}`);
+          push([j, j + 1], [], done, isVi ? `So sánh ${a[j]} và ${a[j + 1]}` : `Compare ${a[j]} and ${a[j + 1]}`, 2);
           if (a[j] > a[j + 1]) {
             [a[j], a[j + 1]] = [a[j + 1], a[j]];
             swaps++;
-            push([], [j, j + 1], done, isVi ? `Hoán đổi để số lớn nổi sang phải` : `Swap so larger value bubbles right`);
+            push([], [j, j + 1], done, isVi ? `Hoán đổi để số lớn nổi sang phải` : `Swap so larger value bubbles right`, 3);
           }
         }
         done.push(a.length - 1 - i);
       }
       done.push(0);
-      push([], [], done, isVi ? "Hoàn tất Bubble Sort!" : "Bubble Sort complete!");
+      push([], [], done, isVi ? "Hoàn tất Bubble Sort!" : "Bubble Sort complete!", 0);
     } else if (algo === "selection") {
       const done = [];
       for (let i = 0; i < a.length - 1; i++) {
         let minIdx = i;
         for (let j = i + 1; j < a.length; j++) {
           comps++;
-          push(
-            [minIdx, j],
-            [],
-            done,
-            isVi ? `Tìm nhỏ nhất: tạm giữ ${a[minIdx]}, đang xét ${a[j]}` : `Find minimum: current ${a[minIdx]}, checking ${a[j]}`,
-          );
+          push([minIdx, j], [], done, isVi ? `Tìm nhỏ nhất: tạm giữ ${a[minIdx]}, đang xét ${a[j]}` : `Find min: current ${a[minIdx]}, checking ${a[j]}`, 3);
           if (a[j] < a[minIdx]) minIdx = j;
         }
         if (minIdx !== i) {
           [a[i], a[minIdx]] = [a[minIdx], a[i]];
           swaps++;
-          push([], [i, minIdx], done, isVi ? `Đưa giá trị nhỏ nhất ${a[i]} về vị trí ${i}` : `Move min value ${a[i]} to index ${i}`);
+          push([], [i, minIdx], done, isVi ? `Đưa nhỏ nhất ${a[i]} về [${i}]` : `Move min ${a[i]} to [${i}]`, 4);
         }
         done.push(i);
       }
       done.push(a.length - 1);
-      push([], [], done, isVi ? "Hoàn tất Selection Sort!" : "Selection Sort complete!");
+      push([], [], done, isVi ? "Hoàn tất Selection Sort!" : "Selection Sort complete!", 0);
     } else if (algo === "quick") {
       const done = new Set();
       function qsort(lo, hi) {
@@ -376,15 +438,15 @@
         }
         const pivot = a[hi];
         let p = lo;
-        push([hi], [], Array.from(done), isVi ? `Chọn pivot = ${pivot} ở [${hi}], phân vùng [${lo}..${hi}]` : `Choose pivot = ${pivot} at [${hi}], partition [${lo}..${hi}]`);
+        push([hi], [], Array.from(done), isVi ? `Chọn pivot = ${pivot} tại [${hi}], phân vùng [${lo}..${hi}]` : `Pick pivot = ${pivot} at [${hi}], partition [${lo}..${hi}]`, 2);
         for (let j = lo; j < hi; j++) {
           comps++;
-          push([j, hi], [], Array.from(done), isVi ? `So sánh ${a[j]} với pivot ${pivot}` : `Compare ${a[j]} with pivot ${pivot}`);
+          push([j, hi], [], Array.from(done), isVi ? `So sánh ${a[j]} với pivot ${pivot}` : `Compare ${a[j]} with pivot ${pivot}`, 4);
           if (a[j] < pivot) {
             if (p !== j) {
               [a[p], a[j]] = [a[j], a[p]];
               swaps++;
-              push([hi], [p, j], Array.from(done), isVi ? `Đưa ${a[p]} (< ${pivot}) sang trái vùng pivot` : `Move ${a[p]} (< ${pivot}) left of pivot boundary`);
+              push([hi], [p, j], Array.from(done), isVi ? `Đưa ${a[p]} (< ${pivot}) sang trái ranh giới p=${p}` : `Move ${a[p]} (< ${pivot}) left of boundary p=${p}`, 5);
             }
             p++;
           }
@@ -394,12 +456,12 @@
           swaps++;
         }
         done.add(p);
-        push([], [p, hi], Array.from(done), isVi ? `Chốt vị trí pivot ${a[p]} tại [${p}]` : `Lock pivot ${a[p]} at [${p}]`);
+        push([], [p, hi], Array.from(done), isVi ? `Chốt vị trí pivot ${a[p]} tại [${p}]` : `Lock pivot ${a[p]} at [${p}]`, 6);
         qsort(lo, p - 1);
         qsort(p + 1, hi);
       }
       qsort(0, a.length - 1);
-      push([], [], a.map((_, k) => k), isVi ? "Hoàn tất Quick Sort (chia để trị O(n log n))!" : "Quick Sort complete!");
+      push([], [], a.map((_, k) => k), isVi ? "Hoàn tất Quick Sort (chia để trị)!" : "Quick Sort complete!", 0);
     } else if (algo === "merge") {
       function msort(lo, hi) {
         if (lo >= hi) return;
@@ -411,31 +473,18 @@
         let i = 0, j = 0, k = lo;
         while (i < left.length && j < right.length) {
           comps++;
-          push([lo + i, mid + 1 + j], [], [], isVi ? `Trộn [${lo}..${mid}] & [${mid + 1}..${hi}]: so sánh ${left[i]} và ${right[j]}` : `Merge [${lo}..${mid}] & [${mid + 1}..${hi}]: compare ${left[i]} vs ${right[j]}`);
-          if (left[i] <= right[j]) {
-            a[k] = left[i++];
-          } else {
-            a[k] = right[j++];
-          }
+          const takeLeft = left[i] <= right[j];
+          push([lo + i, mid + 1 + j], [], [], isVi ? `Trộn [${lo}..${mid}] & [${mid + 1}..${hi}]: ${left[i]} vs ${right[j]}` : `Merge [${lo}..${mid}] & [${mid + 1}..${hi}]: ${left[i]} vs ${right[j]}`, takeLeft ? 6 : 7);
+          a[k] = takeLeft ? left[i++] : right[j++];
           swaps++;
-          push([], [k], [], isVi ? `Ghi ${a[k]} vào vị trí [${k}]` : `Write ${a[k]} into [${k}]`);
+          push([], [k], [], isVi ? `Ghi ${a[k]} vào [${k}]` : `Write ${a[k]} into [${k}]`, takeLeft ? 6 : 7);
           k++;
         }
-        while (i < left.length) {
-          a[k] = left[i++];
-          swaps++;
-          push([], [k], [], isVi ? `Sao chép phần dư trái ${a[k]} → [${k}]` : `Copy remaining left ${a[k]} → [${k}]`);
-          k++;
-        }
-        while (j < right.length) {
-          a[k] = right[j++];
-          swaps++;
-          push([], [k], [], isVi ? `Sao chép phần dư phải ${a[k]} → [${k}]` : `Copy remaining right ${a[k]} → [${k}]`);
-          k++;
-        }
+        while (i < left.length) { a[k] = left[i++]; swaps++; push([], [k], [], isVi ? `Chép phần dư trái ${a[k]} → [${k}]` : `Copy left remainder ${a[k]} → [${k}]`, 8); k++; }
+        while (j < right.length) { a[k] = right[j++]; swaps++; push([], [k], [], isVi ? `Chép phần dư phải ${a[k]} → [${k}]` : `Copy right remainder ${a[k]} → [${k}]`, 8); k++; }
       }
       msort(0, a.length - 1);
-      push([], [], a.map((_, k) => k), isVi ? "Hoàn tất Merge Sort (ổn định, đảm bảo O(n log n))!" : "Merge Sort complete!");
+      push([], [], a.map((_, k) => k), isVi ? "Hoàn tất Merge Sort (ổn định O(n log n))!" : "Merge Sort complete!", 0);
     } else if (algo === "heap") {
       const n = a.length;
       const done = [];
@@ -445,18 +494,18 @@
         const r = 2 * i + 2;
         if (l < size) {
           comps++;
-          push([i, l], [], done, isVi ? `Heapify: so sánh cha [${i}]=${a[i]} với con trái [${l}]=${a[l]}` : `Heapify: compare parent [${i}]=${a[i]} vs left [${l}]=${a[l]}`);
+          push([i, l], [], done, isVi ? `Heapify: so sánh cha [${i}]=${a[i]} và con trái [${l}]=${a[l]}` : `Heapify: compare [${i}]=${a[i]} vs left [${l}]=${a[l]}`, 5);
           if (a[l] > a[largest]) largest = l;
         }
         if (r < size) {
           comps++;
-          push([largest, r], [], done, isVi ? `Heapify: so sánh max tạm [${largest}]=${a[largest]} với con phải [${r}]=${a[r]}` : `Heapify: compare [${largest}]=${a[largest]} vs right [${r}]=${a[r]}`);
+          push([largest, r], [], done, isVi ? `Heapify: so sánh max tạm [${largest}]=${a[largest]} và con phải [${r}]=${a[r]}` : `Heapify: compare [${largest}]=${a[largest]} vs right [${r}]=${a[r]}`, 5);
           if (a[r] > a[largest]) largest = r;
         }
         if (largest !== i) {
           [a[i], a[largest]] = [a[largest], a[i]];
           swaps++;
-          push([], [i, largest], done, isVi ? `Hoán đổi để giữ tính chất Max-Heap` : `Swap to preserve Max-Heap property`);
+          push([], [i, largest], done, isVi ? `Hoán đổi để giữ Max-Heap` : `Swap to preserve Max-Heap`, 6);
           heapify(size, largest);
         }
       }
@@ -464,23 +513,23 @@
       for (let end = n - 1; end > 0; end--) {
         [a[0], a[end]] = [a[end], a[0]];
         swaps++;
-        push([], [0, end], done, isVi ? `Đưa max ở đỉnh Heap (${a[end]}) về cuối [${end}]` : `Extract heap max (${a[end]}) to [${end}]`);
+        push([], [0, end], done, isVi ? `Đưa max ở đỉnh Heap (${a[end]}) về cuối [${end}]` : `Extract heap max (${a[end]}) to [${end}]`, 3);
         done.push(end);
         heapify(end, 0);
       }
       done.push(0);
-      push([], [], done, isVi ? "Hoàn tất Heap Sort (O(n log n), O(1) bộ nhớ phụ)!" : "Heap Sort complete (O(n log n), O(1) extra space)!");
+      push([], [], done, isVi ? "Hoàn tất Heap Sort!" : "Heap Sort complete!", 0);
     } else {
       const done = [0];
       for (let i = 1; i < a.length; i++) {
         let j = i;
         while (j > 0) {
           comps++;
-          push([j - 1, j], [], done, isVi ? `So sánh ${a[j]} với phần tử bên trái ${a[j - 1]}` : `Compare ${a[j]} with left element ${a[j - 1]}`);
+          push([j - 1, j], [], done, isVi ? `So sánh ${a[j]} với ${a[j - 1]}` : `Compare ${a[j]} with ${a[j - 1]}`, 2);
           if (a[j - 1] > a[j]) {
             [a[j - 1], a[j]] = [a[j], a[j - 1]];
             swaps++;
-            push([], [j - 1, j], done, isVi ? `Chèn ${a[j - 1]} lùi sang trái` : `Shift ${a[j - 1]} left`);
+            push([], [j - 1, j], done, isVi ? `Chèn ${a[j - 1]} lùi sang trái` : `Shift ${a[j - 1]} left`, 3);
             j--;
           } else {
             break;
@@ -488,7 +537,7 @@
         }
         done.push(i);
       }
-      push([], [], a.map((_, k) => k), isVi ? "Hoàn tất Insertion Sort!" : "Insertion Sort complete!");
+      push([], [], a.map((_, k) => k), isVi ? "Hoàn tất Insertion Sort!" : "Insertion Sort complete!", 0);
     }
     return frames;
   }
@@ -500,14 +549,9 @@
     let frames = buildSortFrames(baseArr, algo, isVi);
     let idx = 0;
     let timer = null;
+    let speedMs = 520;
 
-    const stop = () => {
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-      }
-    };
-
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
     const randomArr = () => {
       const out = [];
       while (out.length < 8) {
@@ -519,12 +563,16 @@
 
     function render() {
       const f = frames[idx] || frames[0];
+      const info = SORT_INFO[algo];
       const maxVal = Math.max(...f.arr, 1);
+      const count = f.arr.length;
+      const gap = count > 10 ? 6 : 12;
+      const barW = Math.max(18, Math.floor((680 - (count - 1) * gap) / count));
+      const startX = Math.round((780 - (count * barW + (count - 1) * gap)) / 2);
+
       const barsSvg = f.arr
         .map((v, i) => {
-          const barW = 62;
-          const gap = 16;
-          const x = 76 + i * (barW + gap);
+          const x = startX + i * (barW + gap);
           const h = Math.round((v / maxVal) * 185) + 18;
           const y = 236 - h;
           let fill = "#2BC4D6";
@@ -532,23 +580,27 @@
           else if (f.active.includes(i)) fill = "#f59e0b";
           else if (f.sorted.includes(i)) fill = "#22c55e";
           return `
-            <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="10" fill="${fill}" />
-            <text x="${x + barW / 2}" y="${y - 8}" text-anchor="middle" fill="#e5e7eb" font-size="14" font-weight="700">${v}</text>
-            <text x="${x + barW / 2}" y="260" text-anchor="middle" fill="#9ca3af" font-size="11">[${i}]</text>`;
+            <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="8" fill="${fill}" />
+            <text x="${x + barW / 2}" y="${y - 8}" text-anchor="middle" fill="#e5e7eb" font-size="${count > 10 ? 11 : 13.5}" font-weight="700">${v}</text>
+            <text x="${x + barW / 2}" y="260" text-anchor="middle" fill="#9ca3af" font-size="10.5">[${i}]</text>`;
         })
+        .join("");
+
+      const codeHtml = info.code
+        .map((line, i) => `<div class="code-line ${i === f.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(line)}</code></div>`)
         .join("");
 
       root.innerHTML = `
         <div class="lab-stage__head">
           <div>
-            <h2 class="lab-stage__title">${isVi ? "Trực quan thuật toán Sắp xếp" : "Sorting Algorithm Visualizer"}</h2>
+            <h2 class="lab-stage__title">${isVi ? "Trực quan thuật toán Sắp xếp (Coddy-style)" : "Sorting Algorithm Visualizer"}</h2>
             <p class="lab-stage__caption">${
               isVi
-                ? "Thực tế production: Python/Java/JS dùng Timsort (lai giữa Merge Sort + Insertion Sort), còn C++/Rust ưu tiên Quick/IntroSort — hiếm ai dùng Bubble Sort."
-                : "In production: Python/Java/JS use Timsort (Merge + Insertion hybrid); C++/Rust favor Introsort (Quicksort hybrid) — Bubble Sort is strictly pedagogical."
+                ? "Vừa xem biểu đồ chạy, vừa thấy dòng code đang thực thi, vừa chỉnh tốc độ và mảng đầu vào để thử các trường hợp biên."
+                : "Watch bars animate alongside synchronized pseudocode, speed control, and custom edge-case inputs."
             }</p>
           </div>
-          <span class="pill is-accent">${algo === "quick" || algo === "merge" || algo === "heap" ? "O(n log n)" : "O(n²)"}</span>
+          <span class="pill is-accent">${info.avg}</span>
         </div>
 
         <div class="ilab-controls">
@@ -557,90 +609,121 @@
               ["quick", "Quick Sort ★"],
               ["merge", "Merge Sort ★"],
               ["heap", "Heap Sort ★"],
-              ["insertion", "Insertion Sort"],
-              ["bubble", "Bubble Sort"],
-              ["selection", "Selection Sort"],
+              ["insertion", "Insertion"],
+              ["bubble", "Bubble"],
+              ["selection", "Selection"],
             ]
-              .map(
-                ([k, label]) =>
-                  `<button type="button" class="btn ${algo === k ? "btn-primary" : ""}" data-algo="${k}">${label}</button>`,
-              )
+              .map(([k, label]) => `<button type="button" class="btn ilab-chip ${algo === k ? "btn-primary" : ""}" data-algo="${k}">${label}</button>`)
               .join("")}
           </div>
-          <button type="button" class="btn" data-randomize>${isVi ? "Đảo mảng mới" : "Randomize"}</button>
+          <div class="ilab-presets">
+            <button type="button" class="btn ilab-chip" data-preset-arr="random">${isVi ? "Ngẫu nhiên" : "Random"}</button>
+            <button type="button" class="btn ilab-chip" data-preset-arr="sorted">${isVi ? "Đã xếp" : "Sorted"}</button>
+            <button type="button" class="btn ilab-chip" data-preset-arr="reversed">${isVi ? "Đảo ngược" : "Reversed"}</button>
+          </div>
         </div>
 
-        <div class="lab-svg-box">
-          <svg viewBox="0 0 780 280" width="100%" role="img" aria-label="Sorting Visualizer">${barsSvg}</svg>
+        <div class="ilab-cockpit">
+          <div class="lab-svg-box">
+            <svg viewBox="0 0 780 278" width="100%" role="img" aria-label="Sorting Visualizer">${barsSvg}</svg>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${isVi ? "Mã giả đồng bộ từng bước" : "Synchronized Pseudocode"}</div>
+            ${codeHtml}
+          </div>
         </div>
 
         <div class="ilab-legend">
           <span><i class="dot dot-def"></i>${isVi ? "Chưa xếp" : "Unsorted"}</span>
-          <span><i class="dot dot-cmp"></i>${isVi ? "Đang so sánh" : "Comparing"}</span>
-          <span><i class="dot dot-swp"></i>${isVi ? "Hoán đổi / Chèn" : "Swapping"}</span>
+          <span><i class="dot dot-cmp"></i>${isVi ? "So sánh" : "Compare"}</span>
+          <span><i class="dot dot-swp"></i>${isVi ? "Hoán đổi / Ghi" : "Swap / Write"}</span>
           <span><i class="dot dot-ok"></i>${isVi ? "Đã cố định" : "Sorted"}</span>
-          <span class="ilab-stats">${isVi ? "So sánh:" : "Comparisons:"} <strong>${f.comps}</strong> · ${isVi ? "Hoán đổi:" : "Swaps:"} <strong>${f.swaps}</strong></span>
+          <span class="ilab-stats">${isVi ? "So sánh:" : "Comps:"} <strong>${f.comps}</strong> · ${isVi ? "Hoán đổi/Ghi:" : "Swaps/Writes:"} <strong>${f.swaps}</strong></span>
         </div>
 
         <div class="lab-note">
-          <strong>${isVi ? `Bước ${idx + 1}/${frames.length}` : `Step ${idx + 1}/${frames.length}`}</strong><br />
-          ${esc(f.msg)}
+          <strong>${isVi ? `Bước ${idx + 1}/${frames.length}` : `Step ${idx + 1}/${frames.length}`}</strong> — ${esc(f.msg)}
         </div>
 
-        <div class="lab-actions">
+        <div class="lab-actions" style="align-items:center">
           <button type="button" class="btn" data-prev>${isVi ? "Bước trước" : "Previous"}</button>
           <button type="button" class="btn btn-primary" data-next>${isVi ? "Bước tiếp" : "Next"}</button>
           <button type="button" class="btn" data-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : isVi ? "Chạy tự động" : "Auto-play"}</button>
           <button type="button" class="btn" data-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <label class="ilab-speed">
+            <span>${isVi ? "Tốc độ" : "Speed"}</span>
+            <select id="sort-speed" class="ilab-select">
+              <option value="950" ${speedMs === 950 ? "selected" : ""}>0.5x</option>
+              <option value="520" ${speedMs === 520 ? "selected" : ""}>1x</option>
+              <option value="260" ${speedMs === 260 ? "selected" : ""}>2x</option>
+              <option value="120" ${speedMs === 120 ? "selected" : ""}>4x</option>
+            </select>
+          </label>
+          <input type="text" id="sort-custom" class="ilab-input ilab-custom-arr" value="${baseArr.join(",")}" placeholder="42,18,65,27,9" aria-label="Custom array" />
+          <button type="button" class="btn ilab-chip" data-apply-arr>${isVi ? "Áp dụng" : "Apply"}</button>
+        </div>
+
+        <div class="ilab-panel" style="margin-top:12px;margin-bottom:0">
+          <div class="ilab-table-wrap">
+            <table class="ilab-table">
+              <thead><tr><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><code>${info.best}</code></td>
+                  <td><code>${info.avg}</code></td>
+                  <td><code>${info.worst}</code></td>
+                  <td><code>${info.space}</code></td>
+                  <td>${info.stable ? (isVi ? "Có ✓" : "Yes ✓") : (isVi ? "Không" : "No")}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>`;
 
       root.querySelectorAll("[data-algo]").forEach((b) =>
+        b.addEventListener("click", () => { stop(); algo = b.dataset.algo; frames = buildSortFrames(baseArr, algo, isVi); idx = 0; render(); }),
+      );
+      root.querySelectorAll("[data-preset-arr]").forEach((b) =>
         b.addEventListener("click", () => {
           stop();
-          algo = b.dataset.algo;
+          const mode = b.dataset.presetArr;
+          if (mode === "random") baseArr = randomArr();
+          else if (mode === "sorted") baseArr = [10, 20, 30, 40, 50, 60, 70, 80];
+          else baseArr = [80, 70, 60, 50, 40, 30, 20, 10];
           frames = buildSortFrames(baseArr, algo, isVi);
           idx = 0;
           render();
         }),
       );
-      root.querySelector("[data-randomize]")?.addEventListener("click", () => {
-        stop();
-        baseArr = randomArr();
-        frames = buildSortFrames(baseArr, algo, isVi);
-        idx = 0;
-        render();
+      root.querySelector("[data-apply-arr]")?.addEventListener("click", () => {
+        const raw = root.querySelector("#sort-custom")?.value || "";
+        const parsed = raw.split(",").map((x) => Number(x.trim())).filter((n) => Number.isFinite(n) && n > 0 && n <= 999).slice(0, 12);
+        if (parsed.length >= 2) {
+          stop();
+          baseArr = parsed;
+          frames = buildSortFrames(baseArr, algo, isVi);
+          idx = 0;
+          render();
+        }
       });
-      root.querySelector("[data-prev]")?.addEventListener("click", () => {
-        stop();
-        idx = Math.max(0, idx - 1);
-        render();
-      });
-      root.querySelector("[data-next]")?.addEventListener("click", () => {
-        stop();
-        idx = Math.min(frames.length - 1, idx + 1);
-        render();
-      });
-      root.querySelector("[data-reset]")?.addEventListener("click", () => {
-        stop();
-        idx = 0;
-        render();
-      });
-      root.querySelector("[data-play]")?.addEventListener("click", () => {
+      root.querySelector("#sort-speed")?.addEventListener("change", (e) => {
+        speedMs = Number(e.target.value);
         if (timer) {
           stop();
-          render();
-          return;
+          timer = setInterval(() => {
+            if (idx < frames.length - 1) { idx++; render(); } else { stop(); render(); }
+          }, speedMs);
         }
+      });
+      root.querySelector("[data-prev]")?.addEventListener("click", () => { stop(); idx = Math.max(0, idx - 1); render(); });
+      root.querySelector("[data-next]")?.addEventListener("click", () => { stop(); idx = Math.min(frames.length - 1, idx + 1); render(); });
+      root.querySelector("[data-reset]")?.addEventListener("click", () => { stop(); idx = 0; render(); });
+      root.querySelector("[data-play]")?.addEventListener("click", () => {
+        if (timer) { stop(); render(); return; }
         if (idx >= frames.length - 1) idx = 0;
         timer = setInterval(() => {
-          if (idx < frames.length - 1) {
-            idx++;
-            render();
-          } else {
-            stop();
-            render();
-          }
-        }, 550);
+          if (idx < frames.length - 1) { idx++; render(); } else { stop(); render(); }
+        }, speedMs);
         render();
       });
     }
@@ -1334,30 +1417,46 @@
         <text x="390" y="230" text-anchor="middle" fill="#9ca3af" font-size="12">FIFO (First-In, First-Out) · size = ${queue.length}</text>`;
     }
 
+    function getBstDepth(n) {
+      if (!n) return 0;
+      return 1 + Math.max(getBstDepth(n.left), getBstDepth(n.right));
+    }
+
     function renderBstSvg() {
       const edges = [];
       const nodes = [];
+      const depth = Math.max(getBstDepth(bstRoot), 1);
+      const levelGap = 58;
+      const topPad = 38;
+      const vbH = Math.max(278, topPad + (depth - 1) * levelGap + 62);
       function walk(n, x, y, dx) {
         if (!n) return;
+        const clampedDx = Math.max(dx, 24);
         if (n.left) {
-          edges.push(`<line x1="${x}" y1="${y}" x2="${x - dx}" y2="${y + 62}" stroke="#475569" stroke-width="2" />`);
-          walk(n.left, x - dx, y + 62, dx * 0.52);
+          edges.push(`<line x1="${x}" y1="${y}" x2="${x - clampedDx}" y2="${y + levelGap}" stroke="#475569" stroke-width="2" />`);
+          walk(n.left, x - clampedDx, y + levelGap, clampedDx * 0.54);
         }
         if (n.right) {
-          edges.push(`<line x1="${x}" y1="${y}" x2="${x + dx}" y2="${y + 62}" stroke="#475569" stroke-width="2" />`);
-          walk(n.right, x + dx, y + 62, dx * 0.52);
+          edges.push(`<line x1="${x}" y1="${y}" x2="${x + clampedDx}" y2="${y + levelGap}" stroke="#475569" stroke-width="2" />`);
+          walk(n.right, x + clampedDx, y + levelGap, clampedDx * 0.54);
         }
         const hi = highlight === n.val;
+        const r = depth >= 5 ? 17 : 20;
         nodes.push(`
-          <circle cx="${x}" cy="${y}" r="20" fill="${hi ? "#f59e0b" : "#1e293b"}" stroke="${hi ? "#fde68a" : "#2BC4D6"}" stroke-width="2" />
-          <text x="${x}" y="${y + 6}" text-anchor="middle" fill="${hi ? "#0b0f19" : "#f8fafc"}" font-size="13" font-weight="700">${n.val}</text>`);
+          <circle cx="${x}" cy="${y}" r="${r}" fill="${hi ? "#f59e0b" : "#1e293b"}" stroke="${hi ? "#fde68a" : "#2BC4D6"}" stroke-width="2" />
+          <text x="${x}" y="${y + 5}" text-anchor="middle" fill="${hi ? "#0b0f19" : "#f8fafc"}" font-size="${depth >= 5 ? 11.5 : 13}" font-weight="700">${n.val}</text>`);
       }
-      walk(bstRoot, 390, 44, 170);
-      return `${edges.join("")}${nodes.join("")}<text x="390" y="264" text-anchor="middle" fill="#9ca3af" font-size="11">${isVi ? "Quy tắc BST: nút trái < nút gốc < nút phải" : "BST Rule: left < root < right"}</text>`;
+      walk(bstRoot, 390, topPad, 178);
+      return {
+        vbH,
+        svg: `${edges.join("")}${nodes.join("")}<text x="390" y="${vbH - 12}" text-anchor="middle" fill="#9ca3af" font-size="11">${isVi ? "Quy tắc BST: nút trái < nút gốc < nút phải" : "BST Rule: left < root < right"}</text>`,
+      };
     }
 
     function render() {
-      const svg = mode === "stack" ? renderStackSvg() : mode === "queue" ? renderQueueSvg() : renderBstSvg();
+      const bstOut = mode === "bst" ? renderBstSvg() : null;
+      const svg = mode === "stack" ? renderStackSvg() : mode === "queue" ? renderQueueSvg() : bstOut.svg;
+      const vbH = bstOut ? bstOut.vbH : 278;
       const nextVal = Math.floor(Math.random() * 89) + 10;
 
       root.innerHTML = `
@@ -1388,13 +1487,14 @@
                   : `<button type="button" class="btn btn-primary" data-bst-add="${nextVal}">Insert ${nextVal}</button>
                      <button type="button" class="btn ilab-chip" data-trav="in">In-order</button>
                      <button type="button" class="btn ilab-chip" data-trav="pre">Pre-order</button>
-                     <button type="button" class="btn ilab-chip" data-trav="post">Post-order</button>`
+                     <button type="button" class="btn ilab-chip" data-trav="post">Post-order</button>
+                     <button type="button" class="btn ilab-chip" data-bst-reset>${isVi ? "Đặt lại cây" : "Reset"}</button>`
             }
           </div>
         </div>
 
         <div class="lab-svg-box">
-          <svg viewBox="0 0 780 278" width="100%" role="img" aria-label="DSA Structure Diagram">${svg}</svg>
+          <svg viewBox="0 0 780 ${vbH}" width="100%" role="img" aria-label="DSA Structure Diagram">${svg}</svg>
         </div>
 
         <div class="lab-note" style="margin-top:12px">${esc(note)}</div>`;
@@ -1444,6 +1544,14 @@
         note = isVi ? `Insert(${v}): đi trái nếu nhỏ hơn, đi phải nếu lớn hơn.` : `Insert(${v}): go left if smaller, right if larger.`;
         render();
       });
+      root.querySelector("[data-bst-reset]")?.addEventListener("click", () => {
+        if (travTimer) { clearInterval(travTimer); travTimer = null; }
+        bstRoot = null;
+        highlight = null;
+        [50, 30, 70, 20, 40, 60, 80].forEach((v) => { bstRoot = bstInsert(bstRoot, v); });
+        note = isVi ? "Đã đặt lại cây BST cân bằng 7 nút mặc định." : "Reset BST to balanced 7-node starter tree.";
+        render();
+      });
       root.querySelectorAll("[data-trav]").forEach((b) =>
         b.addEventListener("click", () => {
           if (travTimer) { clearInterval(travTimer); travTimer = null; }
@@ -1475,12 +1583,461 @@
     return () => { if (travTimer) { clearInterval(travTimer); travTimer = null; } };
   }
 
+
+  // =========================================================================
+  // 8. GRAPH ALGORITHMS (BFS / DFS / Dijkstra) — Coddy-style cockpit
+  // =========================================================================
+  function mountGraphLab(root, lang) {
+    const isVi = lang === "vi";
+    const nodes = {
+      A: { x: 110, y: 140 },
+      B: { x: 255, y: 58 },
+      C: { x: 255, y: 222 },
+      D: { x: 430, y: 58 },
+      E: { x: 430, y: 148 },
+      F: { x: 430, y: 234 },
+      G: { x: 640, y: 140 },
+    };
+    const edges = [
+      ["A", "B", 4], ["A", "C", 2],
+      ["B", "D", 5], ["B", "E", 1],
+      ["C", "E", 8], ["C", "F", 3],
+      ["E", "D", 2], ["E", "G", 6],
+      ["D", "G", 3], ["F", "G", 7],
+    ];
+    const adj = {};
+    Object.keys(nodes).forEach((k) => { adj[k] = []; });
+    edges.forEach(([u, v, w]) => { adj[u].push([v, w]); adj[v].push([u, w]); });
+
+    const INFO = {
+      bfs: {
+        time: "O(V + E)", space: "O(V)", ds: "Queue (FIFO)",
+        code: [
+          "queue = [start]; visited = {start}",
+          "while queue not empty:",
+          "  u = queue.shift()  // front",
+          "  for (v, w) in adj[u]:",
+          "    if v not in visited:",
+          "      visited.add(v); queue.push(v)",
+        ],
+      },
+      dfs: {
+        time: "O(V + E)", space: "O(V)", ds: "Stack (LIFO)",
+        code: [
+          "stack = [start]; visited = {}",
+          "while stack not empty:",
+          "  u = stack.pop()  // top",
+          "  if u in visited: continue",
+          "  visited.add(u)",
+          "  for (v, w) in adj[u]: push(v)",
+        ],
+      },
+      dijkstra: {
+        time: "O((V+E) log V)", space: "O(V)", ds: "Min-Heap / Dist[]",
+        code: [
+          "dist[*] = ∞; dist[start] = 0",
+          "while unvisited nodes remain:",
+          "  u = argmin(dist[x] for x unvisited)",
+          "  mark u visited",
+          "  for (v, w) in adj[u]:",
+          "    if dist[u] + w < dist[v]: dist[v] = dist[u] + w",
+        ],
+      },
+    };
+
+    let algo = "bfs";
+    let startNode = "A";
+    let idx = 0;
+    let speedMs = 600;
+    let timer = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+    function buildFrames() {
+      const frames = [];
+      const snap = (cur, visited, frontier, activeEdge, dist, msg, line) => {
+        frames.push({
+          cur,
+          visited: Array.from(visited),
+          frontier: frontier.slice(),
+          activeEdge,
+          dist: dist ? { ...dist } : null,
+          msg,
+          line,
+        });
+      };
+
+      if (algo === "bfs") {
+        const q = [startNode];
+        const vis = new Set([startNode]);
+        snap(startNode, vis, q, null, null, isVi ? `Khởi tạo Queue = [${startNode}]` : `Init queue = [${startNode}]`, 0);
+        while (q.length) {
+          const u = q.shift();
+          snap(u, vis, q, null, null, isVi ? `Lấy đỉnh ${u} ở đầu hàng đợi` : `Dequeue front node ${u}`, 2);
+          for (const [v] of adj[u]) {
+            if (!vis.has(v)) {
+              vis.add(v);
+              q.push(v);
+              snap(u, vis, q, [u, v], null, isVi ? `Thăm ${v} từ ${u}, thêm vào cuối Queue` : `Discover ${v} from ${u}, enqueue`, 5);
+            }
+          }
+        }
+        snap(null, vis, [], null, null, isVi ? `Hoàn tất BFS! Thứ tự duyệt: ${Array.from(vis).join(" → ")}` : `BFS complete: ${Array.from(vis).join(" → ")}`, 0);
+      } else if (algo === "dfs") {
+        const st = [startNode];
+        const vis = new Set();
+        snap(startNode, vis, st, null, null, isVi ? `Khởi tạo Stack = [${startNode}]` : `Init stack = [${startNode}]`, 0);
+        while (st.length) {
+          const u = st.pop();
+          if (vis.has(u)) {
+            snap(u, vis, st, null, null, isVi ? `${u} đã thăm rồi → bỏ qua` : `${u} already visited → skip`, 3);
+            continue;
+          }
+          vis.add(u);
+          snap(u, vis, st, null, null, isVi ? `Pop ${u} từ đỉnh Stack và đánh dấu đã thăm` : `Pop ${u} and mark visited`, 4);
+          const nbrs = adj[u].map(([v]) => v).reverse();
+          for (const v of nbrs) {
+            if (!vis.has(v)) {
+              st.push(v);
+              snap(u, vis, st, [u, v], null, isVi ? `Đẩy hàng xóm ${v} vào Stack` : `Push neighbor ${v} onto stack`, 5);
+            }
+          }
+        }
+        snap(null, vis, [], null, null, isVi ? `Hoàn tất DFS! Thứ tự thăm sâu: ${Array.from(vis).join(" → ")}` : `DFS complete: ${Array.from(vis).join(" → ")}`, 0);
+      } else {
+        const dist = {};
+        Object.keys(nodes).forEach((k) => { dist[k] = Infinity; });
+        dist[startNode] = 0;
+        const vis = new Set();
+        snap(startNode, vis, [], null, dist, isVi ? `Đặt dist[${startNode}] = 0, các đỉnh khác = ∞` : `Set dist[${startNode}] = 0, others = ∞`, 0);
+        while (vis.size < Object.keys(nodes).length) {
+          let u = null, best = Infinity;
+          for (const k of Object.keys(nodes)) {
+            if (!vis.has(k) && dist[k] < best) { best = dist[k]; u = k; }
+          }
+          if (!u) break;
+          vis.add(u);
+          snap(u, vis, [], null, dist, isVi ? `Chốt đỉnh gần nhất ${u} (dist = ${dist[u]})` : `Lock closest unvisited node ${u} (dist = ${dist[u]})`, 3);
+          for (const [v, w] of adj[u]) {
+            if (!vis.has(v) && dist[u] + w < dist[v]) {
+              const prev = dist[v] === Infinity ? "∞" : dist[v];
+              dist[v] = dist[u] + w;
+              snap(u, vis, [], [u, v], dist, isVi ? `Cập nhật cạnh ${u}→${v} (+${w}): ${prev} → ${dist[v]}` : `Relax ${u}→${v} (+${w}): ${prev} → ${dist[v]}`, 5);
+            }
+          }
+        }
+        snap(null, vis, [], null, dist, isVi ? `Hoàn tất Dijkstra từ ${startNode}! Đã tìm đường ngắn nhất tới mọi đỉnh.` : `Dijkstra complete from ${startNode}!`, 0);
+      }
+      return frames;
+    }
+
+    let frames = buildFrames();
+
+    function render() {
+      const f = frames[idx] || frames[0];
+      const info = INFO[algo];
+      const edgeSvg = edges.map(([u, v, w]) => {
+        const a = nodes[u], b = nodes[v];
+        const isAct = f.activeEdge && ((f.activeEdge[0] === u && f.activeEdge[1] === v) || (f.activeEdge[0] === v && f.activeEdge[1] === u));
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        return `
+          <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${isAct ? "#ff5e57" : "#334155"}" stroke-width="${isAct ? 3.5 : 2}" />
+          <rect x="${mx - 11}" y="${my - 10}" width="22" height="18" rx="5" fill="#0f172a" stroke="${isAct ? "#ff5e57" : "#334155"}" stroke-width="1" />
+          <text x="${mx}" y="${my + 3}" text-anchor="middle" fill="${isAct ? "#fca5a5" : "#94a3b8"}" font-size="11" font-weight="600">${w}</text>`;
+      }).join("");
+
+      const nodeSvg = Object.entries(nodes).map(([k, pos]) => {
+        const isCur = f.cur === k;
+        const isVis = f.visited.includes(k);
+        const fill = isCur ? "#f59e0b" : isVis ? "#14532d" : "#1e293b";
+        const stroke = isCur ? "#fde68a" : isVis ? "#22c55e" : "#2BC4D6";
+        const txt = isCur ? "#0b0f19" : "#f8fafc";
+        const dLabel = f.dist ? (f.dist[k] === Infinity ? "∞" : String(f.dist[k])) : "";
+        return `
+          <circle cx="${pos.x}" cy="${pos.y}" r="22" fill="${fill}" stroke="${stroke}" stroke-width="2.5" />
+          <text x="${pos.x}" y="${pos.y + 6}" text-anchor="middle" fill="${txt}" font-size="15" font-weight="700">${k}</text>
+          ${dLabel ? `<text x="${pos.x}" y="${pos.y - 28}" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">d=${dLabel}</text>` : ""}`;
+      }).join("");
+
+      const codeHtml = info.code.map((ln, i) => `<div class="code-line ${i === f.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`).join("");
+
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Thuật toán Đồ thị: BFS · DFS · Dijkstra" : "Graph Algorithms: BFS · DFS · Dijkstra"}</h2>
+            <p class="lab-stage__caption">${
+              isVi
+                ? "Quan sát cách duyệt theo chiều rộng (BFS), chiều sâu (DFS) và tìm đường ngắn nhất có trọng số (Dijkstra) kèm mã giả đồng bộ."
+                : "Watch breadth-first (BFS), depth-first (DFS), and shortest-path (Dijkstra) traversals run alongside synced pseudocode."
+            }</p>
+          </div>
+          <span class="pill is-accent">${info.time}</span>
+        </div>
+
+        <div class="ilab-controls">
+          <div class="ilab-presets">
+            <button type="button" class="btn ilab-chip ${algo === "bfs" ? "btn-primary" : ""}" data-g-algo="bfs">BFS (Queue)</button>
+            <button type="button" class="btn ilab-chip ${algo === "dfs" ? "btn-primary" : ""}" data-g-algo="dfs">DFS (Stack)</button>
+            <button type="button" class="btn ilab-chip ${algo === "dijkstra" ? "btn-primary" : ""}" data-g-algo="dijkstra">Dijkstra ★</button>
+          </div>
+          <label class="ilab-speed">
+            <span>${isVi ? "Đỉnh xuất phát" : "Start"}</span>
+            <select id="g-start" class="ilab-select">
+              ${Object.keys(nodes).map((k) => `<option value="${k}" ${k === startNode ? "selected" : ""}>${k}</option>`).join("")}
+            </select>
+          </label>
+        </div>
+
+        <div class="ilab-cockpit">
+          <div class="lab-svg-box">
+            <svg viewBox="0 0 740 278" width="100%" role="img" aria-label="Graph Visualizer">${edgeSvg}${nodeSvg}</svg>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${esc(info.ds)} · ${esc(info.time)}</div>
+            ${codeHtml}
+          </div>
+        </div>
+
+        <div class="lab-note" style="margin-top:12px">
+          <strong>${isVi ? `Bước ${idx + 1}/${frames.length}` : `Step ${idx + 1}/${frames.length}`}</strong> — ${esc(f.msg)}
+          ${f.frontier.length ? `<br /><span class="ilab-muted">${algo === "bfs" ? "Queue" : "Stack"}: <code>[${f.frontier.join(", ")}]</code></span>` : ""}
+        </div>
+
+        <div class="lab-actions" style="align-items:center">
+          <button type="button" class="btn" data-prev>${isVi ? "Bước trước" : "Previous"}</button>
+          <button type="button" class="btn btn-primary" data-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : isVi ? "Chạy tự động" : "Auto-play"}</button>
+          <button type="button" class="btn" data-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <label class="ilab-speed">
+            <span>${isVi ? "Tốc độ" : "Speed"}</span>
+            <select id="g-speed" class="ilab-select">
+              <option value="1050" ${speedMs === 1050 ? "selected" : ""}>0.5x</option>
+              <option value="600" ${speedMs === 600 ? "selected" : ""}>1x</option>
+              <option value="320" ${speedMs === 320 ? "selected" : ""}>2x</option>
+              <option value="160" ${speedMs === 160 ? "selected" : ""}>4x</option>
+            </select>
+          </label>
+        </div>`;
+
+      root.querySelectorAll("[data-g-algo]").forEach((b) =>
+        b.addEventListener("click", () => { stop(); algo = b.dataset.gAlgo; frames = buildFrames(); idx = 0; render(); }),
+      );
+      root.querySelector("#g-start")?.addEventListener("change", (e) => { stop(); startNode = e.target.value; frames = buildFrames(); idx = 0; render(); });
+      root.querySelector("#g-speed")?.addEventListener("change", (e) => {
+        speedMs = Number(e.target.value);
+        if (timer) { stop(); timer = setInterval(() => { if (idx < frames.length - 1) { idx++; render(); } else { stop(); render(); } }, speedMs); }
+      });
+      root.querySelector("[data-prev]")?.addEventListener("click", () => { stop(); idx = Math.max(0, idx - 1); render(); });
+      root.querySelector("[data-next]")?.addEventListener("click", () => { stop(); idx = Math.min(frames.length - 1, idx + 1); render(); });
+      root.querySelector("[data-reset]")?.addEventListener("click", () => { stop(); idx = 0; render(); });
+      root.querySelector("[data-play]")?.addEventListener("click", () => {
+        if (timer) { stop(); render(); return; }
+        if (idx >= frames.length - 1) idx = 0;
+        timer = setInterval(() => { if (idx < frames.length - 1) { idx++; render(); } else { stop(); render(); } }, speedMs);
+        render();
+      });
+    }
+
+    render();
+    return stop;
+  }
+
+  // =========================================================================
+  // 9. RECURSION CALL STACK VISUALIZER (Factorial / Fibonacci)
+  // =========================================================================
+  function mountRecursionLab(root, lang) {
+    const isVi = lang === "vi";
+    let fnName = "factorial";
+    let nVal = 4;
+    let idx = 0;
+    let speedMs = 620;
+    let timer = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+    const CODE = {
+      factorial: [
+        "function factorial(n):",
+        "  if n <= 1: return 1  // base case",
+        "  sub = factorial(n - 1)",
+        "  return n * sub",
+      ],
+      fibonacci: [
+        "function fib(n):",
+        "  if n <= 1: return n  // base case",
+        "  left = fib(n - 1)",
+        "  right = fib(n - 2)",
+        "  return left + right",
+      ],
+    };
+
+    function buildFrames() {
+      const frames = [];
+      const stack = [];
+      let calls = 0;
+      const snap = (stateTag, msg, line) => frames.push({ stack: stack.map((x) => ({ ...x })), calls, stateTag, msg, line });
+
+      if (fnName === "factorial") {
+        function fact(n) {
+          calls++;
+          stack.push({ label: `fact(${n})`, status: "call", val: "" });
+          snap("push", isVi ? `Gọi fact(${n}) → đẩy frame lên Call Stack` : `Call fact(${n}) → push frame`, 0);
+          if (n <= 1) {
+            stack[stack.length - 1].status = "base";
+            stack[stack.length - 1].val = "→ 1";
+            snap("base", isVi ? `Chạm điều kiện dừng base case: fact(${n}) = 1` : `Hit base case: fact(${n}) = 1`, 1);
+            stack.pop();
+            return 1;
+          }
+          const sub = fact(n - 1);
+          const res = n * sub;
+          stack[stack.length - 1].status = "ret";
+          stack[stack.length - 1].val = `= ${n}×${sub} = ${res}`;
+          snap("ret", isVi ? `Quay lui: fact(${n}) trả về ${n} × ${sub} = ${res}` : `Unwind: fact(${n}) returns ${n} × ${sub} = ${res}`, 3);
+          stack.pop();
+          return res;
+        }
+        const total = fact(nVal);
+        snap("done", isVi ? `Hoàn tất! ${nVal}! = ${total} (tổng ${calls} lời gọi).` : `Done! ${nVal}! = ${total} (${calls} total calls).`, 0);
+      } else {
+        function fib(n) {
+          calls++;
+          stack.push({ label: `fib(${n})`, status: "call", val: "" });
+          snap("push", isVi ? `Gọi fib(${n}) → đẩy frame lên Stack` : `Call fib(${n}) → push frame`, 0);
+          if (n <= 1) {
+            stack[stack.length - 1].status = "base";
+            stack[stack.length - 1].val = `→ ${n}`;
+            snap("base", isVi ? `Base case: fib(${n}) = ${n}` : `Base case: fib(${n}) = ${n}`, 1);
+            stack.pop();
+            return n;
+          }
+          const l = fib(n - 1);
+          const r = fib(n - 2);
+          const res = l + r;
+          stack[stack.length - 1].status = "ret";
+          stack[stack.length - 1].val = `= ${l}+${r} = ${res}`;
+          snap("ret", isVi ? `Quay lui: fib(${n}) trả về ${l} + ${r} = ${res}` : `Unwind: fib(${n}) returns ${l} + ${r} = ${res}`, 4);
+          stack.pop();
+          return res;
+        }
+        const total = fib(nVal);
+        snap("done", isVi ? `Hoàn tất! fib(${nVal}) = ${total} (tổng ${calls} lời gọi — đệ quy thuần tăng mũ O(2^n)!).` : `Done! fib(${nVal}) = ${total} (${calls} calls — exponential O(2^n)!).`, 0);
+      }
+      return frames;
+    }
+
+    let frames = buildFrames();
+
+    function render() {
+      const f = frames[idx] || frames[0];
+      const baseY = 240, h = 34, gap = 6, w = 270, x = 230;
+      const stackSvg = f.stack.map((fr, i) => {
+        const y = baseY - (i + 1) * (h + gap);
+        const fill = fr.status === "base" ? "#14532d" : fr.status === "ret" ? "#78350f" : "#1e293b";
+        const stroke = fr.status === "base" ? "#22c55e" : fr.status === "ret" ? "#f59e0b" : "#2BC4D6";
+        return `
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+          <text x="${x + 14}" y="${y + 22}" fill="#f8fafc" font-size="13.5" font-weight="700">${esc(fr.label)}</text>
+          <text x="${x + w - 14}" y="${y + 22}" text-anchor="end" fill="#fde68a" font-size="12" font-weight="600">${esc(fr.val)}</text>`;
+      }).join("");
+
+      const codeHtml = CODE[fnName].map((ln, i) => `<div class="code-line ${i === f.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`).join("");
+
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Trực quan Call Stack Đệ quy" : "Recursion Call Stack Visualizer"}</h2>
+            <p class="lab-stage__caption">${
+              isVi
+                ? "Xem rõ từng hàm xếp chồng lên Call Stack (xanh), chạm điều kiện dừng (xanh lá) và quay lui trả kết quả (vàng)."
+                : "Watch recursive frames pile onto the call stack, hit the base case (green), and unwind return values (amber)."
+            }</p>
+          </div>
+          <span class="pill is-accent">${fnName === "factorial" ? "O(n)" : "O(2ⁿ)"}</span>
+        </div>
+
+        <div class="ilab-controls">
+          <div class="ilab-presets">
+            <button type="button" class="btn ilab-chip ${fnName === "factorial" ? "btn-primary" : ""}" data-rec-fn="factorial">factorial(n)</button>
+            <button type="button" class="btn ilab-chip ${fnName === "fibonacci" ? "btn-primary" : ""}" data-rec-fn="fibonacci">fibonacci(n)</button>
+          </div>
+          <label class="ilab-speed">
+            <span>n = <strong>${nVal}</strong></span>
+            <input type="range" id="rec-n" min="2" max="${fnName === "factorial" ? 6 : 5}" value="${nVal}" />
+          </label>
+          <span class="ilab-muted">${isVi ? "Tổng lời gọi:" : "Calls:"} <strong>${f.calls}</strong></span>
+        </div>
+
+        <div class="ilab-cockpit">
+          <div class="lab-svg-box">
+            <svg viewBox="0 0 740 276" width="100%" role="img" aria-label="Recursion Call Stack">
+              <path d="M 218 28 L 218 248 L 512 248 L 512 28" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="6 4" />
+              ${stackSvg || `<text x="365" y="148" text-anchor="middle" fill="#6b7280" font-size="13">${isVi ? "Call Stack rỗng" : "Call stack empty"}</text>`}
+              <text x="365" y="266" text-anchor="middle" fill="#9ca3af" font-size="11">${isVi ? "Đáy Stack → Đỉnh (hàm đang chạy)" : "Bottom → Top (active frame)"}</text>
+            </svg>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${esc(fnName)}(${nVal})</div>
+            ${codeHtml}
+          </div>
+        </div>
+
+        <div class="lab-note" style="margin-top:12px">
+          <strong>${isVi ? `Bước ${idx + 1}/${frames.length}` : `Step ${idx + 1}/${frames.length}`}</strong> — ${esc(f.msg)}
+        </div>
+
+        <div class="lab-actions" style="align-items:center">
+          <button type="button" class="btn" data-prev>${isVi ? "Bước trước" : "Previous"}</button>
+          <button type="button" class="btn btn-primary" data-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : isVi ? "Chạy tự động" : "Auto-play"}</button>
+          <button type="button" class="btn" data-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <label class="ilab-speed">
+            <span>${isVi ? "Tốc độ" : "Speed"}</span>
+            <select id="rec-speed" class="ilab-select">
+              <option value="1050" ${speedMs === 1050 ? "selected" : ""}>0.5x</option>
+              <option value="620" ${speedMs === 620 ? "selected" : ""}>1x</option>
+              <option value="320" ${speedMs === 320 ? "selected" : ""}>2x</option>
+              <option value="160" ${speedMs === 160 ? "selected" : ""}>4x</option>
+            </select>
+          </label>
+        </div>`;
+
+      root.querySelectorAll("[data-rec-fn]").forEach((b) =>
+        b.addEventListener("click", () => {
+          stop();
+          fnName = b.dataset.recFn;
+          nVal = Math.min(nVal, fnName === "factorial" ? 6 : 5);
+          frames = buildFrames();
+          idx = 0;
+          render();
+        }),
+      );
+      root.querySelector("#rec-n")?.addEventListener("input", (e) => { stop(); nVal = Number(e.target.value); frames = buildFrames(); idx = 0; render(); });
+      root.querySelector("#rec-speed")?.addEventListener("change", (e) => {
+        speedMs = Number(e.target.value);
+        if (timer) { stop(); timer = setInterval(() => { if (idx < frames.length - 1) { idx++; render(); } else { stop(); render(); } }, speedMs); }
+      });
+      root.querySelector("[data-prev]")?.addEventListener("click", () => { stop(); idx = Math.max(0, idx - 1); render(); });
+      root.querySelector("[data-next]")?.addEventListener("click", () => { stop(); idx = Math.min(frames.length - 1, idx + 1); render(); });
+      root.querySelector("[data-reset]")?.addEventListener("click", () => { stop(); idx = 0; render(); });
+      root.querySelector("[data-play]")?.addEventListener("click", () => {
+        if (timer) { stop(); render(); return; }
+        if (idx >= frames.length - 1) idx = 0;
+        timer = setInterval(() => { if (idx < frames.length - 1) { idx++; render(); } else { stop(); render(); } }, speedMs);
+        render();
+      });
+    }
+
+    render();
+    return stop;
+  }
+
   window.InteractiveLabs = {
     ids: [
       "radix-converter",
       "dsa-structures",
       "sorting-visualizer",
       "binary-search-lab",
+      "graph-algorithms-lab",
+      "recursion-call-stack",
       "subnet-calc",
       "cpu-scheduler",
       "breakeven-lab",
@@ -1491,6 +2048,8 @@
       if (id === "dsa-structures") return mountDsaStructuresLab(el, lang);
       if (id === "sorting-visualizer") return mountSortingLab(el, lang);
       if (id === "binary-search-lab") return mountBinarySearchLab(el, lang);
+      if (id === "graph-algorithms-lab") return mountGraphLab(el, lang);
+      if (id === "recursion-call-stack") return mountRecursionLab(el, lang);
       if (id === "subnet-calc") return mountSubnetLab(el, lang);
       if (id === "cpu-scheduler") return mountCpuSchedulerLab(el, lang);
       if (id === "breakeven-lab") return mountBreakEvenLab(el, lang);
