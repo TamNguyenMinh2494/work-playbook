@@ -31,6 +31,42 @@ function setBanner(msg = "", isError = false) {
   el.classList.remove("is-hidden");
 }
 
+
+const QS_ROLES = [
+  { id: "ba", label: { vi: "BA / PM", en: "BA / PM" }, tab: "playbook", domain: "project-management", type: "all" },
+  { id: "dev", label: { vi: "Dev", en: "Dev" }, tab: "playbook", domain: "software-delivery", type: "all" },
+  { id: "qa", label: { vi: "QA", en: "QA" }, tab: "toolkits", domain: "software-delivery", type: "all" },
+  { id: "sec", label: { vi: "SRE / Security", en: "SRE / Security" }, tab: "toolkits", domain: "security", type: "all" },
+];
+
+function renderQuickStartStrip(lang, items) {
+  const el = document.getElementById("quickstart-strip");
+  if (!el) return;
+  const isVi = lang !== "en";
+  const hasQuick = items.some((x) => x.id === "workflow__hub-quickstart-by-situation");
+  const hasWalk = items.some((x) => x.id === "method__end-to-end-ai-feature-walkthrough");
+  const guideButtons = [
+    hasQuick
+      ? `<button type="button" class="qs-btn qs-btn--primary" data-qs-open="workflow__hub-quickstart-by-situation">${isVi ? "Bắt đầu nhanh" : "Quick Start"}</button>`
+      : "",
+    hasWalk
+      ? `<button type="button" class="qs-btn" data-qs-open="method__end-to-end-ai-feature-walkthrough">${isVi ? "Thực hành A→Z" : "End-to-End Example"}</button>`
+      : "",
+  ].filter(Boolean).join("");
+
+  const roleButtons = QS_ROLES.map(
+    (r) => `<button type="button" class="qs-btn" data-qs-role="${r.id}">${isVi ? r.label.vi : r.label.en}</button>`
+  ).join("");
+
+  el.innerHTML = `
+    <span class="qs-label">${isVi ? "Mới vào?" : "New here?"}</span>
+    ${guideButtons}
+    ${guideButtons ? '<span class="qs-divider" aria-hidden="true"></span>' : ""}
+    <span class="qs-label">${isVi ? "Lối tắt:" : "Role:"}</span>
+    ${roleButtons}
+  `;
+}
+
 initTheme();
 initI18n();
 initHashRouter();
@@ -70,12 +106,14 @@ effect(() => {
   const searchInput = document.getElementById("hub-search");
   if (searchInput) searchInput.placeholder = t("search_placeholder");
 
+  const qsStrip = document.getElementById("quickstart-strip");
   const toolbar = document.getElementById("toolbar");
   const typeBox = document.getElementById("type-filters");
   const contentView = document.getElementById("content-view");
   const labsView = document.getElementById("labs-view");
 
   if (tab === "labs") {
+    qsStrip?.classList.add("is-hidden");
     toolbar?.classList.add("is-hidden");
     typeBox?.classList.add("is-hidden");
     contentView?.classList.add("is-hidden");
@@ -85,7 +123,9 @@ effect(() => {
   }
 
   stopSimTimer();
+  qsStrip?.classList.remove("is-hidden");
   toolbar?.classList.remove("is-hidden");
+  renderQuickStartStrip(langSignal(), items);
   typeBox?.classList.remove("is-hidden");
   contentView?.classList.remove("is-hidden");
   labsView?.classList.add("is-hidden");
@@ -112,6 +152,24 @@ document.addEventListener("click", (e) => {
       if (target) openReader(target.id, itemsSignal(), domainsSignal());
       return;
     }
+  }
+  const qsOpen = e.target.closest("[data-qs-open]");
+  if (qsOpen) {
+    openReader(qsOpen.dataset.qsOpen, itemsSignal(), domainsSignal());
+    return;
+  }
+  const qsRole = e.target.closest("[data-qs-role]");
+  if (qsRole) {
+    const cfg = QS_ROLES.find((r) => r.id === qsRole.dataset.qsRole);
+    if (cfg) {
+      domainFilterSignal.set(cfg.domain);
+      typeFilterSignal.set(cfg.type);
+      searchSignal.set("");
+      const input = document.getElementById("hub-search");
+      if (input) input.value = "";
+      navigateTab(cfg.tab);
+    }
+    return;
   }
   const domChip = e.target.closest("[data-domain]");
   if (domChip) {
