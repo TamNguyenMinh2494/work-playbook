@@ -98,6 +98,47 @@
       const baseLabel = { 2: "Nhị phân (Base 2)", 8: "Bát phân (Base 8)", 10: "Thập phân (Base 10)", 16: "Hex (Base 16)" };
       const baseLabelEn = { 2: "Binary (Base 2)", 8: "Octal (Base 8)", 10: "Decimal (Base 10)", 16: "Hex (Base 16)" };
 
+      // Build visual SVG mapping: Binary bits -> 4-bit Hex nibbles & 3-bit Octal groups
+      const padded12 = val <= 255 ? val.toString(2).padStart(8, "0") : val.toString(2).padStart(16, "0");
+      const nBits = padded12.length;
+      const bw = nBits === 8 ? 58 : 34;
+      const bgap = nBits === 8 ? 14 : 6;
+      const startX = Math.round((780 - (nBits * bw + (nBits - 1) * bgap)) / 2);
+      const bitNodes = padded12
+        .split("")
+        .map((b, i) => {
+          const x = startX + i * (bw + bgap);
+          const isOn = b === "1";
+          const pow = nBits - 1 - i;
+          return `
+            <rect x="${x}" y="38" width="${bw}" height="46" rx="8" fill="${isOn ? "#2BC4D6" : "#1f2937"}" stroke="${isOn ? "#53d4e3" : "#374151"}" stroke-width="1.5" />
+            <text x="${x + bw / 2}" y="68" text-anchor="middle" fill="${isOn ? "#082428" : "#6b7280"}" font-size="${nBits === 8 ? 20 : 15}" font-weight="700">${b}</text>
+            <text x="${x + bw / 2}" y="28" text-anchor="middle" fill="#9ca3af" font-size="10">2^${pow}</text>`;
+        })
+        .join("");
+
+      const hexGroups = nBits / 4;
+      const hexSvg = Array.from({ length: hexGroups })
+        .map((_, g) => {
+          const gx1 = startX + g * 4 * (bw + bgap);
+          const gx2 = gx1 + 4 * bw + 3 * bgap;
+          const mid = (gx1 + gx2) / 2;
+          const slice = padded12.slice(g * 4, g * 4 + 4);
+          const hVal = parseInt(slice, 2).toString(16).toUpperCase();
+          return `
+            <path d="M ${gx1 + 4} 92 L ${gx1 + 4} 102 L ${gx2 - 4} 102 L ${gx2 - 4} 92" fill="none" stroke="#f59e0b" stroke-width="2" />
+            <line x1="${mid}" y1="102" x2="${mid}" y2="118" stroke="#f59e0b" stroke-width="2" />
+            <rect x="${mid - 32}" y="118" width="64" height="36" rx="8" fill="#78350f" stroke="#f59e0b" stroke-width="1.5" />
+            <text x="${mid}" y="142" text-anchor="middle" fill="#fde68a" font-size="16" font-weight="700">${hVal}</text>`;
+        })
+        .join("");
+
+      const radixSvg = `
+        <text x="18" y="18" fill="#9ca3af" font-size="11" font-weight="600">${isVi ? "Sơ đồ ánh xạ trực quan: Bit (Base 2) → Cụm 4 bit → Hex (Base 16)" : "Visual mapping: Bits (Base 2) → 4-bit groups → Hex (Base 16)"}</text>
+        ${bitNodes}
+        ${hexSvg}
+        <text x="390" y="176" text-anchor="middle" fill="#9ca3af" font-size="11">${isVi ? `Giá trị tổng: ${val} (Base 10)  ·  ${oct} (Base 8)  ·  0x${hex} (Base 16)` : `Total: ${val} (Base 10)  ·  ${oct} (Base 8)  ·  0x${hex} (Base 16)`}</text>`;
+
       root.innerHTML = `
         <div class="lab-stage__head">
           <div>
@@ -140,6 +181,8 @@
         </div>
 
         ${!valid ? `<div class="lab-note is-chaos">${isVi ? `Ký tự không hợp lệ cho hệ ${fromBase}. Đang tạm hiển thị giá trị 25.` : `Invalid digits for base ${fromBase}. Showing fallback 25.`}</div>` : ""}
+
+        <div class="lab-svg-box" style="margin-bottom:14px"><svg viewBox="0 0 780 188" width="100%" role="img" aria-label="Radix Bit Mapping Diagram">${radixSvg}</svg></div>
 
         <div class="ilab-kpi-grid">
           <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Thập phân (Base 10)" : "Decimal (10)"}</span><code class="ilab-kpi__v">${val}</code></div>
@@ -1176,9 +1219,201 @@
     return () => {};
   }
 
+
+  // =========================================================================
+  // 7. DSA DATA STRUCTURES VISUALIZER (Stack LIFO / Queue FIFO / BST)
+  // =========================================================================
+  function mountDsaStructuresLab(root, lang) {
+    const isVi = lang === "vi";
+    let mode = "stack";
+    let stack = [12, 27, 45];
+    let queue = [10, 22, 35];
+    let bstRoot = null;
+    let highlight = null;
+    let note = isVi ? "Chọn cấu trúc và bấm thao tác để xem con trỏ & nút thay đổi trực quan." : "Pick a structure and run operations to visualize pointer and node updates.";
+
+    function bstInsert(node, val) {
+      if (!node) return { val, left: null, right: null };
+      if (val < node.val) node.left = bstInsert(node.left, val);
+      else if (val > node.val) node.right = bstInsert(node.right, val);
+      return node;
+    }
+    [50, 30, 70, 20, 40, 60, 80].forEach((v) => { bstRoot = bstInsert(bstRoot, v); });
+
+    function traverse(node, order, out = []) {
+      if (!node) return out;
+      if (order === "pre") out.push(node.val);
+      traverse(node.left, order, out);
+      if (order === "in") out.push(node.val);
+      traverse(node.right, order, out);
+      if (order === "post") out.push(node.val);
+      return out;
+    }
+
+    function renderStackSvg() {
+      const boxW = 140, boxH = 38, x = 320, baseY = 232;
+      const items = stack.map((v, i) => {
+        const y = baseY - (i + 1) * (boxH + 6);
+        const isTop = i === stack.length - 1;
+        return `
+          <rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="8" fill="${isTop ? "#2BC4D6" : "#1e293b"}" stroke="${isTop ? "#53d4e3" : "#475569"}" stroke-width="2" />
+          <text x="${x + boxW / 2}" y="${y + 25}" text-anchor="middle" fill="${isTop ? "#082428" : "#f8fafc"}" font-size="16" font-weight="700">${v}</text>
+          ${isTop ? `<text x="${x - 16}" y="${y + 24}" text-anchor="end" fill="#53d4e3" font-size="12" font-weight="700">TOP →</text>` : ""}`;
+      }).join("");
+      return `
+        <path d="M 308 42 L 308 238 L 472 238 L 472 42" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 4" />
+        ${items || `<text x="390" y="150" text-anchor="middle" fill="#6b7280" font-size="13">${isVi ? "Stack rỗng" : "Empty Stack"}</text>`}
+        <text x="390" y="262" text-anchor="middle" fill="#9ca3af" font-size="12">LIFO (Last-In, First-Out) · size = ${stack.length}</text>`;
+    }
+
+    function renderQueueSvg() {
+      const boxW = 78, boxH = 58, gap = 12;
+      const totalW = Math.max(queue.length, 1) * (boxW + gap) - gap;
+      const sx = Math.round((780 - totalW) / 2);
+      const items = queue.map((v, i) => {
+        const x = sx + i * (boxW + gap);
+        const isFront = i === 0;
+        const isRear = i === queue.length - 1;
+        return `
+          <rect x="${x}" y="102" width="${boxW}" height="${boxH}" rx="10" fill="${isFront ? "#22c55e" : isRear ? "#2BC4D6" : "#1e293b"}" stroke="${isFront ? "#4ade80" : isRear ? "#53d4e3" : "#475569"}" stroke-width="2" />
+          <text x="${x + boxW / 2}" y="138" text-anchor="middle" fill="${isFront || isRear ? "#082428" : "#f8fafc"}" font-size="17" font-weight="700">${v}</text>
+          ${isFront ? `<text x="${x + boxW / 2}" y="86" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="700">FRONT</text>` : ""}
+          ${isRear ? `<text x="${x + boxW / 2}" y="182" text-anchor="middle" fill="#53d4e3" font-size="12" font-weight="700">REAR</text>` : ""}`;
+      }).join("");
+      return `
+        <line x1="90" y1="96" x2="690" y2="96" stroke="#334155" stroke-width="2" />
+        <line x1="90" y1="166" x2="690" y2="166" stroke="#334155" stroke-width="2" />
+        ${items || `<text x="390" y="136" text-anchor="middle" fill="#6b7280" font-size="13">${isVi ? "Queue rỗng" : "Empty Queue"}</text>`}
+        <text x="390" y="230" text-anchor="middle" fill="#9ca3af" font-size="12">FIFO (First-In, First-Out) · size = ${queue.length}</text>`;
+    }
+
+    function renderBstSvg() {
+      const edges = [];
+      const nodes = [];
+      function walk(n, x, y, dx) {
+        if (!n) return;
+        if (n.left) {
+          edges.push(`<line x1="${x}" y1="${y}" x2="${x - dx}" y2="${y + 62}" stroke="#475569" stroke-width="2" />`);
+          walk(n.left, x - dx, y + 62, dx * 0.52);
+        }
+        if (n.right) {
+          edges.push(`<line x1="${x}" y1="${y}" x2="${x + dx}" y2="${y + 62}" stroke="#475569" stroke-width="2" />`);
+          walk(n.right, x + dx, y + 62, dx * 0.52);
+        }
+        const hi = highlight === n.val;
+        nodes.push(`
+          <circle cx="${x}" cy="${y}" r="20" fill="${hi ? "#f59e0b" : "#1e293b"}" stroke="${hi ? "#fde68a" : "#2BC4D6"}" stroke-width="2" />
+          <text x="${x}" y="${y + 6}" text-anchor="middle" fill="${hi ? "#0b0f19" : "#f8fafc"}" font-size="13" font-weight="700">${n.val}</text>`);
+      }
+      walk(bstRoot, 390, 44, 170);
+      return `${edges.join("")}${nodes.join("")}<text x="390" y="264" text-anchor="middle" fill="#9ca3af" font-size="11">${isVi ? "Quy tắc BST: nút trái < nút gốc < nút phải" : "BST Rule: left < root < right"}</text>`;
+    }
+
+    function render() {
+      const svg = mode === "stack" ? renderStackSvg() : mode === "queue" ? renderQueueSvg() : renderBstSvg();
+      const nextVal = Math.floor(Math.random() * 89) + 10;
+
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Trực quan Cấu trúc dữ liệu (Stack · Queue · BST)" : "DSA Structures Visualizer (Stack · Queue · BST)"}</h2>
+            <p class="lab-stage__caption">${
+              isVi
+                ? "Tự tay Push/Pop, Enqueue/Dequeue hoặc chèn/duyệt cây nhị phân tìm kiếm (BST) trực tiếp trên sơ đồ SVG."
+                : "Directly Push/Pop, Enqueue/Dequeue, or insert and traverse a Binary Search Tree on live SVG."
+            }</p>
+          </div>
+          <span class="pill is-accent">DSA</span>
+        </div>
+
+        <div class="ilab-controls">
+          <div class="ilab-presets">
+            <button type="button" class="btn ${mode === "stack" ? "btn-primary" : ""}" data-dsa-mode="stack">Stack (LIFO)</button>
+            <button type="button" class="btn ${mode === "queue" ? "btn-primary" : ""}" data-dsa-mode="queue">Queue (FIFO)</button>
+            <button type="button" class="btn ${mode === "bst" ? "btn-primary" : ""}" data-dsa-mode="bst">BST (Tree)</button>
+          </div>
+          <div class="ilab-presets">
+            ${
+              mode === "stack"
+                ? `<button type="button" class="btn btn-primary" data-push="${nextVal}">Push ${nextVal}</button><button type="button" class="btn" data-pop>Pop</button>`
+                : mode === "queue"
+                  ? `<button type="button" class="btn btn-primary" data-enq="${nextVal}">Enqueue ${nextVal}</button><button type="button" class="btn" data-deq>Dequeue</button>`
+                  : `<button type="button" class="btn btn-primary" data-bst-add="${nextVal}">Insert ${nextVal}</button>
+                     <button type="button" class="btn ilab-chip" data-trav="in">In-order</button>
+                     <button type="button" class="btn ilab-chip" data-trav="pre">Pre-order</button>
+                     <button type="button" class="btn ilab-chip" data-trav="post">Post-order</button>`
+            }
+          </div>
+        </div>
+
+        <div class="lab-svg-box">
+          <svg viewBox="0 0 780 278" width="100%" role="img" aria-label="DSA Structure Diagram">${svg}</svg>
+        </div>
+
+        <div class="lab-note" style="margin-top:12px">${esc(note)}</div>`;
+
+      root.querySelectorAll("[data-dsa-mode]").forEach((b) =>
+        b.addEventListener("click", () => {
+          mode = b.dataset.dsaMode;
+          highlight = null;
+          render();
+        }),
+      );
+      root.querySelector("[data-push]")?.addEventListener("click", (e) => {
+        if (stack.length >= 4) {
+          note = isVi ? "Stack minh họa tối đa 4 phần tử để hiển thị gọn trên sơ đồ." : "Demo stack capped at 4 items for clear visual height.";
+        } else {
+          const v = Number(e.currentTarget.dataset.push);
+          stack.push(v);
+          note = isVi ? `Push(${v}): đưa ${v} lên đỉnh TOP.` : `Push(${v}): placed ${v} on TOP.`;
+        }
+        render();
+      });
+      root.querySelector("[data-pop]")?.addEventListener("click", () => {
+        const v = stack.pop();
+        note = v !== undefined ? (isVi ? `Pop() → lấy ra ${v} từ đỉnh TOP.` : `Pop() → removed ${v} from TOP.`) : isVi ? "Stack đang rỗng!" : "Stack is empty!";
+        render();
+      });
+      root.querySelector("[data-enq]")?.addEventListener("click", (e) => {
+        if (queue.length >= 6) {
+          note = isVi ? "Queue minh họa tối đa 6 phần tử." : "Demo queue capped at 6 items.";
+        } else {
+          const v = Number(e.currentTarget.dataset.enq);
+          queue.push(v);
+          note = isVi ? `Enqueue(${v}): xếp ${v} vào cuối hàng REAR.` : `Enqueue(${v}): appended ${v} at REAR.`;
+        }
+        render();
+      });
+      root.querySelector("[data-deq]")?.addEventListener("click", () => {
+        const v = queue.shift();
+        note = v !== undefined ? (isVi ? `Dequeue() → phục vụ ${v} ở đầu hàng FRONT.` : `Dequeue() → served ${v} from FRONT.`) : isVi ? "Queue đang rỗng!" : "Queue is empty!";
+        render();
+      });
+      root.querySelector("[data-bst-add]")?.addEventListener("click", (e) => {
+        const v = Number(e.currentTarget.dataset.bstAdd);
+        bstRoot = bstInsert(bstRoot, v);
+        highlight = v;
+        note = isVi ? `Insert(${v}): đi trái nếu nhỏ hơn, đi phải nếu lớn hơn.` : `Insert(${v}): go left if smaller, right if larger.`;
+        render();
+      });
+      root.querySelectorAll("[data-trav]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const ord = b.dataset.trav;
+          const seq = traverse(bstRoot, ord);
+          note = `${ord.toUpperCase()}-order: ${seq.join(" → ")}`;
+          render();
+        }),
+      );
+    }
+
+    render();
+    return () => {};
+  }
+
   window.InteractiveLabs = {
     ids: [
       "radix-converter",
+      "dsa-structures",
       "sorting-visualizer",
       "binary-search-lab",
       "subnet-calc",
@@ -1188,6 +1423,7 @@
     mount(el, id, lang) {
       if (!el) return () => {};
       if (id === "radix-converter") return mountRadixLab(el, lang);
+      if (id === "dsa-structures") return mountDsaStructuresLab(el, lang);
       if (id === "sorting-visualizer") return mountSortingLab(el, lang);
       if (id === "binary-search-lab") return mountBinarySearchLab(el, lang);
       if (id === "subnet-calc") return mountSubnetLab(el, lang);

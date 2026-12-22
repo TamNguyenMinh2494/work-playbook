@@ -158,6 +158,7 @@ const CORE_SIM_IDS = [
 
 const INTERACTIVE_LAB_IDS = [
   "radix-converter",
+  "dsa-structures",
   "sorting-visualizer",
   "binary-search-lab",
   "subnet-calc",
@@ -186,6 +187,7 @@ const SIM_META = {
   "critical-path": { name: "Critical Path (CPM)", vi: "Đường găng (CPM)", period: "Core" },
   "incident-flow": { name: "Incident Flow", vi: "Luồng xử lý sự cố", period: "Core" },
   "radix-converter": { name: "Radix & Two's Comp", vi: "Đổi hệ cơ số & Bù 2", period: "Lab" },
+  "dsa-structures": { name: "Stack / Queue / BST", vi: "Cấu trúc DL (Stack/Queue/BST)", period: "DSA" },
   "sorting-visualizer": { name: "Sorting Visualizer", vi: "Trực quan Sắp xếp", period: "DSA" },
   "binary-search-lab": { name: "Binary vs Linear Search", vi: "Tìm kiếm Nhị phân", period: "DSA" },
   "subnet-calc": { name: "IPv4 Subnet / CIDR", vi: "Tính IPv4 Subnet & CIDR", period: "Net" },
