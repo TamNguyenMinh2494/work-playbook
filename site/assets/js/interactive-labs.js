@@ -593,7 +593,7 @@
       root.innerHTML = `
         <div class="lab-stage__head">
           <div>
-            <h2 class="lab-stage__title">${isVi ? "Trực quan thuật toán Sắp xếp (Coddy-style)" : "Sorting Algorithm Visualizer"}</h2>
+            <h2 class="lab-stage__title">${isVi ? "Trực quan thuật toán Sắp xếp" : "Sorting Algorithm Visualizer"}</h2>
             <p class="lab-stage__caption">${
               isVi
                 ? "Vừa xem biểu đồ chạy, vừa thấy dòng code đang thực thi, vừa chỉnh tốc độ và mảng đầu vào để thử các trường hợp biên."
@@ -1585,7 +1585,7 @@
 
 
   // =========================================================================
-  // 8. GRAPH ALGORITHMS (BFS / DFS / Dijkstra) — Coddy-style cockpit
+  // 8. GRAPH ALGORITHMS (BFS / DFS / Dijkstra)
   // =========================================================================
   function mountGraphLab(root, lang) {
     const isVi = lang === "vi";
@@ -2030,6 +2030,1134 @@
     return stop;
   }
 
+
+  // =========================================================================
+  // 10. HASH TABLE & COLLISION RESOLUTION LAB
+  // =========================================================================
+  function mountHashTableLab(root, lang) {
+    const isVi = lang === "vi";
+    let mode = "chaining"; // "chaining" | "probing"
+    let size = 7;
+    let steps = [];
+    let stepIdx = 0;
+    let speed = 1;
+    let timer = null;
+    let customVal = "15, 22, 8, 29, 4, 11, 18";
+
+    const codeChain = [
+      "function insert(key):",
+      "  idx = key % m",
+      "  if bucket[idx] is empty:",
+      "    bucket[idx] = [key]",
+      "  else:  // Collision!",
+      "    bucket[idx].append(key)",
+    ];
+    const codeProbe = [
+      "function insert(key):",
+      "  idx = key % m",
+      "  while table[idx] != EMPTY:",
+      "    collisions++",
+      "    idx = (idx + 1) % m",
+      "  table[idx] = key",
+    ];
+
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function parseKeys(str) {
+      return String(str || "")
+        .split(/[\s,;]+/)
+        .map((x) => parseInt(x, 10))
+        .filter((x) => Number.isFinite(x) && x >= 0 && x <= 999)
+        .slice(0, size * 2);
+    }
+
+    function buildTrace() {
+      const keys = parseKeys(customVal);
+      const out = [];
+      let collisions = 0;
+
+      if (mode === "chaining") {
+        const buckets = Array.from({ length: size }, () => []);
+        const snap = () => buckets.map((b) => b.slice());
+        out.push({
+          buckets: snap(),
+          activeIdx: -1,
+          key: null,
+          line: 0,
+          collisions: 0,
+          inserted: 0,
+          isCollision: false,
+          msg: isVi ? "Bảng băm rỗng. Sẵn sàng chèn khóa." : "Empty hash table. Ready to insert keys.",
+        });
+        keys.forEach((k, i) => {
+          const idx = k % size;
+          out.push({
+            buckets: snap(),
+            activeIdx: idx,
+            key: k,
+            line: 1,
+            collisions,
+            inserted: i,
+            isCollision: false,
+            msg: isVi ? `Băm h(${k}) = ${k} mod ${size} = ${idx}` : `Hash h(${k}) = ${k} mod ${size} = ${idx}`,
+          });
+          if (buckets[idx].length === 0) {
+            buckets[idx].push(k);
+            out.push({
+              buckets: snap(),
+              activeIdx: idx,
+              key: k,
+              line: 3,
+              collisions,
+              inserted: i + 1,
+              isCollision: false,
+              msg: isVi ? `Ô [${idx}] trống → đặt ${k} vào ô [${idx}]` : `Bucket [${idx}] empty → store ${k}`,
+            });
+          } else {
+            collisions++;
+            buckets[idx].push(k);
+            out.push({
+              buckets: snap(),
+              activeIdx: idx,
+              key: k,
+              line: 5,
+              collisions,
+              inserted: i + 1,
+              isCollision: true,
+              msg: isVi
+                ? `Đụng độ tại ô [${idx}]! Nối ${k} vào danh sách liên kết`
+                : `Collision at [${idx}]! Append ${k} to chain`,
+            });
+          }
+        });
+      } else {
+        const table = Array(size).fill(null);
+        const snap = () => table.slice();
+        out.push({
+          table: snap(),
+          activeIdx: -1,
+          probeIdx: -1,
+          key: null,
+          line: 0,
+          collisions: 0,
+          inserted: 0,
+          isCollision: false,
+          msg: isVi ? "Bảng băm rỗng (Linear Probing)." : "Empty table (Linear Probing).",
+        });
+        let inserted = 0;
+        keys.forEach((k) => {
+          let idx = k % size;
+          const start = idx;
+          out.push({
+            table: snap(),
+            activeIdx: idx,
+            probeIdx: -1,
+            key: k,
+            line: 1,
+            collisions,
+            inserted,
+            isCollision: false,
+            msg: isVi ? `Băm h(${k}) = ${k} mod ${size} = ${idx}` : `Hash h(${k}) = ${k} mod ${size} = ${idx}`,
+          });
+          let probes = 0;
+          while (table[idx] !== null && probes < size) {
+            collisions++;
+            out.push({
+              table: snap(),
+              activeIdx: start,
+              probeIdx: idx,
+              key: k,
+              line: 3,
+              collisions,
+              inserted,
+              isCollision: true,
+              msg: isVi
+                ? `Ô [${idx}] đã có ${table[idx]} → đụng độ, dò sang [${(idx + 1) % size}]`
+                : `Slot [${idx}] occupied by ${table[idx]} → probe [${(idx + 1) % size}]`,
+            });
+            idx = (idx + 1) % size;
+            probes++;
+          }
+          if (probes >= size) {
+            out.push({
+              table: snap(),
+              activeIdx: -1,
+              probeIdx: -1,
+              key: k,
+              line: 5,
+              collisions,
+              inserted,
+              isCollision: true,
+              msg: isVi ? `Bảng đầy, không thể chèn ${k}` : `Table full, cannot insert ${k}`,
+            });
+          } else {
+            table[idx] = k;
+            inserted++;
+            out.push({
+              table: snap(),
+              activeIdx: idx,
+              probeIdx: -1,
+              key: k,
+              line: 5,
+              collisions,
+              inserted,
+              isCollision: false,
+              msg: isVi ? `Đặt ${k} vào ô trống [${idx}]` : `Placed ${k} into empty slot [${idx}]`,
+            });
+          }
+        });
+      }
+      steps = out;
+      stepIdx = 0;
+    }
+
+    function renderSvg(st) {
+      const rowH = 44;
+      const svgH = Math.max(240, size * rowH + 40);
+      if (mode === "chaining") {
+        const rows = st.buckets
+          .map((b, i) => {
+            const y = 20 + i * rowH;
+            const isAct = i === st.activeIdx;
+            const stroke = isAct ? (st.isCollision ? "#ef4444" : "#53d4e3") : "#334155";
+            const fill = isAct ? (st.isCollision ? "rgba(239,68,68,0.18)" : "rgba(43,196,214,0.18)") : "rgba(15,23,42,0.55)";
+            let nodes = "";
+            b.forEach((v, j) => {
+              const nx = 140 + j * 88;
+              const isNew = isAct && j === b.length - 1 && v === st.key;
+              const nStroke = isNew ? (st.isCollision ? "#f59e0b" : "#22c55e") : "#53d4e3";
+              nodes += `<line x1="${nx - 26}" y1="${y + 18}" x2="${nx}" y2="${y + 18}" stroke="#64748b" stroke-width="2" />
+                <polygon points="${nx - 6},${y + 13} ${nx},${y + 18} ${nx - 6},${y + 23}" fill="#64748b" />
+                <rect x="${nx}" y="${y + 2}" width="62" height="32" rx="8" fill="rgba(15,23,42,0.85)" stroke="${nStroke}" stroke-width="2" />
+                <text x="${nx + 31}" y="${y + 23}" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="700">${v}</text>`;
+            });
+            const endX = 140 + b.length * 88;
+            return `<g>
+              <rect x="24" y="${y + 2}" width="88" height="32" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+              <text x="68" y="${y + 23}" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="700">[${i}]</text>
+              ${nodes}
+              ${b.length === 0 ? `<text x="136" y="${y + 23}" fill="#475569" font-size="12" font-family="monospace">null</text>` : `<text x="${endX}" y="${y + 23}" fill="#475569" font-size="11" font-family="monospace">→ null</text>`}
+            </g>`;
+          })
+          .join("");
+        return `<svg viewBox="0 0 660 ${svgH}" width="100%" style="max-height:420px;background:#0a0f17;border-radius:12px;border:1px solid var(--border);">${rows}</svg>`;
+      } else {
+        const rows = st.table
+          .map((v, i) => {
+            const y = 20 + i * rowH;
+            const isAct = i === st.activeIdx;
+            const isPrb = i === st.probeIdx;
+            const stroke = isPrb ? "#ef4444" : isAct ? "#53d4e3" : v !== null ? "#22c55e" : "#334155";
+            const fill = isPrb
+              ? "rgba(239,68,68,0.22)"
+              : isAct
+              ? "rgba(43,196,214,0.22)"
+              : v !== null
+              ? "rgba(34,197,94,0.12)"
+              : "rgba(15,23,42,0.55)";
+            return `<g>
+              <rect x="110" y="${y + 2}" width="420" height="34" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+              <text x="72" y="${y + 24}" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">[${i}]</text>
+              <text x="320" y="${y + 24}" text-anchor="middle" fill="${v !== null ? "#e2e8f0" : "#475569"}" font-size="14" font-weight="700" font-family="monospace">${v !== null ? v : "EMPTY"}</text>
+              ${isPrb ? `<text x="550" y="${y + 24}" fill="#f87171" font-size="12" font-weight="700">← đụng độ!</text>` : isAct && v !== null ? `<text x="550" y="${y + 24}" fill="#53d4e3" font-size="12" font-weight="700">← h(k)</text>` : ""}
+            </g>`;
+          })
+          .join("");
+        return `<svg viewBox="0 0 660 ${svgH}" width="100%" style="max-height:420px;background:#0a0f17;border-radius:12px;border:1px solid var(--border);">${rows}</svg>`;
+      }
+    }
+
+    function render() {
+      const st = steps[Math.min(stepIdx, steps.length - 1)] || steps[0];
+      const code = mode === "chaining" ? codeChain : codeProbe;
+      const lf = (st.inserted / size).toFixed(2);
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Bảng băm & Xử lý đụng độ (Hash Table)" : "Hash Table & Collision Resolution"}</h2>
+            <p class="lab-stage__caption">${isVi ? "Quan sát hàm băm h(k) = k mod m và cách xử lý khi hai khóa rơi cùng một ô." : "Visualize h(k) = k mod m and collision resolution with Chaining vs Linear Probing."}</p>
+          </div>
+          <span class="pill is-accent">DSA</span>
+        </div>
+        <div class="ilab-controls">
+          <button type="button" class="btn ${mode === "chaining" ? "btn-primary" : ""}" data-ht-mode="chaining">Chaining</button>
+          <button type="button" class="btn ${mode === "probing" ? "btn-primary" : ""}" data-ht-mode="probing">Linear Probing</button>
+          <label class="ilab-label" style="margin:0;">m =
+            <select class="ilab-select" data-ht-size>
+              ${[7, 10, 11].map((m) => `<option value="${m}" ${m === size ? "selected" : ""}>${m}</option>`).join("")}
+            </select>
+          </label>
+          <input type="text" class="ilab-input ilab-custom-arr" data-ht-keys value="${esc(customVal)}" placeholder="15, 22, 8, 29..." />
+          <button type="button" class="btn" data-ht-apply>${isVi ? "Áp dụng" : "Apply"}</button>
+        </div>
+        <div class="ilab-kpi-grid" style="margin-bottom:12px;">
+          <div class="ilab-kpi"><span>${isVi ? "Phần tử (n)" : "Keys (n)"}</span><strong>${st.inserted}</strong></div>
+          <div class="ilab-kpi"><span>${isVi ? "Kích thước (m)" : "Buckets (m)"}</span><strong>${size}</strong></div>
+          <div class="ilab-kpi"><span>${isVi ? "Hệ số tải (α)" : "Load Factor (α)"}</span><strong>${lf}</strong></div>
+          <div class="ilab-kpi"><span>${isVi ? "Lần đụng độ" : "Collisions"}</span><strong style="color:${st.collisions > 0 ? "#f59e0b" : "inherit"}">${st.collisions}</strong></div>
+        </div>
+        <div class="ilab-cockpit">
+          <div>
+            ${renderSvg(st)}
+            <div class="lab-note ${st.isCollision ? "is-chaos" : ""}" style="margin-top:10px;">
+              <strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${steps.length}:</strong> ${esc(st.msg)}
+            </div>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${isVi ? "Mã giả đồng bộ" : "Synchronized Pseudocode"}</div>
+            <pre class="ilab-code">${code
+              .map((ln, i) => `<div class="ilab-code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span>${esc(ln)}</div>`)
+              .join("")}</pre>
+          </div>
+        </div>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-ht-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-ht-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-ht-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <button type="button" class="btn" data-ht-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <div class="ilab-speed">
+            ${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-ht-spd="${sp}">${sp}x</button>`).join("")}
+          </div>
+        </div>
+        <div class="ilab-table-wrap" style="margin-top:14px;">
+          <table class="ilab-table">
+            <thead><tr><th>${isVi ? "Thao tác" : "Operation"}</th><th>${isVi ? "Trung bình" : "Average"}</th><th>${isVi ? "Xấu nhất" : "Worst"}</th><th>${isVi ? "Ghi chú" : "Note"}</th></tr></thead>
+            <tbody>
+              <tr><td>Search / Insert / Delete</td><td><code>O(1)</code></td><td><code>O(n)</code></td><td>${isVi ? "Xấu nhất xảy ra khi mọi khóa đụng độ cùng ô" : "Worst case when all keys collide"}</td></tr>
+            </tbody>
+          </table>
+        </div>`;
+
+      root.querySelectorAll("[data-ht-mode]").forEach((b) =>
+        b.addEventListener("click", () => {
+          stop();
+          mode = b.dataset.htMode;
+          buildTrace();
+          render();
+        }),
+      );
+      root.querySelector("[data-ht-size]")?.addEventListener("change", (e) => {
+        stop();
+        size = Number(e.target.value) || 7;
+        buildTrace();
+        render();
+      });
+      root.querySelector("[data-ht-apply]")?.addEventListener("click", () => {
+        stop();
+        customVal = root.querySelector("[data-ht-keys]")?.value || customVal;
+        buildTrace();
+        render();
+      });
+      root.querySelector("[data-ht-prev]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.max(0, stepIdx - 1);
+        render();
+      });
+      root.querySelector("[data-ht-next]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.min(steps.length - 1, stepIdx + 1);
+        render();
+      });
+      root.querySelector("[data-ht-reset]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = 0;
+        render();
+      });
+      root.querySelector("[data-ht-play]")?.addEventListener("click", () => {
+        if (timer) {
+          stop();
+          render();
+          return;
+        }
+        if (stepIdx >= steps.length - 1) stepIdx = 0;
+        timer = setInterval(() => {
+          if (stepIdx >= steps.length - 1) {
+            stop();
+            render();
+            return;
+          }
+          stepIdx++;
+          render();
+        }, Math.round(900 / speed));
+        render();
+      });
+      root.querySelectorAll("[data-ht-spd]").forEach((b) =>
+        b.addEventListener("click", () => {
+          speed = Number(b.dataset.htSpd) || 1;
+          if (timer) {
+            stop();
+            timer = setInterval(() => {
+              if (stepIdx >= steps.length - 1) {
+                stop();
+                render();
+                return;
+              }
+              stepIdx++;
+              render();
+            }, Math.round(900 / speed));
+          }
+          render();
+        }),
+      );
+    }
+
+    buildTrace();
+    render();
+    return stop;
+  }
+
+  // =========================================================================
+  // 11. LINKED LIST & POINTERS LAB
+  // =========================================================================
+  function mountLinkedListLab(root, lang) {
+    const isVi = lang === "vi";
+    let list = [10, 24, 38, 52];
+    let steps = [];
+    let stepIdx = 0;
+    let speed = 1;
+    let timer = null;
+    let code = [
+      "// Linked List ready",
+      "prev = null, curr = head",
+      "while curr != null:",
+      "  next = curr.next",
+      "  curr.next = prev",
+      "  prev = curr; curr = next",
+      "head = prev",
+    ];
+
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function setIdleTrace(msg) {
+      steps = [{ arr: list.slice(), head: 0, curr: -1, prev: -1, next: -1, reversed: false, line: 0, msg }];
+      stepIdx = 0;
+    }
+
+    function runReverseTrace() {
+      stop();
+      code = [
+        "function reverse(head):",
+        "  prev = null, curr = head",
+        "  while curr != null:",
+        "    next = curr.next",
+        "    curr.next = prev",
+        "    prev = curr; curr = next",
+        "  return prev",
+      ];
+      const out = [];
+      const arr = list.slice();
+      out.push({
+        arr: arr.slice(),
+        prev: -1,
+        curr: 0,
+        next: -1,
+        reversedCount: 0,
+        line: 1,
+        msg: isVi ? "Khởi tạo prev = null, curr = head" : "Init prev = null, curr = head",
+      });
+      for (let i = 0; i < arr.length; i++) {
+        out.push({
+          arr: arr.slice(),
+          prev: i - 1,
+          curr: i,
+          next: i + 1 < arr.length ? i + 1 : -1,
+          reversedCount: i,
+          line: 3,
+          msg: isVi ? `Lưu next = nút [${arr[i + 1] ?? "null"}]` : `Save next = [${arr[i + 1] ?? "null"}]`,
+        });
+        out.push({
+          arr: arr.slice(),
+          prev: i - 1,
+          curr: i,
+          next: i + 1 < arr.length ? i + 1 : -1,
+          reversedCount: i + 1,
+          line: 4,
+          msg: isVi
+            ? `Đảo mũi tên: (${arr[i]}).next → ${i > 0 ? arr[i - 1] : "null"}`
+            : `Reverse pointer: (${arr[i]}).next → ${i > 0 ? arr[i - 1] : "null"}`,
+        });
+        out.push({
+          arr: arr.slice(),
+          prev: i,
+          curr: i + 1 < arr.length ? i + 1 : -1,
+          next: -1,
+          reversedCount: i + 1,
+          line: 5,
+          msg: isVi ? `Dịch prev sang ${arr[i]}, curr sang ${arr[i + 1] ?? "null"}` : `Move prev=${arr[i]}, curr=${arr[i + 1] ?? "null"}`,
+        });
+      }
+      list.reverse();
+      out.push({
+        arr: list.slice(),
+        prev: 0,
+        curr: -1,
+        next: -1,
+        reversedCount: list.length,
+        line: 6,
+        msg: isVi ? "Hoàn tất đảo ngược danh sách liên kết!" : "List reversal complete!",
+      });
+      steps = out;
+      stepIdx = 0;
+      render();
+    }
+
+    function runInsertHead(val) {
+      stop();
+      code = [
+        `function insertHead(${val}):`,
+        `  node = new Node(${val})`,
+        "  node.next = head",
+        "  head = node",
+      ];
+      const before = list.slice();
+      list.unshift(val);
+      steps = [
+        { arr: before, prev: -1, curr: 0, next: -1, line: 1, msg: isVi ? `Tạo nút mới (${val})` : `Create new node (${val})` },
+        { arr: list.slice(), prev: -1, curr: 0, next: 1, line: 2, msg: isVi ? `Trỏ (${val}).next → head cũ (${before[0] ?? "null"})` : `Point (${val}).next → old head` },
+        { arr: list.slice(), prev: -1, curr: 0, next: -1, line: 3, msg: isVi ? `Cập nhật head = (${val}) — O(1)` : `Update head = (${val}) — O(1)` },
+      ];
+      stepIdx = 0;
+      render();
+    }
+
+    function runInsertTail(val) {
+      stop();
+      code = [
+        `function insertTail(${val}):`,
+        "  curr = head",
+        "  while curr.next != null:",
+        "    curr = curr.next",
+        `  curr.next = new Node(${val})`,
+      ];
+      const out = [];
+      for (let i = 0; i < list.length; i++) {
+        out.push({
+          arr: list.slice(),
+          prev: -1,
+          curr: i,
+          next: -1,
+          line: i === 0 ? 1 : 3,
+          msg: isVi ? `Duyệt đến nút (${list[i]})` : `Traverse to (${list[i]})`,
+        });
+      }
+      list.push(val);
+      out.push({
+        arr: list.slice(),
+        prev: list.length - 2,
+        curr: list.length - 1,
+        next: -1,
+        line: 4,
+        msg: isVi ? `Gắn nút mới (${val}) vào cuối danh sách!` : `Attach new node (${val}) at tail!`,
+      });
+      steps = out;
+      stepIdx = 0;
+      render();
+    }
+
+    function runDeleteVal(val) {
+      stop();
+      code = [
+        `function delete(${val}):`,
+        "  curr = head, prev = null",
+        `  while curr != null and curr.val != ${val}:`,
+        "    prev = curr; curr = curr.next",
+        "  if curr != null: prev.next = curr.next",
+      ];
+      const idx = list.indexOf(val);
+      const out = [];
+      const maxCheck = idx === -1 ? list.length : idx + 1;
+      for (let i = 0; i < maxCheck; i++) {
+        out.push({
+          arr: list.slice(),
+          prev: i - 1,
+          curr: i,
+          next: -1,
+          line: 2,
+          msg: isVi ? `Kiểm tra (${list[i]}) == ${val}? ${list[i] === val ? "KHỚP" : "Không"}` : `Check (${list[i]}) == ${val}?`,
+        });
+      }
+      if (idx === -1) {
+        out.push({
+          arr: list.slice(),
+          prev: -1,
+          curr: -1,
+          next: -1,
+          line: 4,
+          msg: isVi ? `Không tìm thấy ${val} trong danh sách` : `Value ${val} not found`,
+        });
+      } else {
+        list.splice(idx, 1);
+        out.push({
+          arr: list.slice(),
+          prev: idx - 1,
+          curr: idx < list.length ? idx : -1,
+          next: -1,
+          line: 4,
+          msg: isVi ? `Đã gỡ nút (${val}) và nối lại con trỏ!` : `Removed (${val}) and relinked pointers!`,
+        });
+      }
+      steps = out;
+      stepIdx = 0;
+      render();
+    }
+
+    function renderSvg(st) {
+      const n = st.arr.length;
+      const w = Math.max(660, 110 + n * 118 + 90);
+      const parts = [];
+      st.arr.forEach((v, i) => {
+        const x = 56 + i * 118;
+        const y = 86;
+        const isCurr = i === st.curr;
+        const isPrev = i === st.prev;
+        const isNext = i === st.next;
+        const stroke = isCurr ? "#f59e0b" : isPrev ? "#22c55e" : isNext ? "#38bdf8" : "#53d4e3";
+        const fill = isCurr ? "rgba(245,158,11,0.18)" : isPrev ? "rgba(34,197,94,0.15)" : "rgba(15,23,42,0.8)";
+        if (i === 0) {
+          parts.push(`<text x="${x + 36}" y="42" text-anchor="middle" fill="#53d4e3" font-size="11" font-weight="700">HEAD</text>
+            <line x1="${x + 36}" y1="48" x2="${x + 36}" y2="${y - 4}" stroke="#53d4e3" stroke-width="2" />`);
+        }
+        if (isCurr) parts.push(`<text x="${x + 36}" y="${y + 72}" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">▲ curr</text>`);
+        if (isPrev) parts.push(`<text x="${x + 36}" y="${y + 88}" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="700">▲ prev</text>`);
+        if (isNext) parts.push(`<text x="${x + 36}" y="${y - 12}" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">▼ next</text>`);
+
+        parts.push(`<rect x="${x}" y="${y}" width="52" height="44" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2" />
+          <rect x="${x + 52}" y="${y}" width="24" height="44" rx="6" fill="rgba(30,41,59,0.9)" stroke="${stroke}" stroke-width="2" />
+          <text x="${x + 26}" y="${y + 27}" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">${v}</text>
+          <circle cx="${x + 64}" cy="${y + 22}" r="4" fill="${stroke}" />`);
+
+        if (i < n - 1) {
+          const isRev = typeof st.reversedCount === "number" && i < st.reversedCount;
+          if (isRev) {
+            parts.push(`<line x1="${x + 76}" y1="${y + 22}" x2="${x + 114}" y2="${y + 22}" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="4 3" />
+              <polygon points="${x + 82},${y + 17} ${x + 76},${y + 22} ${x + 82},${y + 27}" fill="#22c55e" />`);
+          } else {
+            parts.push(`<line x1="${x + 76}" y1="${y + 22}" x2="${x + 118}" y2="${y + 22}" stroke="#64748b" stroke-width="2.5" />
+              <polygon points="${x + 110},${y + 17} ${x + 118},${y + 22} ${x + 110},${y + 27}" fill="#64748b" />`);
+          }
+        } else {
+          parts.push(`<line x1="${x + 76}" y1="${y + 22}" x2="${x + 110}" y2="${y + 22}" stroke="#64748b" stroke-width="2" />
+            <text x="${x + 118}" y="${y + 26}" fill="#64748b" font-size="12" font-weight="700" font-family="monospace">NULL</text>`);
+        }
+      });
+      if (n === 0) {
+        parts.push(`<text x="330" y="110" text-anchor="middle" fill="#64748b" font-size="14" font-family="monospace">HEAD → NULL (Empty)</text>`);
+      }
+      return `<svg viewBox="0 0 ${w} 200" width="100%" style="background:#0a0f17;border-radius:12px;border:1px solid var(--border);">${parts.join("")}</svg>`;
+    }
+
+    function render() {
+      const st = steps[Math.min(stepIdx, steps.length - 1)] || steps[0];
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Danh sách liên kết & Con trỏ (Linked List)" : "Singly Linked List & Pointers"}</h2>
+            <p class="lab-stage__caption">${isVi ? "Theo dõi trực tiếp các con trỏ HEAD, prev, curr, next khi thêm, xóa và đảo ngược danh sách." : "Watch HEAD, prev, curr, and next pointers move during insert, delete, and reverse."}</p>
+          </div>
+          <span class="pill is-accent">DSA</span>
+        </div>
+        <div class="ilab-controls">
+          <input type="number" class="ilab-input" data-ll-val value="77" style="width:86px;" />
+          <button type="button" class="btn btn-primary" data-ll-head>${isVi ? "Thêm đầu" : "Insert Head"}</button>
+          <button type="button" class="btn" data-ll-tail>${isVi ? "Thêm cuối" : "Insert Tail"}</button>
+          <button type="button" class="btn btn-danger" data-ll-del>${isVi ? "Xóa giá trị" : "Delete"}</button>
+          <button type="button" class="btn" data-ll-rev>${isVi ? "Đảo ngược (Reverse)" : "Reverse"}</button>
+          <button type="button" class="btn" data-ll-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+        </div>
+        <div class="ilab-cockpit">
+          <div>
+            ${renderSvg(st)}
+            <div class="lab-note" style="margin-top:10px;">
+              <strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${steps.length}:</strong> ${esc(st.msg)}
+            </div>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${isVi ? "Mã giả đồng bộ" : "Synchronized Pseudocode"}</div>
+            <pre class="ilab-code">${code
+              .map((ln, i) => `<div class="ilab-code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span>${esc(ln)}</div>`)
+              .join("")}</pre>
+          </div>
+        </div>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-ll-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-ll-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-ll-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <div class="ilab-speed">
+            ${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-ll-spd="${sp}">${sp}x</button>`).join("")}
+          </div>
+        </div>
+        <div class="ilab-table-wrap" style="margin-top:14px;">
+          <table class="ilab-table">
+            <thead><tr><th>${isVi ? "Thao tác" : "Operation"}</th><th>Linked List</th><th>Array</th></tr></thead>
+            <tbody>
+              <tr><td>${isVi ? "Truy cập theo index" : "Access by index"}</td><td><code>O(n)</code></td><td><code>O(1)</code></td></tr>
+              <tr><td>${isVi ? "Chèn / Xóa ở đầu" : "Insert / Delete Head"}</td><td><code>O(1)</code></td><td><code>O(n)</code></td></tr>
+              <tr><td>${isVi ? "Tìm kiếm giá trị" : "Search value"}</td><td><code>O(n)</code></td><td><code>O(n)</code></td></tr>
+            </tbody>
+          </table>
+        </div>`;
+
+      const getVal = () => parseInt(root.querySelector("[data-ll-val]")?.value || "0", 10) || 0;
+      root.querySelector("[data-ll-head]")?.addEventListener("click", () => runInsertHead(getVal()));
+      root.querySelector("[data-ll-tail]")?.addEventListener("click", () => runInsertTail(getVal()));
+      root.querySelector("[data-ll-del]")?.addEventListener("click", () => runDeleteVal(getVal()));
+      root.querySelector("[data-ll-rev]")?.addEventListener("click", runReverseTrace);
+      root.querySelector("[data-ll-reset]")?.addEventListener("click", () => {
+        stop();
+        list = [10, 24, 38, 52];
+        setIdleTrace(isVi ? "Đã đặt lại danh sách [10, 24, 38, 52]." : "Reset list to [10, 24, 38, 52].");
+        render();
+      });
+      root.querySelector("[data-ll-prev]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.max(0, stepIdx - 1);
+        render();
+      });
+      root.querySelector("[data-ll-next]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.min(steps.length - 1, stepIdx + 1);
+        render();
+      });
+      root.querySelector("[data-ll-play]")?.addEventListener("click", () => {
+        if (timer) {
+          stop();
+          render();
+          return;
+        }
+        if (stepIdx >= steps.length - 1) stepIdx = 0;
+        timer = setInterval(() => {
+          if (stepIdx >= steps.length - 1) {
+            stop();
+            render();
+            return;
+          }
+          stepIdx++;
+          render();
+        }, Math.round(900 / speed));
+        render();
+      });
+      root.querySelectorAll("[data-ll-spd]").forEach((b) =>
+        b.addEventListener("click", () => {
+          speed = Number(b.dataset.llSpd) || 1;
+          render();
+        }),
+      );
+    }
+
+    setIdleTrace(isVi ? "Chọn thao tác ở trên để xem con trỏ di chuyển." : "Pick an operation above to animate pointers.");
+    render();
+    return stop;
+  }
+
+  // =========================================================================
+  // 12. SQL JOIN VISUALIZER
+  // =========================================================================
+  function mountSqlJoinLab(root, lang) {
+    const isVi = lang === "vi";
+    const users = [
+      { id: 1, name: "An" },
+      { id: 2, name: "Bình" },
+      { id: 3, name: "Chi" },
+      { id: 4, name: "Dũng" },
+    ];
+    const orders = [
+      { oid: 101, user_id: 1, item: "Laptop" },
+      { oid: 102, user_id: 2, item: "Mouse" },
+      { oid: 103, user_id: 1, item: "SSD" },
+      { oid: 104, user_id: 99, item: "Cable" },
+    ];
+    let joinType = "INNER"; // INNER | LEFT | RIGHT | FULL
+    let steps = [];
+    let stepIdx = 0;
+    let speed = 1;
+    let timer = null;
+
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function buildTrace() {
+      const out = [];
+      const rows = [];
+      const matchedOrders = new Set();
+
+      out.push({
+        uIdx: -1,
+        oIdx: -1,
+        rows: [],
+        line: 0,
+        msg: isVi ? `Bắt đầu thực thi ${joinType} JOIN giữa users và orders.` : `Start ${joinType} JOIN between users and orders.`,
+      });
+
+      users.forEach((u, ui) => {
+        let matched = false;
+        orders.forEach((o, oi) => {
+          if (u.id === o.user_id) {
+            matched = true;
+            matchedOrders.add(oi);
+            rows.push({ uid: u.id, name: u.name, oid: o.oid, item: o.item, kind: "match" });
+            out.push({
+              uIdx: ui,
+              oIdx: oi,
+              rows: rows.slice(),
+              line: 2,
+              msg: isVi
+                ? `Khớp: users.id=${u.id} (${u.name}) == orders.user_id=${o.user_id} (${o.item})`
+                : `Match: users.id=${u.id} (${u.name}) == orders.user_id=${o.user_id} (${o.item})`,
+            });
+          }
+        });
+        if (!matched && (joinType === "LEFT" || joinType === "FULL")) {
+          rows.push({ uid: u.id, name: u.name, oid: "NULL", item: "NULL", kind: "null" });
+          out.push({
+            uIdx: ui,
+            oIdx: -1,
+            rows: rows.slice(),
+            line: 1,
+            msg: isVi
+              ? `Không có đơn cho ${u.name} (id=${u.id}) → giữ lại và điền NULL`
+              : `No order for ${u.name} (id=${u.id}) → keep row with NULLs`,
+          });
+        }
+      });
+
+      if (joinType === "RIGHT" || joinType === "FULL") {
+        orders.forEach((o, oi) => {
+          if (!matchedOrders.has(oi)) {
+            rows.push({ uid: "NULL", name: "NULL", oid: o.oid, item: o.item, kind: "null" });
+            out.push({
+              uIdx: -1,
+              oIdx: oi,
+              rows: rows.slice(),
+              line: 1,
+              msg: isVi
+                ? `Đơn #${o.oid} (user_id=${o.user_id}) không có user khớp → giữ lại và điền NULL`
+                : `Order #${o.oid} (user_id=${o.user_id}) has no user → keep with NULLs`,
+            });
+          }
+        });
+      }
+
+      out.push({
+        uIdx: -1,
+        oIdx: -1,
+        rows: rows.slice(),
+        line: 3,
+        msg: isVi ? `Hoàn tất! Kết quả có ${rows.length} dòng.` : `Done! ${rows.length} result rows.`,
+      });
+      steps = out;
+      stepIdx = 0;
+    }
+
+    function renderVenn() {
+      const lFill = joinType === "LEFT" || joinType === "FULL" ? "rgba(43,196,214,0.45)" : "rgba(43,196,214,0.12)";
+      const rFill = joinType === "RIGHT" || joinType === "FULL" ? "rgba(43,196,214,0.45)" : "rgba(43,196,214,0.12)";
+      const mFill = "rgba(43,196,214,0.8)";
+      return `<svg viewBox="0 0 320 120" width="100%" style="max-width:340px;display:block;margin:0 auto 10px;">
+        <defs>
+          <clipPath id="sql-l-clip"><circle cx="128" cy="60" r="44" /></clipPath>
+        </defs>
+        <circle cx="128" cy="60" r="44" fill="${lFill}" stroke="#53d4e3" stroke-width="2" />
+        <circle cx="192" cy="60" r="44" fill="${rFill}" stroke="#53d4e3" stroke-width="2" />
+        <circle cx="192" cy="60" r="44" fill="${mFill}" clip-path="url(#sql-l-clip)" opacity="0.85" />
+        <text x="108" y="64" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">users</text>
+        <text x="212" y="64" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">orders</text>
+        <text x="160" y="114" text-anchor="middle" fill="#53d4e3" font-size="11" font-weight="700">${joinType} JOIN</text>
+      </svg>`;
+    }
+
+    function render() {
+      const st = steps[Math.min(stepIdx, steps.length - 1)] || steps[0];
+      const sqlLines = [
+        "SELECT u.id, u.name, o.oid, o.item",
+        `FROM users u ${joinType} JOIN orders o`,
+        "  ON u.id = o.user_id;",
+        `-- ${st.rows.length} rows returned`,
+      ];
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Trực quan hóa SQL JOIN" : "SQL JOIN Visualizer"}</h2>
+            <p class="lab-stage__caption">${isVi ? "So sánh INNER, LEFT, RIGHT và FULL OUTER JOIN bằng biểu đồ Venn và đối chiếu từng dòng." : "Compare INNER, LEFT, RIGHT, and FULL OUTER JOIN with live Venn and row matching."}</p>
+          </div>
+          <span class="pill is-accent">DB</span>
+        </div>
+        <div class="ilab-controls">
+          ${["INNER", "LEFT", "RIGHT", "FULL"].map((jt) => `<button type="button" class="btn ${joinType === jt ? "btn-primary" : ""}" data-sql-jt="${jt}">${jt} JOIN</button>`).join("")}
+        </div>
+        <div class="ilab-cockpit">
+          <div>
+            ${renderVenn()}
+            <div class="ilab-sql-grid">
+              <div class="ilab-sql-card">
+                <h4>users</h4>
+                <table class="ilab-table"><thead><tr><th>id</th><th>name</th></tr></thead><tbody>
+                  ${users.map((u, i) => `<tr class="${i === st.uIdx ? "ilab-sql-row-active" : ""}"><td>${u.id}</td><td>${u.name}</td></tr>`).join("")}
+                </tbody></table>
+              </div>
+              <div class="ilab-sql-card">
+                <h4>orders</h4>
+                <table class="ilab-table"><thead><tr><th>oid</th><th>user_id</th><th>item</th></tr></thead><tbody>
+                  ${orders.map((o, i) => `<tr class="${i === st.oIdx ? "ilab-sql-row-active" : ""}"><td>${o.oid}</td><td>${o.user_id}</td><td>${o.item}</td></tr>`).join("")}
+                </tbody></table>
+              </div>
+            </div>
+            <div class="lab-note" style="margin-top:10px;">
+              <strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${steps.length}:</strong> ${esc(st.msg)}
+            </div>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${isVi ? "Câu lệnh SQL đồng bộ" : "Synchronized SQL Query"}</div>
+            <pre class="ilab-code">${sqlLines
+              .map((ln, i) => `<div class="ilab-code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span>${esc(ln)}</div>`)
+              .join("")}</pre>
+            <div style="margin-top:12px;">
+              <div class="ilab-code-head" style="margin-bottom:6px;">${isVi ? "Bảng kết quả" : "Result Set"}</div>
+              <table class="ilab-table">
+                <thead><tr><th>u.id</th><th>u.name</th><th>o.oid</th><th>o.item</th></tr></thead>
+                <tbody>
+                  ${st.rows.length ? st.rows.map((r) => `<tr class="${r.kind === "match" ? "ilab-sql-row-match" : "ilab-sql-row-null"}"><td>${r.uid}</td><td>${r.name}</td><td>${r.oid}</td><td>${r.item}</td></tr>`).join("") : `<tr><td colspan="4" class="ilab-muted">${isVi ? "(chưa có dòng nào)" : "(no rows yet)"}</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-sql-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-sql-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-sql-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <button type="button" class="btn" data-sql-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <div class="ilab-speed">
+            ${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-sql-spd="${sp}">${sp}x</button>`).join("")}
+          </div>
+        </div>`;
+
+      root.querySelectorAll("[data-sql-jt]").forEach((b) =>
+        b.addEventListener("click", () => {
+          stop();
+          joinType = b.dataset.sqlJt;
+          buildTrace();
+          render();
+        }),
+      );
+      root.querySelector("[data-sql-prev]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.max(0, stepIdx - 1);
+        render();
+      });
+      root.querySelector("[data-sql-next]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.min(steps.length - 1, stepIdx + 1);
+        render();
+      });
+      root.querySelector("[data-sql-reset]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = 0;
+        render();
+      });
+      root.querySelector("[data-sql-play]")?.addEventListener("click", () => {
+        if (timer) {
+          stop();
+          render();
+          return;
+        }
+        if (stepIdx >= steps.length - 1) stepIdx = 0;
+        timer = setInterval(() => {
+          if (stepIdx >= steps.length - 1) {
+            stop();
+            render();
+            return;
+          }
+          stepIdx++;
+          render();
+        }, Math.round(950 / speed));
+        render();
+      });
+      root.querySelectorAll("[data-sql-spd]").forEach((b) =>
+        b.addEventListener("click", () => {
+          speed = Number(b.dataset.sqlSpd) || 1;
+          render();
+        }),
+      );
+    }
+
+    buildTrace();
+    render();
+    return stop;
+  }
+
+  // =========================================================================
+  // 13. TCP 3-WAY HANDSHAKE & DATA FLOW LAB
+  // =========================================================================
+  function mountTcpHandshakeLab(root, lang) {
+    const isVi = lang === "vi";
+    let packetLoss = false;
+    let stepIdx = 0;
+    let speed = 1;
+    let timer = null;
+
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function getSteps() {
+      const base = [
+        { from: "C", to: "S", flag: "SYN", detail: "seq=100", cs: "SYN_SENT", ss: "LISTEN", lost: false, msg: isVi ? "Client gửi SYN (seq=100) yêu cầu mở kết nối TCP." : "Client sends SYN (seq=100) to initiate TCP." },
+      ];
+      if (packetLoss) {
+        base.push({ from: "S", to: "C", flag: "SYN-ACK", detail: "seq=300, ack=101 (LOST)", cs: "SYN_SENT", ss: "SYN_RCVD", lost: true, msg: isVi ? "Gói SYN-ACK bị mất trên mạng! Server hết timeout." : "SYN-ACK packet dropped! Waiting for RTO timeout." });
+        base.push({ from: "S", to: "C", flag: "SYN-ACK (Retry)", detail: "seq=300, ack=101", cs: "SYN_SENT", ss: "SYN_RCVD", lost: false, msg: isVi ? "Server tự động gửi lại SYN-ACK (Retransmission)." : "Server retransmits SYN-ACK automatically." });
+      } else {
+        base.push({ from: "S", to: "C", flag: "SYN-ACK", detail: "seq=300, ack=101", cs: "SYN_SENT", ss: "SYN_RCVD", lost: false, msg: isVi ? "Server đồng ý và trả SYN-ACK (seq=300, ack=101)." : "Server accepts and replies SYN-ACK (seq=300, ack=101)." });
+      }
+      base.push(
+        { from: "C", to: "S", flag: "ACK", detail: "seq=101, ack=301", cs: "ESTABLISHED", ss: "ESTABLISHED", lost: false, msg: isVi ? "Client gửi ACK → Hoàn tất bắt tay 3 bước (ESTABLISHED)!" : "Client sends ACK → Connection ESTABLISHED!" },
+        { from: "C", to: "S", flag: "PSH / ACK", detail: "GET /index (len=120)", cs: "ESTABLISHED", ss: "ESTABLISHED", lost: false, msg: isVi ? "Truyền dữ liệu HTTP request (120 bytes)." : "Transfer HTTP request payload (120 bytes)." },
+        { from: "S", to: "C", flag: "ACK", detail: "ack=221", cs: "ESTABLISHED", ss: "ESTABLISHED", lost: false, msg: isVi ? "Server xác nhận đã nhận đủ 120 bytes (101+120=221)." : "Server ACKs receipt (101+120=221)." },
+        { from: "C", to: "S", flag: "FIN / ACK", detail: "seq=221", cs: "FIN_WAIT_1", ss: "CLOSE_WAIT", lost: false, msg: isVi ? "Client xin đóng kết nối (FIN)." : "Client requests teardown (FIN)." },
+        { from: "S", to: "C", flag: "FIN / ACK", detail: "seq=301, ack=222", cs: "TIME_WAIT", ss: "LAST_ACK", lost: false, msg: isVi ? "Server gửi ACK & FIN đóng chiều ngược lại." : "Server sends FIN/ACK to close its side." },
+        { from: "C", to: "S", flag: "ACK", detail: "ack=302", cs: "CLOSED", ss: "CLOSED", lost: false, msg: isVi ? "Client xác nhận cuối → Đóng kết nối hoàn toàn." : "Final ACK → Connection CLOSED." },
+      );
+      return base;
+    }
+
+    function renderSvg(list) {
+      const h = 50 + list.length * 46;
+      const lines = list
+        .map((st, i) => {
+          const y1 = 44 + i * 46;
+          const y2 = y1 + 24;
+          const active = i === stepIdx;
+          const done = i < stepIdx;
+          const op = active ? 1 : done ? 0.55 : 0.16;
+          const x1 = st.from === "C" ? 130 : 490;
+          const x2 = st.to === "C" ? (st.lost ? 310 : 130) : (st.lost ? 310 : 490);
+          const color = st.lost ? "#ef4444" : active ? "#53d4e3" : "#64748b";
+          const midX = (x1 + x2) / 2;
+          const midY = (y1 + y2) / 2;
+          const dir = x2 > x1 ? 1 : -1;
+          return `<g opacity="${op}">
+            <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${active ? 3 : 2}" ${st.lost ? 'stroke-dasharray="5 4"' : ""} />
+            ${st.lost ? `<text x="${x2}" y="${y2 + 4}" text-anchor="middle" fill="#ef4444" font-size="16" font-weight="900">✕</text>` : `<polygon points="${x2 - dir * 9},${y2 - 5} ${x2},${y2} ${x2 - dir * 9},${y2 + 5}" fill="${color}" />`}
+            <rect x="${midX - 88}" y="${midY - 12}" width="176" height="20" rx="6" fill="#0f172a" stroke="${color}" stroke-width="1" />
+            <text x="${midX}" y="${midY + 2}" text-anchor="middle" fill="${active ? "#e2e8f0" : "#cbd5e1"}" font-size="11" font-weight="700">${esc(st.flag)} · ${esc(st.detail)}</text>
+          </g>`;
+        })
+        .join("");
+
+      return `<svg viewBox="0 0 620 ${h}" width="100%" style="background:#0a0f17;border-radius:12px;border:1px solid var(--border);">
+        <text x="130" y="24" text-anchor="middle" fill="#53d4e3" font-size="13" font-weight="700">Client</text>
+        <text x="490" y="24" text-anchor="middle" fill="#22c55e" font-size="13" font-weight="700">Server</text>
+        <line x1="130" y1="32" x2="130" y2="${h - 14}" stroke="#334155" stroke-width="2" />
+        <line x1="490" y1="32" x2="490" y2="${h - 14}" stroke="#334155" stroke-width="2" />
+        ${lines}
+      </svg>`;
+    }
+
+    function render() {
+      const list = getSteps();
+      stepIdx = Math.min(stepIdx, list.length - 1);
+      const st = list[stepIdx];
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Bắt tay 3 bước TCP (3-Way Handshake)" : "TCP 3-Way Handshake & Flow"}</h2>
+            <p class="lab-stage__caption">${isVi ? "Theo dõi SYN, SYN-ACK, ACK, truyền dữ liệu, đóng kết nối và kịch bản mất gói tin." : "Trace SYN, SYN-ACK, ACK, data transfer, teardown, and packet loss retransmission."}</p>
+          </div>
+          <span class="pill is-accent">Net</span>
+        </div>
+        <div class="ilab-controls">
+          <label class="ilab-toggle-label">
+            <input type="checkbox" data-tcp-loss ${packetLoss ? "checked" : ""} />
+            ${isVi ? "Mô phỏng mất gói tin (Packet Loss / Retry)" : "Simulate Packet Loss / Retransmit"}
+          </label>
+        </div>
+        <div class="ilab-tcp-states">
+          <div class="ilab-tcp-state-box"><span>Client State</span><strong>${esc(st.cs)}</strong></div>
+          <div class="ilab-tcp-state-box"><span>Server State</span><strong>${esc(st.ss)}</strong></div>
+        </div>
+        ${renderSvg(list)}
+        <div class="lab-note ${st.lost ? "is-chaos" : ""}" style="margin-top:10px;">
+          <strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${list.length}:</strong> ${esc(st.msg)}
+        </div>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-tcp-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-tcp-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-tcp-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <button type="button" class="btn" data-tcp-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <div class="ilab-speed">
+            ${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-tcp-spd="${sp}">${sp}x</button>`).join("")}
+          </div>
+        </div>`;
+
+      root.querySelector("[data-tcp-loss]")?.addEventListener("change", (e) => {
+        stop();
+        packetLoss = Boolean(e.target.checked);
+        stepIdx = 0;
+        render();
+      });
+      root.querySelector("[data-tcp-prev]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.max(0, stepIdx - 1);
+        render();
+      });
+      root.querySelector("[data-tcp-next]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.min(list.length - 1, stepIdx + 1);
+        render();
+      });
+      root.querySelector("[data-tcp-reset]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = 0;
+        render();
+      });
+      root.querySelector("[data-tcp-play]")?.addEventListener("click", () => {
+        if (timer) {
+          stop();
+          render();
+          return;
+        }
+        if (stepIdx >= list.length - 1) stepIdx = 0;
+        timer = setInterval(() => {
+          const curList = getSteps();
+          if (stepIdx >= curList.length - 1) {
+            stop();
+            render();
+            return;
+          }
+          stepIdx++;
+          render();
+        }, Math.round(1100 / speed));
+        render();
+      });
+      root.querySelectorAll("[data-tcp-spd]").forEach((b) =>
+        b.addEventListener("click", () => {
+          speed = Number(b.dataset.tcpSpd) || 1;
+          render();
+        }),
+      );
+    }
+
+    render();
+    return stop;
+  }
+
   window.InteractiveLabs = {
     ids: [
       "radix-converter",
@@ -2041,6 +3169,10 @@
       "subnet-calc",
       "cpu-scheduler",
       "breakeven-lab",
+      "hash-table-lab",
+      "linked-list-lab",
+      "sql-join-lab",
+      "tcp-handshake-lab",
     ],
     mount(el, id, lang) {
       if (!el) return () => {};
@@ -2053,6 +3185,10 @@
       if (id === "subnet-calc") return mountSubnetLab(el, lang);
       if (id === "cpu-scheduler") return mountCpuSchedulerLab(el, lang);
       if (id === "breakeven-lab") return mountBreakEvenLab(el, lang);
+      if (id === "hash-table-lab") return mountHashTableLab(el, lang);
+      if (id === "linked-list-lab") return mountLinkedListLab(el, lang);
+      if (id === "sql-join-lab") return mountSqlJoinLab(el, lang);
+      if (id === "tcp-handshake-lab") return mountTcpHandshakeLab(el, lang);
       return () => {};
     },
   };

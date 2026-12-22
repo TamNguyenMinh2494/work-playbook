@@ -180,6 +180,10 @@ const INTERACTIVE_LAB_IDS = [
   "subnet-calc",
   "cpu-scheduler",
   "breakeven-lab",
+  "hash-table-lab",
+  "linked-list-lab",
+  "sql-join-lab",
+  "tcp-handshake-lab",
 ];
 
 const SIM_META = {
@@ -211,6 +215,10 @@ const SIM_META = {
   "subnet-calc": { name: "IPv4 Subnet / CIDR", vi: "Tính IPv4 Subnet & CIDR", period: "Net" },
   "cpu-scheduler": { name: "CPU Scheduler (Gantt)", vi: "Lập lịch CPU (FCFS/SJF/RR)", period: "OS" },
   "breakeven-lab": { name: "Break-Even Chart", vi: "Biểu đồ Điểm hòa vốn", period: "Biz" },
+  "hash-table-lab": { name: "Hash Table & Collisions", vi: "Bảng băm & Đụng độ", period: "DSA" },
+  "linked-list-lab": { name: "Linked List & Pointers", vi: "Danh sách liên kết", period: "DSA" },
+  "sql-join-lab": { name: "SQL JOIN Visualizer", vi: "Trực quan SQL JOIN", period: "DB" },
+  "tcp-handshake-lab": { name: "TCP 3-Way Handshake", vi: "Bắt tay 3 bước TCP", period: "Net" },
 };
 
 function getSimLabel(id) {
@@ -1107,7 +1115,7 @@ async function init() {
 init();
 
 // ---------------------------------------------------------------------------
-// Google Cloud-style Global Quick Search (Ctrl+K / Cmd+K / '/')
+// Global Quick Search (Ctrl+K / Cmd+K / '/')
 // ---------------------------------------------------------------------------
 let _cmdkIdx = 0;
 let _cmdkRows = [];

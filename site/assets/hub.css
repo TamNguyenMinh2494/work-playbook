@@ -56,14 +56,7 @@
 
 body {
   margin: 0;
-  font-family:
-    "Inter",
-    -apple-system,
-    BlinkMacSystemFont,
-    "SF Pro Display",
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
@@ -132,6 +125,7 @@ body {
   justify-content: center;
 }
 
+
 .hub-tabs {
   display: inline-flex;
   align-items: center;
@@ -151,9 +145,7 @@ body {
   padding: 6px 14px;
   border-radius: 999px;
   cursor: pointer;
-  transition:
-    background 0.18s ease,
-    color 0.18s ease;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
 .hub-tab:hover {
@@ -286,9 +278,7 @@ body {
   color: var(--text);
   font-size: 13.5px;
   outline: none;
-  transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .hub-search:focus {
@@ -316,10 +306,7 @@ body {
   padding: 6px 12px;
   border-radius: 999px;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .chip:hover {
@@ -364,10 +351,7 @@ body {
   border-radius: var(--radius-lg);
   padding: 20px;
   cursor: pointer;
-  transition:
-    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
   color: inherit;
 }
 
@@ -502,24 +486,15 @@ body {
 .skeleton {
   height: 170px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(
-    90deg,
-    var(--surface) 25%,
-    var(--surface-alt) 50%,
-    var(--surface) 75%
-  );
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-alt) 50%, var(--surface) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite;
   border: 1px solid var(--border);
 }
 
 @keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 /* Labs Panel */
@@ -610,10 +585,7 @@ body {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .step-pill.is-done {
@@ -664,10 +636,7 @@ body {
   padding: 8px 14px;
   border-radius: 999px;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn:hover {
@@ -786,12 +755,8 @@ body {
   margin-bottom: 10px;
 }
 
-.reader-markdown h2 {
-  font-size: 20px;
-}
-.reader-markdown h3 {
-  font-size: 16.5px;
-}
+.reader-markdown h2 { font-size: 20px; }
+.reader-markdown h3 { font-size: 16.5px; }
 
 .reader-markdown p,
 .reader-markdown li {
@@ -955,46 +920,13 @@ body {
   width: 100%;
   height: auto;
 }
-@keyframes wpDash {
-  from {
-    stroke-dashoffset: 24;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes wpDashRev {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: 24;
-  }
-}
-@keyframes wpPulseWarn {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.65;
-  }
-}
-.wp-dash {
-  stroke-dasharray: 7 5;
-  animation: wpDash 0.9s linear infinite;
-}
-.wp-dash-rev {
-  stroke-dasharray: 7 5;
-  animation: wpDashRev 0.6s linear infinite;
-}
-.wp-glow {
-  filter: drop-shadow(0 0 8px rgba(100, 210, 255, 0.45));
-}
-.wp-warn {
-  animation: wpPulseWarn 1.2s ease-in-out infinite;
-  filter: drop-shadow(0 0 8px rgba(255, 69, 58, 0.45));
-}
+@keyframes wpDash { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes wpDashRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 24; } }
+@keyframes wpPulseWarn { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+.wp-dash { stroke-dasharray: 7 5; animation: wpDash 0.9s linear infinite; }
+.wp-dash-rev { stroke-dasharray: 7 5; animation: wpDashRev 0.6s linear infinite; }
+.wp-glow { filter: drop-shadow(0 0 8px rgba(100, 210, 255, 0.45)); }
+.wp-warn { animation: wpPulseWarn 1.2s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 69, 58, 0.45)); }
 
 /* Sidebar period label */
 .lab-item__period {
@@ -1013,9 +945,7 @@ body {
 
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -1091,8 +1021,7 @@ body {
   border-radius: 12px;
   background: var(--accent-soft);
   border: 1px solid var(--border);
-  font-family:
-    "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
   font-size: 1.08rem;
   color: var(--text);
   overflow-x: auto;
@@ -1241,10 +1170,7 @@ body {
   background: var(--bg);
   color: var(--muted);
   cursor: pointer;
-  transition:
-    transform 0.12s ease,
-    border-color 0.15s ease,
-    background 0.15s ease;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .ilab-bit.is-on {
@@ -1345,18 +1271,10 @@ body {
   vertical-align: middle;
 }
 
-.dot-def {
-  background: #2bc4d6;
-}
-.dot-cmp {
-  background: #f59e0b;
-}
-.dot-swp {
-  background: #ff5e57;
-}
-.dot-ok {
-  background: #22c55e;
-}
+.dot-def { background: #2bc4d6; }
+.dot-cmp { background: #f59e0b; }
+.dot-swp { background: #ff5e57; }
+.dot-ok  { background: #22c55e; }
 
 .ilab-stats {
   margin-left: auto;
@@ -1444,34 +1362,19 @@ body {
 /* Smooth SVG transitions & keyframe animations across all interactive labs */
 .lab-svg-box rect,
 .lab-svg-box circle {
-  transition:
-    fill 0.24s ease,
-    stroke 0.24s ease,
-    opacity 0.24s ease,
-    transform 0.22s ease;
+  transition: fill 0.24s ease, stroke 0.24s ease, opacity 0.24s ease, transform 0.22s ease;
   transform-box: fill-box;
   transform-origin: center;
 }
 
 .lab-svg-box text {
-  transition:
-    fill 0.22s ease,
-    opacity 0.22s ease;
+  transition: fill 0.22s ease, opacity 0.22s ease;
 }
 
 @keyframes ilabPulse {
-  0% {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-  50% {
-    transform: scale(1.12);
-    filter: brightness(1.35);
-  }
-  100% {
-    transform: scale(1);
-    filter: brightness(1);
-  }
+  0% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.12); filter: brightness(1.35); }
+  100% { transform: scale(1); filter: brightness(1); }
 }
 
 .ilab-pulse {
@@ -1528,9 +1431,7 @@ body {
   color: #cbd5e1;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   white-space: pre;
-  transition:
-    background 0.18s ease,
-    color 0.18s ease;
+  transition: background 0.18s ease, color 0.18s ease;
 }
 
 .code-line span {
@@ -1638,10 +1539,20 @@ body {
   color: var(--text);
 }
 
+.lab-acc__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
 .lab-acc__meta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .lab-acc__count {
@@ -1673,7 +1584,7 @@ body {
   display: flex;
 }
 
-/* Google Cloud-style Global Quick Search (Ctrl+K) */
+/* Global Quick Search (Ctrl+K) */
 .cmdk-trigger {
   display: inline-flex;
   align-items: center;
@@ -1685,9 +1596,7 @@ body {
   color: var(--muted);
   font-size: 12.5px;
   cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .cmdk-trigger:hover {
@@ -1827,4 +1736,69 @@ body {
     position: static;
     max-height: none;
   }
+}
+
+/* Additional Interactive Labs (SQL JOIN, Hash Table, Linked List, TCP) */
+.ilab-sql-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.ilab-sql-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.ilab-sql-card h4 {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  color: var(--accent-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ilab-sql-row-active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
+  outline: 1.5px solid var(--accent-strong);
+}
+.ilab-sql-row-match {
+  background: color-mix(in srgb, #22c55e 16%, transparent) !important;
+}
+.ilab-sql-row-null {
+  color: var(--muted);
+  font-style: italic;
+}
+.ilab-tcp-states {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.ilab-tcp-state-box {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: center;
+}
+.ilab-tcp-state-box span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.ilab-tcp-state-box strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--accent-strong);
+}
+.ilab-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
 }
