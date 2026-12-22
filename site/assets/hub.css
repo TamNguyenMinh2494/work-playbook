@@ -1008,3 +1008,54 @@ body {
   border-top: 1px solid var(--border);
   padding-top: 12px;
 }
+
+/* Display math blocks (zero-CDN LaTeX subset renderer) */
+.math-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  margin: 16px 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  font-size: 1.08rem;
+  color: var(--text);
+  overflow-x: auto;
+}
+
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.2em;
+  line-height: 1.25;
+}
+
+.math-num {
+  padding: 0 0.35em 2px;
+  border-bottom: 1.5px solid currentColor;
+}
+
+.math-den {
+  padding: 2px 0.35em 0;
+}
+
+.math-sqrt {
+  display: inline-flex;
+  align-items: center;
+}
+
+.math-sqrt-body {
+  border-top: 1.5px solid currentColor;
+  padding: 0 0.2em;
+}
+
+.math-text {
+  font-family: var(--font-sans);
+  font-size: 0.95em;
+}

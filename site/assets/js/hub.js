@@ -261,6 +261,111 @@ function renderInline(text) {
   return s;
 }
 
+function readBalancedBraces(str, startIdx) {
+  if (str[startIdx] !== "{") return null;
+  let depth = 0;
+  for (let i = startIdx; i < str.length; i++) {
+    if (str[i] === "{") depth++;
+    else if (str[i] === "}") {
+      depth--;
+      if (depth === 0) {
+        return { content: str.slice(startIdx + 1, i), end: i + 1 };
+      }
+    }
+  }
+  return null;
+}
+
+function renderLatexExpr(raw = "") {
+  const symMap = {
+    times: "×",
+    div: "÷",
+    pm: "±",
+    leq: "≤",
+    geq: "≥",
+    neq: "≠",
+    approx: "≈",
+    cdot: "·",
+    sum: "∑",
+    infty: "∞",
+    alpha: "α",
+    beta: "β",
+    sigma: "σ",
+    mu: "μ",
+    Delta: "Δ",
+  };
+  let out = "";
+  let i = 0;
+  while (i < raw.length) {
+    const ch = raw[i];
+    if (ch === "\\") {
+      const m = raw.slice(i + 1).match(/^([A-Za-z]+)/);
+      if (m) {
+        const cmd = m[1];
+        i += 1 + cmd.length;
+        if (cmd === "frac") {
+          while (i < raw.length && raw[i] === " ") i++;
+          const num = readBalancedBraces(raw, i);
+          if (num) {
+            i = num.end;
+            while (i < raw.length && raw[i] === " ") i++;
+            const den = readBalancedBraces(raw, i);
+            if (den) {
+              i = den.end;
+              out += `<span class="math-frac"><span class="math-num">${renderLatexExpr(num.content)}</span><span class="math-den">${renderLatexExpr(den.content)}</span></span>`;
+              continue;
+            }
+          }
+        } else if (cmd === "sqrt") {
+          while (i < raw.length && raw[i] === " ") i++;
+          const body = readBalancedBraces(raw, i);
+          if (body) {
+            i = body.end;
+            out += `<span class="math-sqrt">√<span class="math-sqrt-body">${renderLatexExpr(body.content)}</span></span>`;
+            continue;
+          }
+        } else if (cmd === "text") {
+          while (i < raw.length && raw[i] === " ") i++;
+          const body = readBalancedBraces(raw, i);
+          if (body) {
+            i = body.end;
+            out += `<span class="math-text">${escapeHtml(body.content)}</span>`;
+            continue;
+          }
+        } else if (symMap[cmd]) {
+          out += symMap[cmd];
+          continue;
+        }
+        out += escapeHtml(cmd);
+        continue;
+      }
+      if (i + 1 < raw.length) {
+        out += escapeHtml(raw[i + 1]);
+        i += 2;
+        continue;
+      }
+    }
+    if ((ch === "_" || ch === "^") && i + 1 < raw.length) {
+      const tag = ch === "_" ? "sub" : "sup";
+      if (raw[i + 1] === "{") {
+        const body = readBalancedBraces(raw, i + 1);
+        if (body) {
+          out += `<${tag}>${renderLatexExpr(body.content)}</${tag}>`;
+          i = body.end;
+          continue;
+        }
+      } else {
+        out += `<${tag}>${escapeHtml(raw[i + 1])}</${tag}>`;
+        i += 2;
+        continue;
+      }
+    }
+    out += escapeHtml(ch);
+    i++;
+  }
+  return out;
+}
+
 function markdownToHtml(md = "") {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   const out = [];
@@ -291,6 +396,25 @@ function markdownToHtml(md = "") {
       );
     } else if (!s) {
       flush();
+    } else if (s.startsWith("$$")) {
+      flush();
+      let tex = "";
+      if (s.endsWith("$$") && s.length > 4) {
+        tex = s.slice(2, -2).trim();
+      } else {
+        const mLines = [s.slice(2)];
+        i++;
+        while (i < lines.length && !lines[i].trim().endsWith("$$")) {
+          mLines.push(lines[i].trim());
+          i++;
+        }
+        if (i < lines.length) {
+          const last = lines[i].trim();
+          mLines.push(last.slice(0, -2));
+        }
+        tex = mLines.join(" ").trim();
+      }
+      out.push(`<div class="math-block" role="math" aria-label="${escapeHtml(tex)}">${renderLatexExpr(tex)}</div>`);
     } else if (s === "---") {
       flush();
       out.push("<hr>");
