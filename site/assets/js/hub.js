@@ -707,6 +707,7 @@ function renderGrid() {
 
   grid.className = "hub-grid";
   grid.innerHTML = rows.map(renderCardHtml).join("");
+  animateStaggerCards();
 }
 
 function stopSimTimer() {
@@ -808,6 +809,7 @@ async function loadAndRenderLab(simId = state.activeSimId) {
     state.activeSimData = null;
     if (stage && window.InteractiveLabs?.mount) {
       state.interactiveCleanup = window.InteractiveLabs.mount(stage, simId, state.lang);
+      animateLabStage();
     }
     return;
   }
@@ -1265,3 +1267,24 @@ document.addEventListener("keydown", (e) => {
     selectCmdkRow(_cmdkRows[_cmdkIdx]);
   }
 });
+
+// Stagger cards & animate lab stage transitions (respects prefers-reduced-motion)
+function animateStaggerCards() {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const cards = document.querySelectorAll("#content-view .hub-card");
+  cards.forEach((card, i) => {
+    card.style.setProperty("--stagger-i", String(i));
+    card.classList.remove("is-reveal");
+    void card.offsetWidth;
+    card.classList.add("is-reveal");
+  });
+}
+
+function animateLabStage() {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const stage = document.getElementById("lab-stage-inner");
+  if (!stage) return;
+  stage.classList.remove("is-animating");
+  void stage.offsetWidth;
+  stage.classList.add("is-animating");
+}
