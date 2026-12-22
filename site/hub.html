@@ -35,6 +35,11 @@
         </nav>
 
         <div class="hub-controls">
+          <button type="button" id="cmdk-trigger" class="cmdk-trigger" aria-label="Search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <span class="cmdk-trigger__text" data-ui="cmdk_placeholder">Tìm nhanh...</span>
+            <kbd class="cmdk-kbd">Ctrl K</kbd>
+          </button>
           <label class="sr-only" for="lang-select">Language</label>
           <select id="lang-select" class="hub-select" title="Language">
             <option value="vi">Tiếng Việt</option>
@@ -89,6 +94,18 @@
         </div>
       </div>
     </footer>
+
+    <!-- Google Cloud-style Global Command Search (Ctrl+K) -->
+    <div id="cmdk-modal" class="cmdk-backdrop is-hidden" role="dialog" aria-modal="true" aria-label="Quick search">
+      <div class="cmdk-panel">
+        <div class="cmdk-head">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input id="cmdk-input" class="cmdk-input" type="search" autocomplete="off" placeholder="Tìm bài học, thuật toán, mô phỏng..." />
+          <kbd class="cmdk-kbd">Esc</kbd>
+        </div>
+        <div id="cmdk-results" class="cmdk-results" role="listbox"></div>
+      </div>
+    </div>
 
     <!-- Reader Modal -->
     <div id="reader-modal" class="reader-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="reader-title">

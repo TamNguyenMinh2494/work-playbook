@@ -28,7 +28,8 @@ const UI_STRINGS = {
       "Khi rảnh viết bài mới, đặt type: blog vào content/ và chạy đồng bộ là bài tự hiện tại đây.",
     empty_default_title: "Không tìm thấy nội dung phù hợp",
     empty_default_desc: "Thử đổi từ khóa tìm kiếm hoặc chọn bộ lọc khác.",
-    fallback_note: "Bài này chưa có bản dịch cho ngôn ngữ đang chọn. Đang hiển thị bản",
+    fallback_note:
+      "Bài này chưa có bản dịch cho ngôn ngữ đang chọn. Đang hiển thị bản",
     open_sim: "Mở mô phỏng",
     sim_linked: "Mô phỏng đi kèm bài này:",
     prev: "Bước trước",
@@ -44,7 +45,15 @@ const UI_STRINGS = {
     items_count: "bài",
     lab_group_sdlc: "Phát triển phần mềm (SDLC)",
     lab_group_core: "Nền tảng CNTT & Quản trị",
-    error_load: "Không tải được dữ liệu. Kiểm tra kết nối mạng rồi tải lại trang.",
+    lab_group_interactive: "Thực hành tương tác",
+    lab_filter_ph: "Lọc mô phỏng...",
+    cmdk_placeholder: "Tìm nhanh...",
+    cmdk_input_ph: "Tìm bài học, công cụ, mô phỏng (gõ từ khóa)...",
+    cmdk_empty: "Không tìm thấy kết quả phù hợp.",
+    cmdk_group_items: "Bài học & Tài liệu",
+    cmdk_group_labs: "Phòng mô phỏng (Labs)",
+    error_load:
+      "Không tải được dữ liệu. Kiểm tra kết nối mạng rồi tải lại trang.",
   },
   en: {
     tab_playbook: "Playbook",
@@ -66,7 +75,8 @@ const UI_STRINGS = {
       "Add a Markdown file with type: blog under content/ and run sync to publish here.",
     empty_default_title: "No matching items found",
     empty_default_desc: "Try adjusting your search query or filters.",
-    fallback_note: "Not yet translated to your selected language. Showing fallback:",
+    fallback_note:
+      "Not yet translated to your selected language. Showing fallback:",
     open_sim: "Open lab",
     sim_linked: "Interactive simulation for this topic:",
     prev: "Previous",
@@ -82,6 +92,13 @@ const UI_STRINGS = {
     items_count: "items",
     lab_group_sdlc: "Software Delivery (SDLC)",
     lab_group_core: "IT Core & Management",
+    lab_group_interactive: "Interactive Labs",
+    lab_filter_ph: "Filter labs...",
+    cmdk_placeholder: "Quick search...",
+    cmdk_input_ph: "Search lessons, tools, simulations...",
+    cmdk_empty: "No matching results found.",
+    cmdk_group_items: "Lessons & Docs",
+    cmdk_group_labs: "Interactive Labs",
     error_load: "Could not load data. Check your connection and retry.",
   },
 };
@@ -89,14 +106,26 @@ const UI_STRINGS = {
 const DOMAIN_LABELS = {
   "software-delivery": { vi: "Phát triển phần mềm", en: "Software Delivery" },
   "computer-systems": { vi: "Hệ thống máy tính", en: "Computer Systems" },
-  "operating-systems": { vi: "Hệ điều hành & Phần mềm", en: "Operating Systems & Software" },
+  "operating-systems": {
+    vi: "Hệ điều hành & Phần mềm",
+    en: "Operating Systems & Software",
+  },
   databases: { vi: "Cơ sở dữ liệu", en: "Databases" },
   networking: { vi: "Mạng máy tính", en: "Networking" },
   security: { vi: "An toàn thông tin", en: "Information Security" },
-  dsa: { vi: "Cấu trúc dữ liệu & Thuật toán", en: "Data Structures & Algorithms" },
-  "business-strategy": { vi: "Chiến lược & Quản trị DN", en: "Business & IS Strategy" },
+  dsa: {
+    vi: "Cấu trúc dữ liệu & Thuật toán",
+    en: "Data Structures & Algorithms",
+  },
+  "business-strategy": {
+    vi: "Chiến lược & Quản trị DN",
+    en: "Business & IS Strategy",
+  },
   "project-management": { vi: "Quản lý dự án", en: "Project Management" },
-  "service-management": { vi: "Vận hành dịch vụ & Kiểm toán", en: "Service Ops & Audit" },
+  "service-management": {
+    vi: "Vận hành dịch vụ & Kiểm toán",
+    en: "Service Ops & Audit",
+  },
 };
 
 const TYPE_LABELS = {
@@ -119,7 +148,9 @@ const TYPE_LABELS = {
 };
 
 function getDomainLabel(domainId, domainObj = null) {
-  const fromDoc = domainObj ? pickLocaleText(domainObj.titles, state.lang, state.i18n.fallbackOrder) : "";
+  const fromDoc = domainObj
+    ? pickLocaleText(domainObj.titles, state.lang, state.i18n.fallbackOrder)
+    : "";
   if (fromDoc && fromDoc !== domainId) return fromDoc;
   const fallback = DOMAIN_LABELS[domainId];
   if (fallback) return fallback[state.lang] || fallback.en || domainId;
@@ -183,27 +214,85 @@ const SIM_META = {
   "devops-cicd": { name: "DevOps & CI/CD", period: "2009" },
   "agentic-sdlc": { name: "Agentic SDLC", period: "2025" },
   "cpu-cycle": { name: "CPU Cycle", vi: "Chu trình lệnh CPU", period: "Core" },
-  "db-transaction": { name: "DB Transaction (ACID)", vi: "Giao dịch CSDL (ACID)", period: "Core" },
-  "tcp-ip-packet": { name: "TCP/IP Packet", vi: "Đóng gói gói tin TCP/IP", period: "Core" },
-  "breakeven-calc": { name: "Break-Even", vi: "Phân tích điểm hòa vốn", period: "Core" },
-  "critical-path": { name: "Critical Path (CPM)", vi: "Đường găng (CPM)", period: "Core" },
-  "incident-flow": { name: "Incident Flow", vi: "Luồng xử lý sự cố", period: "Core" },
-  "radix-converter": { name: "Radix & Two's Comp", vi: "Đổi hệ cơ số & Bù 2", period: "Lab" },
-  "dsa-structures": { name: "Stack / Queue / BST", vi: "Cấu trúc DL (Stack/Queue/BST)", period: "DSA" },
-  "sorting-visualizer": { name: "Sorting Visualizer", vi: "Trực quan Sắp xếp", period: "DSA" },
-  "binary-search-lab": { name: "Binary vs Linear Search", vi: "Tìm kiếm Nhị phân", period: "DSA" },
-  "graph-algorithms-lab": { name: "Graph (BFS/DFS/Dijkstra)", vi: "Đồ thị (BFS/DFS/Dijkstra)", period: "DSA" },
-  "recursion-call-stack": { name: "Recursion Call Stack", vi: "Call Stack Đệ quy", period: "DSA" },
-  "subnet-calc": { name: "IPv4 Subnet / CIDR", vi: "Tính IPv4 Subnet & CIDR", period: "Net" },
-  "cpu-scheduler": { name: "CPU Scheduler (Gantt)", vi: "Lập lịch CPU (FCFS/SJF/RR)", period: "OS" },
-  "breakeven-lab": { name: "Break-Even Chart", vi: "Biểu đồ Điểm hòa vốn", period: "Biz" },
+  "db-transaction": {
+    name: "DB Transaction (ACID)",
+    vi: "Giao dịch CSDL (ACID)",
+    period: "Core",
+  },
+  "tcp-ip-packet": {
+    name: "TCP/IP Packet",
+    vi: "Đóng gói gói tin TCP/IP",
+    period: "Core",
+  },
+  "breakeven-calc": {
+    name: "Break-Even",
+    vi: "Phân tích điểm hòa vốn",
+    period: "Core",
+  },
+  "critical-path": {
+    name: "Critical Path (CPM)",
+    vi: "Đường găng (CPM)",
+    period: "Core",
+  },
+  "incident-flow": {
+    name: "Incident Flow",
+    vi: "Luồng xử lý sự cố",
+    period: "Core",
+  },
+  "radix-converter": {
+    name: "Radix & Two's Comp",
+    vi: "Đổi hệ cơ số & Bù 2",
+    period: "Lab",
+  },
+  "dsa-structures": {
+    name: "Stack / Queue / BST",
+    vi: "Cấu trúc DL (Stack/Queue/BST)",
+    period: "DSA",
+  },
+  "sorting-visualizer": {
+    name: "Sorting Visualizer",
+    vi: "Trực quan Sắp xếp",
+    period: "DSA",
+  },
+  "binary-search-lab": {
+    name: "Binary vs Linear Search",
+    vi: "Tìm kiếm Nhị phân",
+    period: "DSA",
+  },
+  "graph-algorithms-lab": {
+    name: "Graph (BFS/DFS/Dijkstra)",
+    vi: "Đồ thị (BFS/DFS/Dijkstra)",
+    period: "DSA",
+  },
+  "recursion-call-stack": {
+    name: "Recursion Call Stack",
+    vi: "Call Stack Đệ quy",
+    period: "DSA",
+  },
+  "subnet-calc": {
+    name: "IPv4 Subnet / CIDR",
+    vi: "Tính IPv4 Subnet & CIDR",
+    period: "Net",
+  },
+  "cpu-scheduler": {
+    name: "CPU Scheduler (Gantt)",
+    vi: "Lập lịch CPU (FCFS/SJF/RR)",
+    period: "OS",
+  },
+  "breakeven-lab": {
+    name: "Break-Even Chart",
+    vi: "Biểu đồ Điểm hòa vốn",
+    period: "Biz",
+  },
 };
 
 function getSimLabel(id) {
   const meta = SIM_META[id];
   if (state.lang === "vi" && meta?.vi) return meta.vi;
   const matched = state.items.find((x) => x.slug === id);
-  const localized = matched ? pickLocaleText(matched.titles, state.lang, state.i18n.fallbackOrder) : "";
+  const localized = matched
+    ? pickLocaleText(matched.titles, state.lang, state.i18n.fallbackOrder)
+    : "";
   return localized || meta?.name || id;
 }
 
@@ -272,7 +361,10 @@ function renderInline(text) {
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, rawUrl) => {
     const url = rawUrl.trim();
     const isSafeAbsolute = /^https?:\/\//i.test(url) || /^mailto:/i.test(url);
-    const isSafeRelative = url.startsWith("#") || url.startsWith("/") || /^[a-z0-9._/-]+$/i.test(url);
+    const isSafeRelative =
+      url.startsWith("#") ||
+      url.startsWith("/") ||
+      /^[a-z0-9._/-]+$/i.test(url);
     if (!isSafeAbsolute && !isSafeRelative) return label;
     if (isSafeAbsolute) {
       return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -435,7 +527,9 @@ function markdownToHtml(md = "") {
         }
         tex = mLines.join(" ").trim();
       }
-      out.push(`<div class="math-block" role="math" aria-label="${escapeHtml(tex)}">${renderLatexExpr(tex)}</div>`);
+      out.push(
+        `<div class="math-block" role="math" aria-label="${escapeHtml(tex)}">${renderLatexExpr(tex)}</div>`,
+      );
     } else if (s === "---") {
       flush();
       out.push("<hr>");
@@ -461,7 +555,9 @@ function markdownToHtml(md = "") {
         i++;
       }
       i--;
-      out.push(`<${tag}>${items.map((x) => `<li>${renderInline(x)}</li>`).join("")}</${tag}>`);
+      out.push(
+        `<${tag}>${items.map((x) => `<li>${renderInline(x)}</li>`).join("")}</${tag}>`,
+      );
     } else if (s.startsWith("|")) {
       flush();
       const rows = [];
@@ -470,7 +566,12 @@ function markdownToHtml(md = "") {
         i++;
       }
       i--;
-      const cells = rows.map((r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim()));
+      const cells = rows.map((r) =>
+        r
+          .replace(/^\||\|$/g, "")
+          .split("|")
+          .map((c) => c.trim()),
+      );
       const data = cells.filter((r) => !r.every((c) => /^:?-{2,}:?$/.test(c)));
       if (data.length) {
         const [head, ...body] = data;
@@ -478,7 +579,10 @@ function markdownToHtml(md = "") {
           `<div class="table-wrap"><table><thead><tr>${head
             .map((c) => `<th>${renderInline(c)}</th>`)
             .join("")}</tr></thead><tbody>${body
-            .map((r) => `<tr>${r.map((c) => `<td>${renderInline(c)}</td>`).join("")}</tr>`)
+            .map(
+              (r) =>
+                `<tr>${r.map((c) => `<td>${renderInline(c)}</td>`).join("")}</tr>`,
+            )
             .join("")}</tbody></table></div>`,
         );
       }
@@ -508,7 +612,9 @@ function applyTheme(theme) {
   try {
     localStorage.setItem("wp_theme", theme);
   } catch {}
-  $$(".theme-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.themeVal === theme));
+  $$(".theme-btn").forEach((b) =>
+    b.classList.toggle("is-active", b.dataset.themeVal === theme),
+  );
 }
 
 function applyUiLanguage() {
@@ -531,7 +637,10 @@ function renderLangSelector() {
         { code: "en", label: "English" },
       ];
   select.innerHTML = locales
-    .map((l) => `<option value="${escapeHtml(l.code)}">${escapeHtml(l.label || l.code)}</option>`)
+    .map(
+      (l) =>
+        `<option value="${escapeHtml(l.code)}">${escapeHtml(l.label || l.code)}</option>`,
+    )
     .join("");
   if (!locales.some((l) => l.code === state.lang)) {
     state.lang = state.i18n.defaultLocale || locales[0].code;
@@ -541,7 +650,10 @@ function renderLangSelector() {
 
 function renderFilters() {
   const domainBox = $("#domain-filters");
-  const domains = [{ id: "all", titles: { vi: t("all"), en: t("all") } }, ...state.domains];
+  const domains = [
+    { id: "all", titles: { vi: t("all"), en: t("all") } },
+    ...state.domains,
+  ];
   domainBox.innerHTML = domains
     .map((d) => {
       const label = d.id === "all" ? t("all") : getDomainLabel(d.id, d);
@@ -572,24 +684,46 @@ function renderFilters() {
 function filteredItems() {
   const q = state.search.trim().toLowerCase();
   return state.items.filter((item) => {
-    if (state.tab === "playbook" && !PLAYBOOK_TYPES.has(item.type)) return false;
+    if (state.tab === "playbook" && !PLAYBOOK_TYPES.has(item.type))
+      return false;
     if (state.tab === "toolkits" && item.type !== "toolkit") return false;
     if (state.tab === "blog" && item.type !== "blog") return false;
 
     if (state.domain !== "all" && item.domain !== state.domain) return false;
-    if (state.tab === "playbook" && state.typeFilter !== "all" && item.type !== state.typeFilter) {
+    if (
+      state.tab === "playbook" &&
+      state.typeFilter !== "all" &&
+      item.type !== state.typeFilter
+    ) {
       return false;
     }
     if (!q) return true;
-    const title = pickLocaleText(item.titles, state.lang, state.i18n.fallbackOrder).toLowerCase();
-    const summary = pickLocaleText(item.summaries, state.lang, state.i18n.fallbackOrder).toLowerCase();
-    const tags = Array.isArray(item.tags) ? item.tags.join(" ").toLowerCase() : "";
-    return title.includes(q) || summary.includes(q) || tags.includes(q) || (item.slug || "").includes(q);
+    const title = pickLocaleText(
+      item.titles,
+      state.lang,
+      state.i18n.fallbackOrder,
+    ).toLowerCase();
+    const summary = pickLocaleText(
+      item.summaries,
+      state.lang,
+      state.i18n.fallbackOrder,
+    ).toLowerCase();
+    const tags = Array.isArray(item.tags)
+      ? item.tags.join(" ").toLowerCase()
+      : "";
+    return (
+      title.includes(q) ||
+      summary.includes(q) ||
+      tags.includes(q) ||
+      (item.slug || "").includes(q)
+    );
   });
 }
 
 function formatSummary(text = "", maxLen = 200) {
-  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  const clean = String(text || "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!clean || clean.length <= maxLen) return clean;
   const sliced = clean.slice(0, maxLen);
   const lastSpace = sliced.lastIndexOf(" ");
@@ -598,8 +732,14 @@ function formatSummary(text = "", maxLen = 200) {
 }
 
 function renderCardHtml(item) {
-  const title = pickLocaleText(item.titles, state.lang, state.i18n.fallbackOrder) || item.slug;
-  const rawSummary = pickLocaleText(item.summaries, state.lang, state.i18n.fallbackOrder);
+  const title =
+    pickLocaleText(item.titles, state.lang, state.i18n.fallbackOrder) ||
+    item.slug;
+  const rawSummary = pickLocaleText(
+    item.summaries,
+    state.lang,
+    state.i18n.fallbackOrder,
+  );
   const summary = formatSummary(rawSummary);
   const statusBadge =
     item.status === "draft"
@@ -608,7 +748,9 @@ function renderCardHtml(item) {
         ? `<span class="pill is-emerging">emerging</span>`
         : "";
   const domObj = state.domains.find((d) => d.id === item.domain);
-  const rightMeta = item.period ? escapeHtml(item.period) : escapeHtml(getDomainLabel(item.domain, domObj));
+  const rightMeta = item.period
+    ? escapeHtml(item.period)
+    : escapeHtml(getDomainLabel(item.domain, domObj));
   return `
     <button type="button" class="card" data-open-item="${escapeHtml(item.id)}">
       <div class="card__top">
@@ -628,7 +770,11 @@ function renderGrid() {
   const grid = $("#content-view");
   const rows = filteredItems();
   if (state.tab === "blog") {
-    rows.sort((a, b) => String(b.publishedAt || b.updatedAt || "").localeCompare(String(a.publishedAt || a.updatedAt || "")));
+    rows.sort((a, b) =>
+      String(b.publishedAt || b.updatedAt || "").localeCompare(
+        String(a.publishedAt || a.updatedAt || ""),
+      ),
+    );
   }
 
   if (!rows.length) {
@@ -649,7 +795,8 @@ function renderGrid() {
     return;
   }
 
-  const shouldGroup = state.tab === "playbook" && state.domain === "all" && !state.search.trim();
+  const shouldGroup =
+    state.tab === "playbook" && state.domain === "all" && !state.search.trim();
   if (shouldGroup) {
     const domainOrder = state.domains.map((d) => d.id);
     const groups = new Map();
@@ -666,7 +813,9 @@ function renderGrid() {
     grid.className = "hub-sections";
     grid.innerHTML = sortedKeys
       .map((domId) => {
-        const list = groups.get(domId).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+        const list = groups
+          .get(domId)
+          .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
         const domObj = state.domains.find((d) => d.id === domId);
         return `
           <div class="domain-section">
@@ -702,41 +851,106 @@ async function loadAndRenderLab(simId = state.activeSimId) {
   state.simStep = 0;
   state.simChaos = false;
 
+  const activeGroupKey = INTERACTIVE_LAB_IDS.includes(simId)
+    ? "interactive"
+    : CORE_SIM_IDS.includes(simId)
+      ? "core"
+      : "sdlc";
+  if (state.openLabGroups) state.openLabGroups[activeGroupKey] = true;
+
+  const q = (state.labFilter || "").trim().toLowerCase();
+  const buildGroupHtml = (key, title, ids) => {
+    const filtered = q
+      ? ids.filter(
+          (id) =>
+            getSimLabel(id).toLowerCase().includes(q) ||
+            id.toLowerCase().includes(q),
+        )
+      : ids;
+    if (q && !filtered.length) return "";
+    const isOpen = Boolean(q || state.openLabGroups?.[key]);
+    return `
+      <div class="lab-acc ${isOpen ? "is-open" : ""}" data-lab-acc="${key}">
+        <button type="button" class="lab-acc__head" data-toggle-lab-group="${key}" aria-expanded="${isOpen}">
+          <span class="lab-acc__title">${escapeHtml(title)}</span>
+          <span class="lab-acc__meta"><span class="lab-acc__count">${filtered.length}</span><span class="lab-acc__chev">▸</span></span>
+        </button>
+        <div class="lab-acc__body">
+          ${filtered
+            .map(
+              (id) =>
+                `<button type="button" class="lab-item ${id === simId ? "is-active" : ""}" data-select-sim="${id}">
+                  <span>${escapeHtml(getSimLabel(id))}</span>
+                  <span class="lab-item__period">${escapeHtml(SIM_META[id]?.period || "")}</span>
+                </button>`,
+            )
+            .join("")}
+        </div>
+      </div>`;
+  };
+
   const panel = $("#labs-view");
   panel.innerHTML = `
     <aside class="labs-list">
-      <div class="lab-group-title">${escapeHtml(t("lab_group_sdlc"))}</div>
-      ${SDLC_SIM_IDS.map(
-        (id) =>
-          `<button type="button" class="lab-item ${id === simId ? "is-active" : ""}" data-select-sim="${id}">
-            <span>${escapeHtml(getSimLabel(id))}</span>
-            <span class="lab-item__period">${escapeHtml(SIM_META[id]?.period || "")}</span>
-          </button>`,
-      ).join("")}
-      <div class="lab-group-title">${escapeHtml(t("lab_group_interactive"))}</div>
-      ${INTERACTIVE_LAB_IDS.map(
-        (id) =>
-          `<button type="button" class="lab-item ${id === simId ? "is-active" : ""}" data-select-sim="${id}">
-            <span>${escapeHtml(getSimLabel(id))}</span>
-            <span class="lab-item__period">${escapeHtml(SIM_META[id]?.period || "")}</span>
-          </button>`,
-      ).join("")}
-      <div class="lab-group-title">${escapeHtml(t("lab_group_core"))}</div>
-      ${CORE_SIM_IDS.map(
-        (id) =>
-          `<button type="button" class="lab-item ${id === simId ? "is-active" : ""}" data-select-sim="${id}">
-            <span>${escapeHtml(getSimLabel(id))}</span>
-            <span class="lab-item__period">${escapeHtml(SIM_META[id]?.period || "")}</span>
-          </button>`,
-      ).join("")}
+      <div class="lab-side-search">
+        <input type="search" id="lab-filter-input" class="lab-side-input" value="${escapeHtml(state.labFilter || "")}" placeholder="${escapeHtml(t("lab_filter_ph"))}" />
+      </div>
+      <div class="lab-acc-list">
+        ${buildGroupHtml("interactive", t("lab_group_interactive"), INTERACTIVE_LAB_IDS)}
+        ${buildGroupHtml("core", t("lab_group_core"), CORE_SIM_IDS)}
+        ${buildGroupHtml("sdlc", t("lab_group_sdlc"), SDLC_SIM_IDS)}
+      </div>
     </aside>
     <div class="lab-stage" id="lab-stage-inner">${escapeHtml(t("loading"))}</div>`;
+
+  const sideInput = $("#lab-filter-input");
+  sideInput?.addEventListener("input", () => {
+    state.labFilter = sideInput.value;
+    const pos = sideInput.selectionStart || sideInput.value.length;
+    const accBox = panel.querySelector(".lab-acc-list");
+    if (accBox) {
+      const nq = state.labFilter.trim().toLowerCase();
+      const renderGrp = (key, title, ids) => {
+        const flt = nq
+          ? ids.filter(
+              (id) =>
+                getSimLabel(id).toLowerCase().includes(nq) ||
+                id.toLowerCase().includes(nq),
+            )
+          : ids;
+        if (nq && !flt.length) return "";
+        const open = Boolean(nq || state.openLabGroups?.[key]);
+        return `<div class="lab-acc ${open ? "is-open" : ""}" data-lab-acc="${key}">
+          <button type="button" class="lab-acc__head" data-toggle-lab-group="${key}" aria-expanded="${open}">
+            <span class="lab-acc__title">${escapeHtml(title)}</span>
+            <span class="lab-acc__meta"><span class="lab-acc__count">${flt.length}</span><span class="lab-acc__chev">▸</span></span>
+          </button>
+          <div class="lab-acc__body">
+            ${flt.map((id) => `<button type="button" class="lab-item ${id === state.activeSimId ? "is-active" : ""}" data-select-sim="${id}"><span>${escapeHtml(getSimLabel(id))}</span><span class="lab-item__period">${escapeHtml(SIM_META[id]?.period || "")}</span></button>`).join("")}
+          </div>
+        </div>`;
+      };
+      accBox.innerHTML =
+        renderGrp(
+          "interactive",
+          t("lab_group_interactive"),
+          INTERACTIVE_LAB_IDS,
+        ) +
+        renderGrp("core", t("lab_group_core"), CORE_SIM_IDS) +
+        renderGrp("sdlc", t("lab_group_sdlc"), SDLC_SIM_IDS);
+    }
+    sideInput.setSelectionRange?.(pos, pos);
+  });
 
   if (INTERACTIVE_LAB_IDS.includes(simId)) {
     const stage = $("#lab-stage-inner");
     state.activeSimData = null;
     if (stage && window.InteractiveLabs?.mount) {
-      state.interactiveCleanup = window.InteractiveLabs.mount(stage, simId, state.lang);
+      state.interactiveCleanup = window.InteractiveLabs.mount(
+        stage,
+        simId,
+        state.lang,
+      );
     }
     return;
   }
@@ -756,10 +970,15 @@ function renderLabStage() {
 
   const steps = Array.isArray(sim.steps) ? sim.steps : [];
   const notes = Array.isArray(sim.notes) ? sim.notes : [];
-  const idx = Math.min(Math.max(state.simStep, 0), Math.max(steps.length - 1, 0));
+  const idx = Math.min(
+    Math.max(state.simStep, 0),
+    Math.max(steps.length - 1, 0),
+  );
   state.simStep = idx;
 
-  const noteText = state.simChaos ? sim.chaosMsg || notes[idx] || "" : notes[idx] || "";
+  const noteText = state.simChaos
+    ? sim.chaosMsg || notes[idx] || ""
+    : notes[idx] || "";
   stage.innerHTML = `
     <div class="lab-stage__head">
       <div>
@@ -776,7 +995,14 @@ function renderLabStage() {
     <div class="lab-stepper">
       ${steps
         .map((label, i) => {
-          const cls = state.simChaos && i <= idx ? "is-chaos" : i === idx ? "is-active" : i < idx ? "is-done" : "";
+          const cls =
+            state.simChaos && i <= idx
+              ? "is-chaos"
+              : i === idx
+                ? "is-active"
+                : i < idx
+                  ? "is-done"
+                  : "";
           return `<button type="button" class="step-pill ${cls}" data-sim-step="${i}">${i + 1}. ${escapeHtml(label)}</button>`;
         })
         .join("")}
@@ -797,14 +1023,23 @@ function renderLabStage() {
 
   const svgEl = document.getElementById("hub-lab-svg");
   if (svgEl && window.WorkPlaybookLab?.renderTo) {
-    window.WorkPlaybookLab.renderTo(svgEl, sim.id, state.lang, idx, state.simChaos);
+    window.WorkPlaybookLab.renderTo(
+      svgEl,
+      sim.id,
+      state.lang,
+      idx,
+      state.simChaos,
+    );
   }
 }
 
 function renderCurrentView() {
   const isLabs = state.tab === "labs";
   $("#toolbar").classList.toggle("is-hidden", isLabs);
-  $("#type-filters").classList.toggle("is-hidden", isLabs || state.tab !== "playbook");
+  $("#type-filters").classList.toggle(
+    "is-hidden",
+    isLabs || state.tab !== "playbook",
+  );
   $("#content-view").classList.toggle("is-hidden", isLabs);
   $("#labs-view").classList.toggle("is-hidden", !isLabs);
 
@@ -824,14 +1059,25 @@ async function openReader(itemId) {
   modal.classList.remove("is-hidden");
   document.body.style.overflow = "hidden";
 
-  const title = pickLocaleText(item.titles, state.lang, state.i18n.fallbackOrder) || item.slug;
+  const title =
+    pickLocaleText(item.titles, state.lang, state.i18n.fallbackOrder) ||
+    item.slug;
   $("#reader-title").textContent = title;
   $("#reader-meta").innerHTML = [
     `<span class="pill is-type">${escapeHtml(getTypeLabel(item.type))}</span>`,
-    item.domain ? `<span class="pill">${escapeHtml(getDomainLabel(item.domain, state.domains.find((d) => d.id === item.domain)))}</span>` : "",
+    item.domain
+      ? `<span class="pill">${escapeHtml(
+          getDomainLabel(
+            item.domain,
+            state.domains.find((d) => d.id === item.domain),
+          ),
+        )}</span>`
+      : "",
     item.period ? `<span class="pill">${escapeHtml(item.period)}</span>` : "",
     item.status === "draft" ? `<span class="pill is-draft">draft</span>` : "",
-    item.status === "emerging" ? `<span class="pill is-emerging">emerging</span>` : "",
+    item.status === "emerging"
+      ? `<span class="pill is-emerging">emerging</span>`
+      : "",
   ].join("");
 
   const simSlot = $("#reader-sim-slot");
@@ -856,7 +1102,8 @@ async function openReader(itemId) {
   try {
     const loc = await getItemLocale(itemId, state.lang);
     if (!loc) {
-      $("#reader-content").innerHTML = `<p>${escapeHtml(t("empty_default_title"))}</p>`;
+      $("#reader-content").innerHTML =
+        `<p>${escapeHtml(t("empty_default_title"))}</p>`;
       return;
     }
     if (loc.isFallback) {
@@ -914,7 +1161,10 @@ function bindEvents() {
       const href = internalLink.getAttribute("href") || "";
       if (!/^https?:\/\//i.test(href) && href.endsWith(".md")) {
         e.preventDefault();
-        const parts = href.replace(/\/index\.md$/, "").replace(/\.md$/, "").split("/");
+        const parts = href
+          .replace(/\/index\.md$/, "")
+          .replace(/\.md$/, "")
+          .split("/");
         const slug = parts[parts.length - 1];
         const target = state.items.find((x) => x.slug === slug);
         if (target) openReader(target.id);
@@ -946,7 +1196,9 @@ function bindEvents() {
       closeReader();
       state.tab = "labs";
       state.activeSimId = simId;
-      $$(".hub-tab").forEach((b) => b.classList.toggle("is-active", b.dataset.tab === "labs"));
+      $$(".hub-tab").forEach((b) =>
+        b.classList.toggle("is-active", b.dataset.tab === "labs"),
+      );
       renderCurrentView();
       return;
     }
@@ -999,7 +1251,8 @@ function bindEvents() {
     }
     const copyBtn = e.target.closest("[data-copy-code]");
     if (copyBtn) {
-      const code = copyBtn.parentElement?.querySelector("code")?.textContent || "";
+      const code =
+        copyBtn.parentElement?.querySelector("code")?.textContent || "";
       navigator.clipboard?.writeText(code).then(() => {
         const orig = copyBtn.textContent;
         copyBtn.textContent = t("copied");
@@ -1021,7 +1274,8 @@ async function init() {
   applyTheme(localStorage.getItem("wp_theme") || "system");
   bindEvents();
 
-  $("#content-view").innerHTML = `<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>`;
+  $("#content-view").innerHTML =
+    `<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>`;
   try {
     const [i18n, domains, items] = await Promise.all([
       getI18nConfig(),
@@ -1042,3 +1296,172 @@ async function init() {
 }
 
 init();
+
+// ---------------------------------------------------------------------------
+// Google Cloud-style Global Quick Search (Ctrl+K / Cmd+K / '/')
+// ---------------------------------------------------------------------------
+let _cmdkIdx = 0;
+let _cmdkRows = [];
+
+function openCmdk() {
+  const modal = $("#cmdk-modal");
+  const inp = $("#cmdk-input");
+  if (!modal || !inp) return;
+  modal.classList.remove("is-hidden");
+  inp.placeholder = t("cmdk_input_ph");
+  inp.value = "";
+  _cmdkIdx = 0;
+  renderCmdkResults("");
+  setTimeout(() => inp.focus(), 10);
+}
+
+function closeCmdk() {
+  $("#cmdk-modal")?.classList.add("is-hidden");
+}
+
+function renderCmdkResults(query = "") {
+  const box = $("#cmdk-results");
+  if (!box) return;
+  const q = query.trim().toLowerCase();
+
+  const labMatches = [...INTERACTIVE_LAB_IDS, ...CORE_SIM_IDS, ...SDLC_SIM_IDS]
+    .map((id) => ({
+      kind: "lab",
+      id,
+      title: getSimLabel(id),
+      sub: SIM_META[id]?.period || "Lab",
+    }))
+    .filter(
+      (r) =>
+        !q ||
+        r.title.toLowerCase().includes(q) ||
+        r.id.toLowerCase().includes(q) ||
+        r.sub.toLowerCase().includes(q),
+    )
+    .slice(0, q ? 12 : 6);
+
+  const itemMatches = (state.items || [])
+    .map((it) => ({
+      kind: "item",
+      id: it.id,
+      title:
+        pickLocaleText(it.titles, state.lang, state.i18n.fallbackOrder) ||
+        it.slug,
+      sub: getDomainLabel(
+        it.domain,
+        state.domains?.find((d) => d.id === it.domain),
+      ),
+      raw: it,
+    }))
+    .filter(
+      (r) =>
+        !q ||
+        r.title.toLowerCase().includes(q) ||
+        r.sub.toLowerCase().includes(q) ||
+        (r.raw.slug || "").toLowerCase().includes(q),
+    )
+    .slice(0, q ? 12 : 6);
+
+  _cmdkRows = [...labMatches, ...itemMatches];
+  if (!_cmdkRows.length) {
+    box.innerHTML = `<div class="cmdk-empty">${escapeHtml(t("cmdk_empty"))}</div>`;
+    return;
+  }
+  _cmdkIdx = Math.min(_cmdkIdx, _cmdkRows.length - 1);
+
+  const renderRow = (r, flatIdx) => `
+    <button type="button" class="cmdk-row ${flatIdx === _cmdkIdx ? "is-active" : ""}" data-cmdk-idx="${flatIdx}" role="option">
+      <span class="cmdk-badge ${r.kind === "lab" ? "is-lab" : ""}">${r.kind === "lab" ? "Lab" : "Doc"}</span>
+      <span class="cmdk-row__title">${escapeHtml(r.title)}</span>
+      <span class="cmdk-row__sub">${escapeHtml(r.sub)}</span>
+    </button>`;
+
+  let html = "";
+  if (labMatches.length) {
+    html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_labs"))}</div>`;
+    html += labMatches.map((r, i) => renderRow(r, i)).join("");
+  }
+  if (itemMatches.length) {
+    html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_items"))}</div>`;
+    html += itemMatches
+      .map((r, i) => renderRow(r, labMatches.length + i))
+      .join("");
+  }
+  box.innerHTML = html;
+}
+
+function selectCmdkRow(row) {
+  if (!row) return;
+  closeCmdk();
+  if (row.kind === "lab") {
+    state.tab = "labs";
+    document.querySelectorAll(".hub-tab").forEach((b) => {
+      const act = b.dataset.tab === "labs";
+      b.classList.toggle("is-active", act);
+      b.setAttribute("aria-selected", String(act));
+    });
+    renderCurrentView();
+    loadAndRenderLab(row.id);
+  } else {
+    openReader(row.id);
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const toggle = e.target.closest("[data-toggle-lab-group]");
+  if (toggle) {
+    const key = toggle.dataset.toggleLabGroup;
+    state.openLabGroups[key] = !state.openLabGroups[key];
+    const wrap = toggle.closest(".lab-acc");
+    wrap?.classList.toggle("is-open", state.openLabGroups[key]);
+    toggle.setAttribute("aria-expanded", String(state.openLabGroups[key]));
+    return;
+  }
+  if (e.target.closest("#cmdk-trigger")) {
+    openCmdk();
+    return;
+  }
+  if (e.target.id === "cmdk-modal") {
+    closeCmdk();
+    return;
+  }
+  const cmdkRow = e.target.closest("[data-cmdk-idx]");
+  if (cmdkRow) {
+    selectCmdkRow(_cmdkRows[Number(cmdkRow.dataset.cmdkIdx)]);
+  }
+});
+
+document.addEventListener("input", (e) => {
+  if (e.target.id === "cmdk-input") {
+    _cmdkIdx = 0;
+    renderCmdkResults(e.target.value);
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  const isModK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
+  const inField = ["INPUT", "TEXTAREA", "SELECT"].includes(
+    document.activeElement?.tagName || "",
+  );
+  if (isModK || (e.key === "/" && !inField)) {
+    e.preventDefault();
+    openCmdk();
+    return;
+  }
+  const modal = $("#cmdk-modal");
+  if (!modal || modal.classList.contains("is-hidden")) return;
+  if (e.key === "Escape") {
+    closeCmdk();
+  } else if (e.key === "ArrowDown") {
+    e.preventDefault();
+    _cmdkIdx = Math.min(_cmdkIdx + 1, Math.max(_cmdkRows.length - 1, 0));
+    renderCmdkResults($("#cmdk-input")?.value || "");
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    _cmdkIdx = Math.max(_cmdkIdx - 1, 0);
+    renderCmdkResults($("#cmdk-input")?.value || "");
+  } else if (e.key === "Enter" && _cmdkRows[_cmdkIdx]) {
+    e.preventDefault();
+    selectCmdkRow(_cmdkRows[_cmdkIdx]);
+  }
+});
