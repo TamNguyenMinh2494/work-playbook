@@ -737,58 +737,106 @@
   // =========================================================================
   function mountBinarySearchLab(root, lang) {
     const isVi = lang === "vi";
-    const arr = [4, 9, 15, 22, 27, 34, 41, 48, 56, 63, 71, 85];
+    let rawArr = "4, 9, 15, 22, 27, 34, 41, 48, 56, 63, 71, 85";
+    let arr = [4, 9, 15, 22, 27, 34, 41, 48, 56, 63, 71, 85];
     let target = 63;
-    let idx = 0;
+    let steps = [];
+    let stepIdx = 0;
+    let speed = 1;
     let timer = null;
 
-    const stop = () => {
+    const codeLines = [
+      "low = 0; high = arr.length - 1",
+      "while low <= high:",
+      "  mid = Math.floor((low + high) / 2)",
+      "  if arr[mid] == target: return mid",
+      "  else if arr[mid] < target: low = mid + 1",
+      "  else: high = mid - 1",
+      "return -1  // không tìm thấy",
+    ];
+
+    function stop() {
       if (timer) {
         clearInterval(timer);
         timer = null;
       }
-    };
+    }
 
-    function buildFrames(t) {
+    function parseSorted(str) {
+      const nums = String(str || "")
+        .split(/[\s,;]+/)
+        .map((x) => parseInt(x, 10))
+        .filter((x) => Number.isFinite(x))
+        .slice(0, 14);
+      if (!nums.length) return [4, 9, 15, 22, 27, 34, 41, 48, 56, 63, 71, 85];
+      return [...new Set(nums)].sort((a, b) => a - b);
+    }
+
+    function buildTrace() {
       const out = [];
       let low = 0;
       let high = arr.length - 1;
-      let linSteps = arr.indexOf(t) + 1;
-      if (linSteps === 0) linSteps = arr.length;
+      let binChecks = 0;
+      const linIdx = arr.indexOf(target);
+      const linSteps = linIdx >= 0 ? linIdx + 1 : arr.length;
+
       out.push({
         low,
         high,
         mid: -1,
         found: -1,
+        checks: 0,
         linSteps,
+        line: 0,
         msg: isVi
-          ? `Tìm ${t} trong mảng đã sắp xếp gồm ${arr.length} phần tử.`
-          : `Search for ${t} in a sorted array of ${arr.length} items.`,
+          ? `Khởi tạo vùng tìm kiếm [${low}..${high}] cho giá trị target = ${target}.`
+          : `Init search range [${low}..${high}] for target = ${target}.`,
       });
+
+      let found = -1;
       while (low <= high) {
         const mid = Math.floor((low + high) / 2);
-        if (arr[mid] === t) {
+        binChecks++;
+        out.push({
+          low,
+          high,
+          mid,
+          found: -1,
+          checks: binChecks,
+          linSteps,
+          line: 2,
+          msg: isVi
+            ? `Lần ${binChecks}: Tính mid = ⌊(${low}+${high})/2⌋ = ${mid} → arr[${mid}] = ${arr[mid]}.`
+            : `Step ${binChecks}: mid = ⌊(${low}+${high})/2⌋ = ${mid} → arr[${mid}] = ${arr[mid]}.`,
+        });
+
+        if (arr[mid] === target) {
+          found = mid;
           out.push({
             low,
             high,
             mid,
-            found: mid,
+            found,
+            checks: binChecks,
             linSteps,
+            line: 3,
             msg: isVi
-              ? `Trúng đích tại mid=${mid} (giá trị ${arr[mid]})! Binary Search tốn ${out.length} bước, trong khi Linear Search cần ${linSteps} bước.`
-              : `Found at mid=${mid} (${arr[mid]})! Binary Search took ${out.length} steps vs ${linSteps} steps for Linear Search.`,
+              ? `Tìm thấy ${target} tại vị trí [${mid}] sau ${binChecks} bước! (Tìm tuyến tính cần ${linSteps} bước)`
+              : `Found ${target} at index [${mid}] in ${binChecks} check(s)! (Linear needs ${linSteps})`,
           });
-          return out;
-        } else if (arr[mid] < t) {
+          break;
+        } else if (arr[mid] < target) {
           out.push({
             low,
             high,
             mid,
             found: -1,
+            checks: binChecks,
             linSteps,
+            line: 4,
             msg: isVi
-              ? `mid=${mid} (${arr[mid]}) < ${t} → loại bỏ toàn bộ nửa trái [${low}..${mid}].`
-              : `mid=${mid} (${arr[mid]}) < ${t} → eliminate left half [${low}..${mid}].`,
+              ? `${arr[mid]} < ${target} → Bỏ nửa trái [${low}..${mid}], dời low = ${mid + 1}.`
+              : `${arr[mid]} < ${target} → Discard left [${low}..${mid}], set low = ${mid + 1}.`,
           });
           low = mid + 1;
         } else {
@@ -797,148 +845,182 @@
             high,
             mid,
             found: -1,
+            checks: binChecks,
             linSteps,
+            line: 5,
             msg: isVi
-              ? `mid=${mid} (${arr[mid]}) > ${t} → loại bỏ toàn bộ nửa phải [${mid}..${high}].`
-              : `mid=${mid} (${arr[mid]}) > ${t} → eliminate right half [${mid}..${high}].`,
+              ? `${arr[mid]} > ${target} → Bỏ nửa phải [${mid}..${high}], dời high = ${mid - 1}.`
+              : `${arr[mid]} > ${target} → Discard right [${mid}..${high}], set high = ${mid - 1}.`,
           });
           high = mid - 1;
         }
       }
-      out.push({
-        low,
-        high,
-        mid: -1,
-        found: -1,
-        linSteps,
-        msg: isVi ? `Không tìm thấy ${t} (Linear Search phải duyệt hết ${arr.length} ô).` : `${t} not found (Linear Search scans all ${arr.length} slots).`,
-      });
-      return out;
+
+      if (found === -1) {
+        out.push({
+          low,
+          high,
+          mid: -1,
+          found: -1,
+          checks: binChecks,
+          linSteps,
+          line: 6,
+          msg: isVi
+            ? `low (${low}) > high (${high}) → Không tìm thấy ${target} sau ${binChecks} bước.`
+            : `low (${low}) > high (${high}) → ${target} not found after ${binChecks} check(s).`,
+        });
+      }
+      steps = out;
+      stepIdx = 0;
     }
 
-    let frames = buildFrames(target);
-
     function render() {
-      const f = frames[idx];
-      const boxes = arr
+      const st = steps[Math.min(stepIdx, steps.length - 1)] || steps[0];
+      const cellW = Math.min(54, Math.floor(680 / Math.max(arr.length, 1)) - 6);
+      const totalW = arr.length * (cellW + 6);
+      const startX = Math.max(24, (740 - totalW) / 2);
+
+      const cellsSvg = arr
         .map((v, i) => {
-          const w = 52;
-          const gap = 8;
-          const x = 34 + i * (w + gap);
-          const inRange = i >= f.low && i <= f.high;
-          let fill = inRange ? "#1e293b" : "#111827";
-          let stroke = inRange ? "#2BC4D6" : "#374151";
-          let txtColor = inRange ? "#f9fafb" : "#4b5563";
-          if (f.found === i) {
-            fill = "#14532d";
-            stroke = "#22c55e";
-            txtColor = "#bbf7d0";
-          } else if (f.mid === i) {
-            fill = "#78350f";
-            stroke = "#f59e0b";
-            txtColor = "#fde68a";
-          }
-          const labels = [];
-          if (i === f.low && f.low <= f.high) labels.push("L");
-          if (i === f.mid) labels.push("M");
-          if (i === f.high && f.low <= f.high) labels.push("H");
-          return `
-            <rect x="${x}" y="96" width="${w}" height="64" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2" />
-            <text x="${x + w / 2}" y="135" text-anchor="middle" fill="${txtColor}" font-size="16" font-weight="700">${v}</text>
-            <text x="${x + w / 2}" y="182" text-anchor="middle" fill="#6b7280" font-size="11">[${i}]</text>
-            ${labels.length ? `<text x="${x + w / 2}" y="80" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">${labels.join("/")}</text>` : ""}`;
+          const x = startX + i * (cellW + 6);
+          const inRange = i >= st.low && i <= st.high;
+          const isMid = i === st.mid;
+          const isFound = i === st.found;
+          const fill = isFound
+            ? "rgba(34,197,94,0.28)"
+            : isMid
+            ? "rgba(245,158,11,0.28)"
+            : inRange
+            ? "rgba(43,196,214,0.16)"
+            : "rgba(30,41,59,0.25)";
+          const stroke = isFound ? "#22c55e" : isMid ? "#f59e0b" : inRange ? "#53d4e3" : "#1e293b";
+          const op = inRange || isFound ? 1 : 0.3;
+          const lblTop = isFound ? "FOUND" : isMid ? "MID" : "";
+          const ptrs = [];
+          if (i === st.low) ptrs.push("L");
+          if (i === st.high) ptrs.push("H");
+          return `<g opacity="${op}">
+            ${lblTop ? `<text x="${x + cellW / 2}" y="58" text-anchor="middle" fill="${isFound ? "#22c55e" : "#f59e0b"}" font-size="10.5" font-weight="700">${lblTop}</text>` : ""}
+            <rect x="${x}" y="68" width="${cellW}" height="48" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${isMid || isFound ? 2.5 : 1.5}" />
+            <text x="${x + cellW / 2}" y="97" text-anchor="middle" fill="#e2e8f0" font-size="13.5" font-weight="700">${v}</text>
+            <text x="${x + cellW / 2}" y="133" text-anchor="middle" fill="#64748b" font-size="10.5">[${i}]</text>
+            ${ptrs.length ? `<text x="${x + cellW / 2}" y="152" text-anchor="middle" fill="#53d4e3" font-size="11" font-weight="700">${ptrs.join("/")}</text>` : ""}
+          </g>`;
         })
+        .join("");
+
+      const codeHtml = codeLines
+        .map((ln, i) => `<div class="code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`)
         .join("");
 
       root.innerHTML = `
         <div class="lab-stage__head">
           <div>
-            <h2 class="lab-stage__title">${isVi ? "So sánh Tìm kiếm Nhị phân vs Tuyến tính" : "Binary Search vs Linear Search"}</h2>
-            <p class="lab-stage__caption">${
-              isVi
-                ? "Mỗi bước Binary Search chặt đôi vùng tìm kiếm (L = low, M = mid, H = high)."
-                : "Every step halves the active search interval (L = low, M = mid, H = high)."
-            }</p>
+            <h2 class="lab-stage__title">${isVi ? "Tìm kiếm Nhị phân vs Tuyến tính" : "Binary vs Linear Search"}</h2>
+            <p class="lab-stage__caption">${isVi ? "Quan sát cách low / mid / high cắt đôi mảng ở mỗi bước để tìm nhanh O(log n)." : "Watch low / mid / high halve the sorted array at every step in O(log n)."}</p>
           </div>
-          <span class="pill is-accent">O(log n) vs O(n)</span>
+          <span class="pill is-accent">DSA</span>
         </div>
 
         <div class="ilab-controls">
-          <span class="ilab-muted">${isVi ? "Chọn số cần tìm:" : "Target value:"}</span>
-          <div class="ilab-presets">
-            ${arr
-              .map(
-                (v) =>
-                  `<button type="button" class="btn ilab-chip ${target === v ? "btn-primary" : ""}" data-target="${v}">${v}</button>`,
-              )
-              .join("")}
+          <input type="text" class="ilab-input ilab-custom-arr" data-bs-arr value="${esc(rawArr)}" style="min-width:210px;" />
+          <label class="ilab-label" style="flex-direction:row;align-items:center;gap:6px;margin:0">
+            <span>Target:</span>
+            <input type="number" class="ilab-input" data-bs-target value="${target}" style="width:76px;" />
+          </label>
+          <button type="button" class="btn btn-primary" data-bs-apply>${isVi ? "Chạy tìm" : "Search"}</button>
+          <button type="button" class="btn" data-bs-miss>${isVi ? "Thử không có" : "Test Miss"}</button>
+        </div>
+
+        <div class="ilab-kpi-grid" style="margin-bottom:12px;">
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Bước Binary (O(log n))" : "Binary Checks"}</span><code class="ilab-kpi__v">${st.checks}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Bước Linear (O(n))" : "Linear Checks"}</span><code class="ilab-kpi__v">${st.linSteps}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Vùng còn lại" : "Active Range"}</span><code class="ilab-kpi__v">[${st.low}..${st.high}]</code></div>
+        </div>
+
+        <div class="ilab-cockpit">
+          <div>
+            <svg viewBox="0 0 740 176" width="100%" style="background:#0a0f17;border-radius:12px;border:1px solid var(--border);">${cellsSvg}</svg>
+            <div class="lab-note" style="margin-top:10px;">
+              <strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${steps.length}:</strong> ${esc(st.msg)}
+            </div>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${isVi ? "Mã giả đồng bộ" : "Synchronized Pseudocode"}</div>
+            ${codeHtml}
           </div>
         </div>
 
-        <div class="lab-svg-box">
-          <svg viewBox="0 0 780 220" width="100%" role="img" aria-label="Binary Search Visualizer">${boxes}</svg>
-        </div>
-
-        <div class="lab-note">
-          <strong>${isVi ? `Bước ${idx + 1}/${frames.length}` : `Step ${idx + 1}/${frames.length}`}</strong><br />
-          ${esc(f.msg)}
-        </div>
-
-        <div class="lab-actions">
-          <button type="button" class="btn" data-prev>${isVi ? "Bước trước" : "Previous"}</button>
-          <button type="button" class="btn btn-primary" data-next>${isVi ? "Bước tiếp" : "Next"}</button>
-          <button type="button" class="btn" data-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : isVi ? "Chạy tự động" : "Auto-play"}</button>
-          <button type="button" class="btn" data-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-bs-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-bs-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-bs-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <button type="button" class="btn" data-bs-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <div class="ilab-speed">
+            ${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-bs-spd="${sp}">${sp}x</button>`).join("")}
+          </div>
         </div>`;
 
-      root.querySelectorAll("[data-target]").forEach((b) =>
-        b.addEventListener("click", () => {
-          stop();
-          target = Number(b.dataset.target);
-          frames = buildFrames(target);
-          idx = 0;
-          render();
-        }),
-      );
-      root.querySelector("[data-prev]")?.addEventListener("click", () => {
+      root.querySelector("[data-bs-apply]")?.addEventListener("click", () => {
         stop();
-        idx = Math.max(0, idx - 1);
+        rawArr = root.querySelector("[data-bs-arr]")?.value || rawArr;
+        arr = parseSorted(rawArr);
+        rawArr = arr.join(", ");
+        target = parseInt(root.querySelector("[data-bs-target]")?.value || "0", 10) || 0;
+        buildTrace();
         render();
       });
-      root.querySelector("[data-next]")?.addEventListener("click", () => {
+      root.querySelector("[data-bs-miss]")?.addEventListener("click", () => {
         stop();
-        idx = Math.min(frames.length - 1, idx + 1);
+        target = (arr[arr.length - 1] || 85) + 14;
+        buildTrace();
         render();
       });
-      root.querySelector("[data-reset]")?.addEventListener("click", () => {
+      root.querySelector("[data-bs-prev]")?.addEventListener("click", () => {
         stop();
-        idx = 0;
+        stepIdx = Math.max(0, stepIdx - 1);
         render();
       });
-      root.querySelector("[data-play]")?.addEventListener("click", () => {
+      root.querySelector("[data-bs-next]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.min(steps.length - 1, stepIdx + 1);
+        render();
+      });
+      root.querySelector("[data-bs-reset]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = 0;
+        render();
+      });
+      root.querySelector("[data-bs-play]")?.addEventListener("click", () => {
         if (timer) {
           stop();
           render();
           return;
         }
-        if (idx >= frames.length - 1) idx = 0;
+        if (stepIdx >= steps.length - 1) stepIdx = 0;
         timer = setInterval(() => {
-          if (idx < frames.length - 1) {
-            idx++;
-            render();
-          } else {
+          if (stepIdx >= steps.length - 1) {
             stop();
             render();
+            return;
           }
-        }, 700);
+          stepIdx++;
+          render();
+        }, Math.round(900 / speed));
         render();
       });
+      root.querySelectorAll("[data-bs-spd]").forEach((b) =>
+        b.addEventListener("click", () => {
+          speed = Number(b.dataset.bsSpd) || 1;
+          render();
+        }),
+      );
     }
 
+    buildTrace();
     render();
     return stop;
   }
-
 
   // =========================================================================
   // 4. IPv4 SUBNET & CIDR CALCULATOR
@@ -1063,49 +1145,182 @@
   // =========================================================================
   function mountCpuSchedulerLab(root, lang) {
     const isVi = lang === "vi";
-    const procs = [
-      { id: "P1", at: 0, bt: 6, color: "#2BC4D6" },
-      { id: "P2", at: 1, bt: 3, color: "#f59e0b" },
-      { id: "P3", at: 2, bt: 8, color: "#a78bfa" },
-      { id: "P4", at: 3, bt: 2, color: "#22c55e" },
-    ];
+    const PRESETS = {
+      default: [
+        { id: "P1", at: 0, bt: 6, color: "#2BC4D6" },
+        { id: "P2", at: 1, bt: 3, color: "#f59e0b" },
+        { id: "P3", at: 2, bt: 8, color: "#a78bfa" },
+        { id: "P4", at: 3, bt: 2, color: "#22c55e" },
+      ],
+      convoy: [
+        { id: "P1", at: 0, bt: 10, color: "#ef4444" },
+        { id: "P2", at: 1, bt: 1, color: "#2BC4D6" },
+        { id: "P3", at: 2, bt: 1, color: "#22c55e" },
+        { id: "P4", at: 3, bt: 2, color: "#f59e0b" },
+      ],
+      same: [
+        { id: "P1", at: 0, bt: 5, color: "#2BC4D6" },
+        { id: "P2", at: 0, bt: 2, color: "#22c55e" },
+        { id: "P3", at: 0, bt: 7, color: "#a78bfa" },
+        { id: "P4", at: 0, bt: 3, color: "#f59e0b" },
+      ],
+    };
+
+    const CODE = {
+      fcfs: [
+        "sort processes by arrival time (AT)",
+        "while ready queue not empty:",
+        "  p = queue.pop_front()   // đến trước chạy trước",
+        "  run p until finished (bt units)",
+        "  CT = t; TAT = CT - AT; WT = TAT - BT",
+      ],
+      sjf: [
+        "while unfinished processes remain:",
+        "  ready = {p | p.AT <= t and not done}",
+        "  p = argmin(ready, p.BT) // ngắn nhất trước",
+        "  run p until finished (non-preemptive)",
+        "  CT = t; TAT = CT - AT; WT = TAT - BT",
+      ],
+      rr: [
+        "enqueue newly arrived processes (AT <= t)",
+        "while ready queue not empty:",
+        "  p = queue.pop_front()",
+        "  run = min(quantum, p.remaining)",
+        "  t += run; p.remaining -= run",
+        "  enqueue arrived; if remaining > 0: push p",
+      ],
+    };
+
+    let presetKey = "default";
     let algo = "fcfs";
     let quantum = 2;
+    let steps = [];
+    let stepIdx = 0;
+    let speed = 1;
+    let timer = null;
 
-    function simulate() {
-      const rem = procs.map((p) => ({ ...p, left: p.bt, ct: 0 }));
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function buildTrace() {
+      const procs = PRESETS[presetKey].map((p) => ({ ...p }));
+      const rem = procs.map((p) => ({ ...p, left: p.bt, ct: 0, done: false }));
       const slices = [];
+      const trace = [];
       let t = 0;
+
+      const totalBt = procs.reduce((s, p) => s + p.bt, 0);
+      const maxTimeEstimate = Math.max(totalBt, ...procs.map((p) => p.at)) + 4;
+
+      const snap = (runningId, readyIds, line, msg, runSliceEnd = t) => {
+        trace.push({
+          t: runSliceEnd,
+          runningId,
+          ready: readyIds.map((id) => {
+            const x = rem.find((r) => r.id === id);
+            return { id, left: x.left, color: x.color };
+          }),
+          done: rem.filter((r) => r.done).map((r) => ({ id: r.id, ct: r.ct, wt: r.ct - r.at - r.bt, color: r.color })),
+          leftMap: Object.fromEntries(rem.map((r) => [r.id, r.left])),
+          ctMap: Object.fromEntries(rem.map((r) => [r.id, r.done ? r.ct : null])),
+          slices: slices.map((s) => ({ ...s })),
+          line,
+          msg,
+          totalTime: Math.max(runSliceEnd, 1),
+        });
+      };
 
       if (algo === "fcfs") {
         rem.sort((a, b) => a.at - b.at);
+        snap(
+          null,
+          rem.filter((p) => p.at <= 0).map((p) => p.id),
+          0,
+          isVi ? "Sắp xếp tiến trình theo thời điểm đến (AT tăng dần)." : "Sort processes by Arrival Time (AT).",
+          0,
+        );
         for (const p of rem) {
           if (t < p.at) t = p.at;
+          const waitingIds = rem.filter((x) => !x.done && x.id !== p.id && x.at <= t).map((x) => x.id);
+          snap(
+            p.id,
+            waitingIds,
+            2,
+            isVi
+              ? `t=${t}: Lấy ${p.id} từ đầu hàng đợi (AT=${p.at}, chạy ${p.bt}).`
+              : `t=${t}: Dequeue ${p.id} (AT=${p.at}, burst=${p.bt}).`,
+            t,
+          );
           slices.push({ id: p.id, start: t, end: t + p.bt, color: p.color });
           t += p.bt;
+          p.left = 0;
           p.ct = t;
+          p.done = true;
+          const wt = t - p.at - p.bt;
+          const afterWait = rem.filter((x) => !x.done && x.at <= t).map((x) => x.id);
+          snap(
+            null,
+            afterWait,
+            4,
+            isVi
+              ? `t=${t}: ${p.id} hoàn tất! CT=${t}, TAT=${t - p.at}, phải chờ WT=${wt}.`
+              : `t=${t}: ${p.id} finished! CT=${t}, TAT=${t - p.at}, WT=${wt}.`,
+            t,
+          );
         }
       } else if (algo === "sjf") {
-        let done = 0;
-        while (done < rem.length) {
-          const ready = rem.filter((p) => p.left > 0 && p.at <= t).sort((a, b) => a.bt - b.bt);
+        snap(
+          null,
+          rem.filter((p) => p.at <= 0).map((p) => p.id),
+          0,
+          isVi ? "SJF luôn chọn tiến trình có thời gian chạy (BT) ngắn nhất trong hàng đợi." : "SJF picks the shortest Burst Time (BT) available.",
+          0,
+        );
+        let doneCount = 0;
+        while (doneCount < rem.length) {
+          const ready = rem.filter((p) => !p.done && p.at <= t).sort((a, b) => a.bt - b.bt);
           if (!ready.length) {
             t++;
             continue;
           }
           const p = ready[0];
+          snap(
+            p.id,
+            ready.slice(1).map((x) => x.id),
+            2,
+            isVi
+              ? `t=${t}: Hàng đợi có [${ready.map((x) => `${x.id}(${x.bt})`).join(", ")}] → chọn ${p.id} vì BT=${p.bt} ngắn nhất!`
+              : `t=${t}: Ready [${ready.map((x) => `${x.id}(${x.bt})`).join(", ")}] → pick ${p.id} (shortest BT=${p.bt}).`,
+            t,
+          );
           slices.push({ id: p.id, start: t, end: t + p.bt, color: p.color });
           t += p.bt;
           p.left = 0;
           p.ct = t;
-          done++;
+          p.done = true;
+          doneCount++;
+          const wt = t - p.at - p.bt;
+          const nextReady = rem.filter((x) => !x.done && x.at <= t).map((x) => x.id);
+          snap(
+            null,
+            nextReady,
+            4,
+            isVi
+              ? `t=${t}: ${p.id} xong! CT=${t}, TAT=${t - p.at}, WT=${wt}.`
+              : `t=${t}: ${p.id} done! CT=${t}, TAT=${t - p.at}, WT=${wt}.`,
+            t,
+          );
         }
       } else {
         const q = [];
         const added = new Set();
         const enqueueReady = () => {
           rem
-            .filter((p) => p.left > 0 && p.at <= t && !added.has(p.id))
+            .filter((p) => !p.done && p.at <= t && !added.has(p.id))
             .sort((a, b) => a.at - b.at)
             .forEach((p) => {
               q.push(p);
@@ -1113,7 +1328,16 @@
             });
         };
         enqueueReady();
-        while (rem.some((p) => p.left > 0)) {
+        snap(
+          null,
+          q.map((x) => x.id),
+          0,
+          isVi
+            ? `Round Robin (Quantum q=${quantum}): Mỗi tiến trình chỉ được chạy tối đa ${quantum} đơn vị/lượt.`
+            : `Round Robin (Quantum q=${quantum}): Each process gets up to ${quantum} units per turn.`,
+          0,
+        );
+        while (rem.some((p) => !p.done)) {
           if (!q.length) {
             t++;
             enqueueReady();
@@ -1121,15 +1345,48 @@
           }
           const p = q.shift();
           const run = Math.min(quantum, p.left);
+          snap(
+            p.id,
+            q.map((x) => x.id),
+            3,
+            isVi
+              ? `t=${t}: Cấp CPU cho ${p.id} chạy ${run} đơn vị (còn ${p.left}).`
+              : `t=${t}: Run ${p.id} for ${run} unit(s) (left=${p.left}).`,
+            t,
+          );
           slices.push({ id: p.id, start: t, end: t + run, color: p.color });
           t += run;
           p.left -= run;
           enqueueReady();
-          if (p.left > 0) q.push(p);
-          else p.ct = t;
+          if (p.left > 0) {
+            q.push(p);
+            snap(
+              null,
+              q.map((x) => x.id),
+              5,
+              isVi
+                ? `t=${t}: Hết quantum! ${p.id} còn ${p.left} → đưa về cuối hàng đợi.`
+                : `t=${t}: Quantum expired! ${p.id} (${p.left} left) moves to back of queue.`,
+              t,
+            );
+          } else {
+            p.ct = t;
+            p.done = true;
+            const wt = t - p.at - p.bt;
+            snap(
+              null,
+              q.map((x) => x.id),
+              5,
+              isVi
+                ? `t=${t}: ${p.id} hoàn tất! CT=${t}, TAT=${t - p.at}, WT=${wt}.`
+                : `t=${t}: ${p.id} finished! CT=${t}, TAT=${t - p.at}, WT=${wt}.`,
+              t,
+            );
+          }
         }
       }
 
+      const finalTotal = Math.max(t, 1);
       const rows = procs.map((orig) => {
         const f = rem.find((x) => x.id === orig.id);
         const tat = f.ct - orig.at;
@@ -1138,34 +1395,113 @@
       });
       const avgWt = rows.reduce((s, r) => s + r.wt, 0) / rows.length;
       const avgTat = rows.reduce((s, r) => s + r.tat, 0) / rows.length;
-      return { slices, rows, totalTime: t, avgWt, avgTat };
+
+      // Normalize total timeline width across all steps so Gantt never jumps horizontally
+      trace.forEach((s) => {
+        s.maxT = finalTotal;
+      });
+      steps = trace;
+      stepIdx = 0;
+      return { rows, avgWt, avgTat, totalSlices: slices.length, finalTotal, procs };
+    }
+
+    let summary = buildTrace();
+
+    function renderSvg(st) {
+      const chartW = 680;
+      const x0 = 40;
+      const scale = chartW / Math.max(st.maxT, 1);
+
+      const runningProc = st.runningId ? summary.procs.find((p) => p.id === st.runningId) : null;
+      const runLeft = runningProc ? st.leftMap[runningProc.id] : 0;
+
+      // Ready queue pills
+      const readySvg = st.ready.length
+        ? st.ready
+            .map((r, i) => {
+              const rx = 28 + i * 64;
+              return `<rect x="${rx}" y="58" width="56" height="32" rx="8" fill="rgba(15,23,42,0.9)" stroke="${r.color}" stroke-width="2" />
+                <text x="${rx + 28}" y="78" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700">${r.id}(${r.left})</text>`;
+            })
+            .join("")
+        : `<text x="32" y="79" fill="#475569" font-size="11.5" font-family="monospace">${isVi ? "(trống)" : "(empty)"}</text>`;
+
+      // Done pills
+      const doneSvg = st.done.length
+        ? st.done
+            .map((d, i) => {
+              const dx = 486 + i * 62;
+              return `<rect x="${dx}" y="58" width="56" height="32" rx="8" fill="rgba(34,197,94,0.16)" stroke="${d.color}" stroke-width="1.5" />
+                <text x="${dx + 28}" y="78" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">${d.id} ✓</text>`;
+            })
+            .join("")
+        : `<text x="492" y="79" fill="#475569" font-size="11.5" font-family="monospace">${isVi ? "(chưa có)" : "(none)"}</text>`;
+
+      // Gantt slices
+      const ganttSvg = st.slices
+        .map((s) => {
+          const x = x0 + s.start * scale;
+          const w = Math.max((s.end - s.start) * scale - 2, 12);
+          return `<rect x="${x}" y="156" width="${w}" height="48" rx="7" fill="${s.color}" opacity="0.92" />
+            <text x="${x + w / 2}" y="185" text-anchor="middle" fill="#082428" font-size="12.5" font-weight="700">${s.id}</text>
+            <text x="${x}" y="220" text-anchor="middle" fill="#9ca3af" font-size="10.5">${s.start}</text>`;
+        })
+        .join("");
+
+      const cursorX = x0 + st.t * scale;
+
+      return `<svg viewBox="0 0 760 242" width="100%" style="background:#0a0f17;border-radius:12px;border:1px solid var(--border);" role="img" aria-label="CPU Scheduler Step Visualizer">
+        <!-- Clock badge -->
+        <rect x="20" y="12" width="96" height="24" rx="6" fill="rgba(43,196,214,0.16)" stroke="#2BC4D6" stroke-width="1" />
+        <text x="68" y="28" text-anchor="middle" fill="#53d4e3" font-size="12" font-weight="700">Clock t = ${st.t}</text>
+
+        <!-- Zone 1: Ready Queue -->
+        <text x="24" y="50" fill="#94a3b8" font-size="11" font-weight="700">${isVi ? "HÀNG ĐỢI SẴN SÀNG (còn lại)" : "READY QUEUE (left)"}</text>
+        <rect x="20" y="53" width="290" height="44" rx="10" fill="rgba(30,41,59,0.45)" stroke="#334155" stroke-width="1.2" />
+        ${readySvg}
+
+        <!-- Arrow to CPU -->
+        <line x1="312" y1="75" x2="334" y2="75" stroke="#53d4e3" stroke-width="2" />
+        <polygon points="329,70 336,75 329,80" fill="#53d4e3" />
+
+        <!-- Zone 2: CPU Core -->
+        <text x="398" y="50" text-anchor="middle" fill="#53d4e3" font-size="11" font-weight="700">CPU CORE</text>
+        <rect x="338" y="53" width="120" height="44" rx="10" fill="${runningProc ? "rgba(43,196,214,0.2)" : "rgba(15,23,42,0.7)"}" stroke="${runningProc ? runningProc.color : "#334155"}" stroke-width="${runningProc ? 2.5 : 1.2}" />
+        <text x="398" y="80" text-anchor="middle" fill="${runningProc ? "#ffffff" : "#475569"}" font-size="13" font-weight="700">${runningProc ? `${runningProc.id} (${runLeft})` : "IDLE"}</text>
+
+        <!-- Arrow to Done -->
+        <line x1="460" y1="75" x2="478" y2="75" stroke="#22c55e" stroke-width="2" />
+        <polygon points="473,70 480,75 473,80" fill="#22c55e" />
+
+        <!-- Zone 3: Completed -->
+        <text x="484" y="50" fill="#22c55e" font-size="11" font-weight="700">${isVi ? "HOÀN TẤT" : "COMPLETED"}</text>
+        <rect x="480" y="53" width="260" height="44" rx="10" fill="rgba(30,41,59,0.45)" stroke="#334155" stroke-width="1.2" />
+        ${doneSvg}
+
+        <!-- Gantt Track -->
+        <text x="40" y="144" fill="#94a3b8" font-size="11" font-weight="700">${isVi ? "BIỂU ĐỒ GANTT (DỰNG TỪNG BƯỚC)" : "GANTT TIMELINE"}</text>
+        <rect x="${x0}" y="156" width="${chartW}" height="48" rx="7" fill="rgba(30,41,59,0.45)" stroke="#1e293b" stroke-width="1" />
+        ${ganttSvg}
+        <line x1="${cursorX}" y1="150" x2="${cursorX}" y2="210" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="4 3" />
+        <text x="${cursorX}" y="232" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">▲ t=${st.t}</text>
+      </svg>`;
     }
 
     function render() {
-      const { slices, rows, totalTime, avgWt, avgTat } = simulate();
-      const chartW = 700;
-      const x0 = 40;
-      const scale = chartW / Math.max(totalTime, 1);
-
-      const ganttSvg = slices
-        .map((s) => {
-          const x = x0 + s.start * scale;
-          const w = Math.max((s.end - s.start) * scale - 2, 10);
-          return `
-            <rect x="${x}" y="44" width="${w}" height="62" rx="8" fill="${s.color}" opacity="0.92" />
-            <text x="${x + w / 2}" y="80" text-anchor="middle" fill="#082428" font-size="13" font-weight="700">${s.id}</text>
-            <text x="${x}" y="128" text-anchor="middle" fill="#9ca3af" font-size="11">${s.start}</text>`;
-        })
-        .join("") + `<text x="${x0 + totalTime * scale}" y="128" text-anchor="middle" fill="#e5e7eb" font-size="11" font-weight="700">${totalTime}</text>`;
+      const st = steps[Math.min(stepIdx, steps.length - 1)] || steps[0];
+      const codeLines = CODE[algo];
+      const codeHtml = codeLines
+        .map((ln, i) => `<div class="code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`)
+        .join("");
 
       root.innerHTML = `
         <div class="lab-stage__head">
           <div>
-            <h2 class="lab-stage__title">${isVi ? "Mô phỏng Lập lịch CPU (Gantt)" : "CPU Scheduling Simulator (Gantt)"}</h2>
+            <h2 class="lab-stage__title">${isVi ? "Lập lịch CPU từng bước (FCFS · SJF · Round Robin)" : "Step-by-Step CPU Scheduler"}</h2>
             <p class="lab-stage__caption">${
               isVi
-                ? "So sánh trực tiếp thứ tự chạy và thời gian chờ trung bình giữa FCFS, SJF và Round Robin."
-                : "Compare execution order and average waiting time across FCFS, SJF, and Round Robin."
+                ? "Quan sát hàng đợi sẵn sàng, CPU Core và biểu đồ Gantt dựng dần qua từng nhịp đồng hồ t."
+                : "Watch the ready queue, CPU core, and Gantt timeline evolve step by step with clock t."
             }</p>
           </div>
           <span class="pill is-accent">OS</span>
@@ -1174,78 +1510,172 @@
         <div class="ilab-controls">
           <div class="ilab-presets">
             ${[
-              ["fcfs", "FCFS (FIFO)"],
-              ["sjf", "SJF (Non-preemptive)"],
+              ["fcfs", "FCFS"],
+              ["sjf", "SJF"],
               ["rr", "Round Robin"],
             ]
               .map(([k, lbl]) => `<button type="button" class="btn ${algo === k ? "btn-primary" : ""}" data-cpu-algo="${k}">${lbl}</button>`)
               .join("")}
           </div>
+          <select class="ilab-select" data-cpu-preset>
+            <option value="default" ${presetKey === "default" ? "selected" : ""}>${isVi ? "Kịch bản: Mặc định (4 tiến trình)" : "Scenario: Default (4 procs)"}</option>
+            <option value="convoy" ${presetKey === "convoy" ? "selected" : ""}>${isVi ? "Kịch bản: Hiệu ứng đoàn tàu (Convoy)" : "Scenario: Convoy Effect"}</option>
+            <option value="same" ${presetKey === "same" ? "selected" : ""}>${isVi ? "Kịch bản: Đến cùng lúc (AT=0)" : "Scenario: All arrive at t=0"}</option>
+          </select>
           ${
             algo === "rr"
-              ? `<label class="ilab-label" style="flex-direction:row;align-items:center;gap:8px">
-                  <span>Quantum: <strong>${quantum}</strong></span>
+              ? `<label class="ilab-label" style="flex-direction:row;align-items:center;gap:8px;margin:0">
+                  <span>q = <strong>${quantum}</strong></span>
                   <input type="range" id="cpu-q" min="1" max="5" value="${quantum}" />
                 </label>`
               : ""
           }
         </div>
 
-        <div class="lab-svg-box">
-          <svg viewBox="0 0 780 154" width="100%" role="img" aria-label="CPU Gantt Chart">${ganttSvg}</svg>
+        <div class="ilab-cockpit">
+          <div>
+            ${renderSvg(st)}
+            <div class="lab-note" style="margin-top:10px;">
+              <strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${steps.length}:</strong> ${esc(st.msg)}
+            </div>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${isVi ? "Mã giả đồng bộ" : "Synchronized Pseudocode"}</div>
+            ${codeHtml}
+          </div>
         </div>
 
-        <div class="ilab-kpi-grid">
-          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Chờ trung bình (Avg WT)" : "Avg Waiting Time"}</span><code class="ilab-kpi__v">${avgWt.toFixed(2)}</code></div>
-          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Hoàn tất TB (Avg TAT)" : "Avg Turnaround"}</span><code class="ilab-kpi__v">${avgTat.toFixed(2)}</code></div>
-          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Tổng lát cắt (Slices)" : "Context Slices"}</span><code class="ilab-kpi__v">${slices.length}</code></div>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-cpu-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-cpu-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-cpu-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <button type="button" class="btn" data-cpu-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <div class="ilab-speed">
+            ${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-cpu-spd="${sp}">${sp}x</button>`).join("")}
+          </div>
         </div>
 
-        <div class="ilab-panel">
+        <div class="ilab-kpi-grid" style="margin-top:12px;">
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Chờ TB (Avg WT)" : "Avg Waiting Time"}</span><code class="ilab-kpi__v">${summary.avgWt.toFixed(2)}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Hoàn tất TB (Avg TAT)" : "Avg Turnaround"}</span><code class="ilab-kpi__v">${summary.avgTat.toFixed(2)}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Số lần đổi ngữ cảnh" : "Slices"}</span><code class="ilab-kpi__v">${summary.totalSlices}</code></div>
+        </div>
+
+        <div class="ilab-panel" style="margin-top:12px;">
           <div class="ilab-table-wrap">
             <table class="ilab-table">
               <thead>
                 <tr>
                   <th>Process</th>
-                  <th>Arrival (AT)</th>
-                  <th>Burst (BT)</th>
-                  <th>Finish (CT)</th>
-                  <th>Turnaround (CT−AT)</th>
-                  <th>Waiting (TAT−BT)</th>
+                  <th>AT (${isVi ? "Đến" : "Arrival"})</th>
+                  <th>BT (${isVi ? "Cần chạy" : "Burst"})</th>
+                  <th>CT (${isVi ? "Xong" : "Finish"})</th>
+                  <th>TAT = CT − AT</th>
+                  <th>WT = TAT − BT</th>
                 </tr>
               </thead>
               <tbody>
-                ${rows
-                  .map(
-                    (r) => `<tr>
+                ${summary.rows
+                  .map((r) => {
+                    const isActive = st.runningId === r.id;
+                    const doneCt = st.ctMap[r.id];
+                    const showTat = doneCt !== null ? doneCt - r.at : "…";
+                    const showWt = doneCt !== null ? doneCt - r.at - r.bt : "…";
+                    return `<tr class="${isActive ? "ilab-sql-row-active" : doneCt !== null ? "ilab-sql-row-match" : ""}">
                       <td><strong style="color:${r.color}">${r.id}</strong></td>
                       <td>${r.at}</td>
                       <td>${r.bt}</td>
-                      <td>${r.ct}</td>
-                      <td>${r.tat}</td>
-                      <td><strong>${r.wt}</strong></td>
-                    </tr>`,
-                  )
+                      <td>${doneCt !== null ? doneCt : "…"}</td>
+                      <td>${showTat}</td>
+                      <td><strong>${showWt}</strong></td>
+                    </tr>`;
+                  })
                   .join("")}
               </tbody>
             </table>
           </div>
+          <p class="ilab-hint" style="margin:8px 0 0;">
+            ${isVi
+              ? "Mẹo hiểu nhanh: TAT = tổng thời gian từ lúc đến (AT) đến lúc xong (CT). WT = phần thời gian ngồi chờ trong hàng đợi (TAT − BT)."
+              : "Quick tip: TAT = total time from arrival to finish (CT − AT). WT = time spent waiting in queue (TAT − BT)."}
+          </p>
         </div>`;
 
       root.querySelectorAll("[data-cpu-algo]").forEach((b) =>
         b.addEventListener("click", () => {
+          stop();
           algo = b.dataset.cpuAlgo;
+          summary = buildTrace();
           render();
         }),
       );
-      root.querySelector("#cpu-q")?.addEventListener("input", (e) => {
-        quantum = Number(e.target.value);
+      root.querySelector("[data-cpu-preset]")?.addEventListener("change", (e) => {
+        stop();
+        presetKey = e.target.value;
+        summary = buildTrace();
         render();
       });
+      root.querySelector("#cpu-q")?.addEventListener("input", (e) => {
+        stop();
+        quantum = Number(e.target.value);
+        summary = buildTrace();
+        render();
+      });
+      root.querySelector("[data-cpu-prev]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.max(0, stepIdx - 1);
+        render();
+      });
+      root.querySelector("[data-cpu-next]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = Math.min(steps.length - 1, stepIdx + 1);
+        render();
+      });
+      root.querySelector("[data-cpu-reset]")?.addEventListener("click", () => {
+        stop();
+        stepIdx = 0;
+        render();
+      });
+      root.querySelector("[data-cpu-play]")?.addEventListener("click", () => {
+        if (timer) {
+          stop();
+          render();
+          return;
+        }
+        if (stepIdx >= steps.length - 1) stepIdx = 0;
+        timer = setInterval(() => {
+          if (stepIdx >= steps.length - 1) {
+            stop();
+            render();
+            return;
+          }
+          stepIdx++;
+          render();
+        }, Math.round(1050 / speed));
+        render();
+      });
+      root.querySelectorAll("[data-cpu-spd]").forEach((b) =>
+        b.addEventListener("click", () => {
+          speed = Number(b.dataset.cpuSpd) || 1;
+          if (timer) {
+            stop();
+            timer = setInterval(() => {
+              if (stepIdx >= steps.length - 1) {
+                stop();
+                render();
+                return;
+              }
+              stepIdx++;
+              render();
+            }, Math.round(1050 / speed));
+          }
+          render();
+        }),
+      );
     }
 
     render();
-    return () => {};
+    return stop;
   }
 
   // =========================================================================
@@ -1257,97 +1687,139 @@
     let price = 500; // nghìn/sp
     let vc = 300; // nghìn/sp
     let qty = 650; // sp/tháng
+    let timer = null;
+
+    function stop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
 
     function render() {
-      const margin = Math.max(price - vc, 1);
-      const bepUnits = (fc * 1000) / margin;
-      const bepRev = (bepUnits * price) / 1000; // triệu
-      const maxQ = Math.max(1000, Math.ceil((bepUnits * 1.6) / 100) * 100, qty + 100);
+      const margin = price - vc;
+      const bepValid = margin > 0;
+      const bepUnits = bepValid ? (fc * 1000) / margin : 0;
+      const bepRev = bepValid ? (bepUnits * price) / 1000 : 0;
+      const maxQ = Math.max(1000, Math.ceil(((bepValid ? bepUnits : 600) * 1.6) / 100) * 100, qty + 100);
       const maxY = Math.max((maxQ * price) / 1000, fc + (maxQ * vc) / 1000, 100) * 1.08;
 
-      const x0 = 64,
-        y0 = 240,
-        pw = 676,
-        ph = 200;
+      const x0 = 60, y0 = 236, pw = 660, ph = 196;
       const sx = (q) => x0 + (q / maxQ) * pw;
       const sy = (v) => y0 - (v / maxY) * ph;
 
       const revAtQ = (qty * price) / 1000;
       const costAtQ = fc + (qty * vc) / 1000;
       const profit = revAtQ - costAtQ;
-      const bepValid = price > vc;
       const bx = bepValid ? sx(Math.min(bepUnits, maxQ)) : x0;
       const by = bepValid ? sy(Math.min(bepRev, maxY)) : y0;
+      const qx = sx(Math.min(qty, maxQ));
+      const ry = sy(Math.min(revAtQ, maxY));
+      const cy = sy(Math.min(costAtQ, maxY));
 
-      const svg = `
-        <line x1="${x0}" y1="${y0}" x2="${x0 + pw}" y2="${y0}" stroke="#4b5563" stroke-width="1.5" />
-        <line x1="${x0}" y1="${y0 - ph}" x2="${x0}" y2="${y0}" stroke="#4b5563" stroke-width="1.5" />
-        <line x1="${x0}" y1="${sy(fc)}" x2="${x0 + pw}" y2="${sy(fc)}" stroke="#6b7280" stroke-dasharray="6 5" stroke-width="1.5" />
-        <text x="${x0 + 8}" y="${sy(fc) - 6}" fill="#9ca3af" font-size="11">FC = ${fc}M</text>
-        <line x1="${x0}" y1="${sy(fc)}" x2="${x0 + pw}" y2="${sy(fc + (maxQ * vc) / 1000)}" stroke="#ff5e57" stroke-width="2.5" />
-        <line x1="${x0}" y1="${sy(0)}" x2="${x0 + pw}" y2="${sy((maxQ * price) / 1000)}" stroke="#22c55e" stroke-width="2.5" />
-        <line x1="${sx(qty)}" y1="${y0 - ph}" x2="${sx(qty)}" y2="${y0}" stroke="#2BC4D6" stroke-dasharray="4 4" stroke-width="1.5" />
-        ${bepValid && bepUnits <= maxQ ? `<circle cx="${bx}" cy="${by}" r="7" fill="#f59e0b" stroke="#0b0f19" stroke-width="2" /><text x="${bx}" y="${by - 12}" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">BEP: ${Math.round(bepUnits)}</text>` : ""}
-        <text x="${x0 + pw}" y="${y0 + 18}" text-anchor="end" fill="#9ca3af" font-size="11">${maxQ} ${isVi ? "sp" : "units"}</text>
-        <text x="${x0 - 8}" y="${y0 - ph + 8}" text-anchor="end" fill="#9ca3af" font-size="11">${Math.round(maxY)}M</text>`;
+      const activeLine = !bepValid ? 0 : Math.abs(profit) < 0.5 ? 2 : profit > 0 ? 3 : 4;
+      const formulaLines = [
+        `Biên đóng góp (CM) = P − VC = ${price} − ${vc} = ${margin}k`,
+        bepValid ? `BEP = FC / CM = ${fc * 1000}k / ${margin}k = ${Math.round(bepUnits)} sp` : `BEP: Không hòa vốn (P ≤ VC!)`,
+        `Tại Q = ${qty} → Doanh thu = ${revAtQ.toFixed(1)}tr | Tổng chi = ${costAtQ.toFixed(1)}tr`,
+        `Lợi nhuận = ${profit >= 0 ? "+" : ""}${profit.toFixed(1)}tr ${profit > 0 ? "(CÓ LÃI)" : profit < 0 ? "(ĐANG LỖ)" : "(HÒA VỐN)"}`,
+        isVi ? `Mẹo: Mỗi sp bán thêm sau BEP lãi đúng ${margin}k!` : `Tip: Each unit past BEP nets +${margin}k!`,
+      ];
+
+      const lossPoly = bepValid ? `${sx(0)},${sy(fc)} ${bx},${by} ${sx(0)},${sy(0)}` : "";
+      const profPoly = bepValid ? `${bx},${by} ${sx(maxQ)},${sy((maxQ * price) / 1000)} ${sx(maxQ)},${sy(fc + (maxQ * vc) / 1000)}` : "";
+
+      const svg = `<svg viewBox="0 0 760 278" width="100%" style="background:#0a0f17;border-radius:12px;border:1px solid var(--border);" role="img" aria-label="Break-Even Chart">
+        <line x1="${x0}" y1="${y0}" x2="${x0 + pw}" y2="${y0}" stroke="#475569" stroke-width="1.5" />
+        <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 - ph}" stroke="#475569" stroke-width="1.5" />
+        ${bepValid ? `<polygon points="${lossPoly}" fill="rgba(239,68,68,0.14)" /><polygon points="${profPoly}" fill="rgba(34,197,94,0.16)" />` : ""}
+        <line x1="${x0}" y1="${sy(fc)}" x2="${x0 + pw}" y2="${sy(fc)}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 5" />
+        <text x="${x0 + 8}" y="${sy(fc) - 6}" fill="#94a3b8" font-size="11">FC = ${fc}tr</text>
+        <line x1="${x0}" y1="${sy(0)}" x2="${sx(maxQ)}" y2="${sy((maxQ * price) / 1000)}" stroke="#22c55e" stroke-width="2.5" />
+        <line x1="${x0}" y1="${sy(fc)}" x2="${sx(maxQ)}" y2="${sy(fc + (maxQ * vc) / 1000)}" stroke="#f59e0b" stroke-width="2.5" />
+        <text x="${sx(maxQ) - 8}" y="${sy((maxQ * price) / 1000) - 8}" text-anchor="end" fill="#22c55e" font-size="11.5" font-weight="700">${isVi ? "Doanh thu" : "Revenue"}</text>
+        <text x="${sx(maxQ) - 8}" y="${sy(fc + (maxQ * vc) / 1000) + 15}" text-anchor="end" fill="#f59e0b" font-size="11.5" font-weight="700">${isVi ? "Tổng chi" : "Total Cost"}</text>
+        ${bepValid ? `<line x1="${bx}" y1="${by}" x2="${bx}" y2="${y0}" stroke="#53d4e3" stroke-width="1.5" stroke-dasharray="4 3" />
+          <circle cx="${bx}" cy="${by}" r="7" fill="#53d4e3" stroke="#082428" stroke-width="2" />
+          <text x="${bx}" y="${by - 12}" text-anchor="middle" fill="#53d4e3" font-size="11.5" font-weight="700">BEP (${Math.round(bepUnits)} sp)</text>` : ""}
+        <line x1="${qx}" y1="${Math.min(ry, cy)}" x2="${qx}" y2="${y0}" stroke="${profit >= 0 ? "#22c55e" : "#ef4444"}" stroke-width="2" />
+        <circle cx="${qx}" cy="${ry}" r="5" fill="#22c55e" />
+        <circle cx="${qx}" cy="${cy}" r="5" fill="#f59e0b" />
+        <text x="${qx}" y="${y0 + 18}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">Q=${qty}</text>
+        <text x="${x0 + pw}" y="${y0 + 34}" text-anchor="end" fill="#94a3b8" font-size="11">${isVi ? "Sản lượng (Q)" : "Quantity (Q)"}</text>
+        <text x="${x0 - 8}" y="${y0 - ph + 8}" text-anchor="end" fill="#94a3b8" font-size="11">tr đ</text>
+      </svg>`;
 
       root.innerHTML = `
         <div class="lab-stage__head">
           <div>
-            <h2 class="lab-stage__title">${isVi ? "Mô phỏng Điểm hòa vốn trực tiếp (BEP)" : "Interactive Break-Even Chart"}</h2>
-            <p class="lab-stage__caption">${
-              isVi
-                ? "Kéo thanh trượt để thấy đường Doanh thu (xanh) cắt Tổng chi phí (đỏ) ở điểm hòa vốn."
-                : "Adjust sliders to see where Revenue (green) crosses Total Cost (red)."
-            }</p>
+            <h2 class="lab-stage__title">${isVi ? "Phân tích Điểm hòa vốn trực quan (Break-Even)" : "Interactive Break-Even Simulator"}</h2>
+            <p class="lab-stage__caption">${isVi ? "Kéo thanh trượt hoặc chạy tự động sản lượng Q để thấy vùng LỖ chuyển sang vùng LÃI ngay trên đồ thị." : "Adjust sliders or animate Q to see loss turn into profit past the break-even point."}</p>
           </div>
-          <span class="pill is-accent">${bepValid ? `${Math.ceil(bepUnits)} ${isVi ? "sp" : "units"}` : "—"}</span>
+          <span class="pill is-accent">Biz</span>
         </div>
 
-        <div class="ilab-two-col" style="margin-bottom:14px">
-          <div class="ilab-panel" style="margin-bottom:0">
-            <label class="ilab-label" style="margin-bottom:10px">
-              <span>${isVi ? "Chi phí cố định (FC):" : "Fixed Cost (FC):"} <strong>${fc}M</strong></span>
-              <input type="range" id="bep-fc" min="20" max="300" step="10" value="${fc}" />
-            </label>
-            <label class="ilab-label">
-              <span>${isVi ? "Sản lượng dự kiến (Q):" : "Planned Volume (Q):"} <strong>${qty}</strong></span>
-              <input type="range" id="bep-q" min="0" max="1500" step="25" value="${qty}" />
-            </label>
+        <div class="ilab-controls">
+          <button type="button" class="btn" data-bep-pre="cafe">${isVi ? "Quán cà phê" : "Coffee Shop"}</button>
+          <button type="button" class="btn" data-bep-pre="saas">${isVi ? "Gói SaaS / Khóa học" : "SaaS / Course"}</button>
+          <button type="button" class="btn" data-bep-pre="factory">${isVi ? "Xưởng sản xuất" : "Small Factory"}</button>
+          <button type="button" class="btn btn-primary" data-bep-play>${timer ? (isVi ? "Tạm dừng Q" : "Pause Q") : (isVi ? "Chạy thử Q (0 → Max)" : "Animate Q")}</button>
+        </div>
+
+        <div class="ilab-cockpit">
+          <div>
+            ${svg}
+            <div class="ilab-two-col" style="margin-top:12px;">
+              <label class="ilab-label"><span>${isVi ? "Định phí (FC)" : "Fixed Cost"}: <strong>${fc} tr</strong></span><input type="range" id="bep-fc" min="20" max="300" step="10" value="${fc}" /></label>
+              <label class="ilab-label"><span>${isVi ? "Giá bán (P)" : "Price"}: <strong>${price} k</strong></span><input type="range" id="bep-p" min="100" max="1000" step="25" value="${price}" /></label>
+              <label class="ilab-label"><span>${isVi ? "Biến phí (VC)" : "Var Cost"}: <strong>${vc} k</strong></span><input type="range" id="bep-vc" min="50" max="800" step="25" value="${vc}" /></label>
+              <label class="ilab-label"><span>${isVi ? "Sản lượng (Q)" : "Quantity"}: <strong>${qty} sp</strong></span><input type="range" id="bep-q" min="0" max="${maxQ}" step="25" value="${qty}" /></label>
+            </div>
           </div>
-          <div class="ilab-panel" style="margin-bottom:0">
-            <label class="ilab-label" style="margin-bottom:10px">
-              <span>${isVi ? "Giá bán đơn vị (P):" : "Unit Price (P):"} <strong>${price}k</strong></span>
-              <input type="range" id="bep-p" min="100" max="1000" step="20" value="${price}" />
-            </label>
-            <label class="ilab-label">
-              <span>${isVi ? "Biến phí đơn vị (VC):" : "Variable Cost (VC):"} <strong>${vc}k</strong></span>
-              <input type="range" id="bep-vc" min="50" max="900" step="20" value="${vc}" />
-            </label>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${isVi ? "Công thức tính sống" : "Live Formula Trace"}</div>
+            ${formulaLines.map((ln, i) => `<div class="code-line ${i === activeLine ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`).join("")}
           </div>
         </div>
 
-        <div class="lab-svg-box">
-          <svg viewBox="0 0 780 268" width="100%" role="img" aria-label="Break-Even Chart">${svg}</svg>
-        </div>
-
-        <div class="ilab-kpi-grid" style="margin-top:12px">
-          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Biên đóng góp (P−VC)" : "Unit Margin"}</span><code class="ilab-kpi__v">${price - vc}k</code></div>
-          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Sản lượng hòa vốn" : "BEP Units"}</span><code class="ilab-kpi__v">${bepValid ? Math.ceil(bepUnits) : "∞"}</code></div>
-          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Doanh thu hòa vốn" : "BEP Revenue"}</span><code class="ilab-kpi__v">${bepValid ? `${bepRev.toFixed(1)}M` : "∞"}</code></div>
-          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? `Lãi/Lỗ ở Q=${qty}` : `Profit @ Q=${qty}`}</span><code class="ilab-kpi__v" style="color:${profit >= 0 ? "#16a34a" : "#dc2626"}">${profit >= 0 ? "+" : ""}${profit.toFixed(1)}M</code></div>
+        <div class="ilab-kpi-grid" style="margin-top:12px;">
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Điểm hòa vốn (BEP)" : "Break-Even Units"}</span><code class="ilab-kpi__v">${bepValid ? `${Math.round(bepUnits)} sp` : "∞"}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Doanh thu hòa vốn" : "BEP Revenue"}</span><code class="ilab-kpi__v">${bepValid ? `${bepRev.toFixed(1)} tr` : "—"}</code></div>
+          <div class="ilab-kpi"><span class="ilab-kpi__k">${isVi ? "Lãi / Lỗ tại Q" : "Profit / Loss"}</span><code class="ilab-kpi__v" style="color:${profit >= 0 ? "#22c55e" : "#ef4444"}">${profit >= 0 ? "+" : ""}${profit.toFixed(1)} tr</code></div>
         </div>`;
 
-      root.querySelector("#bep-fc")?.addEventListener("input", (e) => { fc = Number(e.target.value); render(); });
-      root.querySelector("#bep-p")?.addEventListener("input", (e) => { price = Number(e.target.value); render(); });
-      root.querySelector("#bep-vc")?.addEventListener("input", (e) => { vc = Number(e.target.value); render(); });
-      root.querySelector("#bep-q")?.addEventListener("input", (e) => { qty = Number(e.target.value); render(); });
+      root.querySelector("#bep-fc")?.addEventListener("input", (e) => { stop(); fc = Number(e.target.value); render(); });
+      root.querySelector("#bep-p")?.addEventListener("input", (e) => { stop(); price = Number(e.target.value); render(); });
+      root.querySelector("#bep-vc")?.addEventListener("input", (e) => { stop(); vc = Number(e.target.value); render(); });
+      root.querySelector("#bep-q")?.addEventListener("input", (e) => { stop(); qty = Number(e.target.value); render(); });
+      root.querySelectorAll("[data-bep-pre]").forEach((b) =>
+        b.addEventListener("click", () => {
+          stop();
+          const k = b.dataset.bepPre;
+          if (k === "cafe") { fc = 60; price = 45; vc = 20; qty = 2600; }
+          if (k === "saas") { fc = 120; price = 500; vc = 50; qty = 350; }
+          if (k === "factory") { fc = 220; price = 800; vc = 450; qty = 750; }
+          render();
+        }),
+      );
+      root.querySelector("[data-bep-play]")?.addEventListener("click", () => {
+        if (timer) { stop(); render(); return; }
+        qty = 0;
+        timer = setInterval(() => {
+          qty += Math.max(20, Math.round(maxQ / 25));
+          if (qty >= maxQ) {
+            qty = maxQ;
+            stop();
+          }
+          render();
+        }, 180);
+        render();
+      });
     }
 
     render();
-    return () => {};
+    return stop;
   }
-
 
   // =========================================================================
   // 7. DSA DATA STRUCTURES VISUALIZER (Stack LIFO / Queue FIFO / BST)
@@ -3162,6 +3634,527 @@
     return stop;
   }
 
+
+  // =========================================================================
+  // 14. CORE: CPU INSTRUCTION CYCLE (FETCH -> DECODE -> EXECUTE -> MEM -> WB)
+  // =========================================================================
+  function mountCpuCycleLab(root, lang) {
+    const isVi = lang === "vi";
+    const INSTS = {
+      add: {
+        name: "ADD R1, R2 (R1=12, R2=8)",
+        steps: [
+          { stage: "FETCH", pc: "0x01", ir: "ADD R1, R2", alu: "IDLE", r1: 12, r2: 8, bus: "RAM→IR", line: 0, msg: isVi ? "PC trỏ ô 0x01 trong RAM → nạp lệnh 'ADD R1, R2' vào thanh ghi IR." : "PC fetches 'ADD R1, R2' from RAM[0x01] into IR." },
+          { stage: "DECODE", pc: "0x02", ir: "ADD R1, R2", alu: "PREPARE +", r1: 12, r2: 8, bus: "IR→CU", line: 1, msg: isVi ? "Bộ điều khiển (CU) giải mã opcode ADD, xác định toán hạng R1 (12) và R2 (8)." : "Control Unit decodes ADD opcode with operands R1=12, R2=8." },
+          { stage: "EXECUTE", pc: "0x02", ir: "ADD R1, R2", alu: "12 + 8 = 20", r1: 12, r2: 8, bus: "REG→ALU", line: 2, msg: isVi ? "ALU thực hiện phép cộng 12 + 8 = 20." : "ALU computes 12 + 8 = 20." },
+          { stage: "WRITE-BACK", pc: "0x02", ir: "ADD R1, R2", alu: "DONE (20)", r1: 20, r2: 8, bus: "ALU→R1", line: 3, msg: isVi ? "Ghi kết quả 20 trở lại thanh ghi R1. Sẵn sàng chu trình lệnh kế tiếp!" : "Write result 20 back into register R1." },
+        ],
+      },
+      load: {
+        name: "LOAD R1, [0x10] (RAM[0x10]=99)",
+        steps: [
+          { stage: "FETCH", pc: "0x04", ir: "LOAD R1, [0x10]", alu: "IDLE", r1: 0, r2: 8, bus: "RAM→IR", line: 0, msg: isVi ? "Nạp lệnh LOAD từ địa chỉ PC=0x04 vào IR." : "Fetch LOAD instruction from PC=0x04 into IR." },
+          { stage: "DECODE", pc: "0x05", ir: "LOAD R1, [0x10]", alu: "ADDR 0x10", r1: 0, r2: 8, bus: "IR→CU", line: 1, msg: isVi ? "CU nhận diện cần đọc ô nhớ RAM[0x10]." : "CU decodes memory address 0x10." },
+          { stage: "EXECUTE", pc: "0x05", ir: "LOAD R1, [0x10]", alu: "READ [0x10]", r1: 0, r2: 8, bus: "RAM→BUS", line: 2, msg: isVi ? "Truy xuất RAM[0x10] qua data bus, nhận giá trị 99." : "Read RAM[0x10] = 99 over data bus." },
+          { stage: "WRITE-BACK", pc: "0x05", ir: "LOAD R1, [0x10]", alu: "DONE (99)", r1: 99, r2: 8, bus: "BUS→R1", line: 3, msg: isVi ? "Nạp giá trị 99 vào thanh ghi R1!" : "Store 99 into register R1!" },
+        ],
+      },
+    };
+    const codeLines = [
+      "1. FETCH:  IR = RAM[PC]; PC++",
+      "2. DECODE: CU decodes opcode & operands",
+      "3. EXEC:   ALU runs op / reads memory",
+      "4. WB:     Register = result",
+    ];
+    let instKey = "add";
+    let stepIdx = 0;
+    let speed = 1;
+    let timer = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+    function render() {
+      const inst = INSTS[instKey];
+      const st = inst.steps[Math.min(stepIdx, inst.steps.length - 1)];
+      const activeBox = (name) => {
+        const map = { FETCH: ["RAM", "IR"], DECODE: ["IR", "CU"], EXECUTE: ["ALU", "RAM"], "WRITE-BACK": ["REG", "ALU"] };
+        return (map[st.stage] || []).includes(name);
+      };
+      const box = (x, y, w, h, id, title, val) => {
+        const act = activeBox(id);
+        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${act ? "rgba(43,196,214,0.22)" : "rgba(15,23,42,0.85)"}" stroke="${act ? "#53d4e3" : "#334155"}" stroke-width="${act ? 2.5 : 1.5}" />
+          <text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">${title}</text>
+          <text x="${x + w / 2}" y="${y + 42}" text-anchor="middle" fill="${act ? "#fff" : "#cbd5e1"}" font-size="12.5" font-weight="700" font-family="monospace">${esc(val)}</text>`;
+      };
+
+      const svg = `<svg viewBox="0 0 700 220" width="100%" style="background:#0a0f17;border-radius:12px;border:1px solid var(--border);">
+        <rect x="20" y="14" width="132" height="24" rx="6" fill="rgba(43,196,214,0.16)" stroke="#2BC4D6" />
+        <text x="86" y="30" text-anchor="middle" fill="#53d4e3" font-size="11.5" font-weight="700">${st.stage}</text>
+        ${box(36, 56, 130, 56, "IR", "PC / IR", `${st.pc} · ${st.ir.split(" ")[0]}`)}
+        ${box(210, 56, 130, 56, "CU", "CONTROL UNIT", st.stage)}
+        ${box(384, 56, 140, 56, "ALU", "ALU", st.alu)}
+        ${box(556, 56, 118, 56, "REG", "REGISTERS", `R1=${st.r1} R2=${st.r2}`)}
+        ${box(36, 144, 638, 54, "RAM", "MAIN MEMORY (RAM) · BUS", `${st.bus}   |   [0x01]: ADD R1,R2   ·   [0x04]: LOAD R1,[0x10]   ·   [0x10]: 99`)}
+      </svg>`;
+
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Chu trình lệnh CPU (Fetch → Decode → Execute)" : "CPU Instruction Cycle"}</h2>
+            <p class="lab-stage__caption">${isVi ? "Xem dữ liệu chạy qua PC, IR, Control Unit, ALU, Registers và RAM theo từng nhịp." : "Trace instructions through PC, IR, CU, ALU, Registers, and RAM."}</p>
+          </div>
+          <span class="pill is-accent">Core</span>
+        </div>
+        <div class="ilab-controls">
+          <button type="button" class="btn ${instKey === "add" ? "btn-primary" : ""}" data-cc-inst="add">${INSTS.add.name}</button>
+          <button type="button" class="btn ${instKey === "load" ? "btn-primary" : ""}" data-cc-inst="load">${INSTS.load.name}</button>
+        </div>
+        <div class="ilab-cockpit">
+          <div>
+            ${svg}
+            <div class="lab-note" style="margin-top:10px;"><strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${inst.steps.length}:</strong> ${esc(st.msg)}</div>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${isVi ? "Chu trình đồng bộ" : "Cycle Steps"}</div>
+            ${codeLines.map((ln, i) => `<div class="code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`).join("")}
+          </div>
+        </div>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-cc-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-cc-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-cc-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <button type="button" class="btn" data-cc-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <div class="ilab-speed">${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-cc-spd="${sp}">${sp}x</button>`).join("")}</div>
+        </div>`;
+
+      root.querySelectorAll("[data-cc-inst]").forEach((b) => b.addEventListener("click", () => { stop(); instKey = b.dataset.ccInst; stepIdx = 0; render(); }));
+      root.querySelector("[data-cc-prev]")?.addEventListener("click", () => { stop(); stepIdx = Math.max(0, stepIdx - 1); render(); });
+      root.querySelector("[data-cc-next]")?.addEventListener("click", () => { stop(); stepIdx = Math.min(inst.steps.length - 1, stepIdx + 1); render(); });
+      root.querySelector("[data-cc-reset]")?.addEventListener("click", () => { stop(); stepIdx = 0; render(); });
+      root.querySelector("[data-cc-play]")?.addEventListener("click", () => {
+        if (timer) { stop(); render(); return; }
+        if (stepIdx >= inst.steps.length - 1) stepIdx = 0;
+        timer = setInterval(() => {
+          if (stepIdx >= inst.steps.length - 1) { stop(); render(); return; }
+          stepIdx++; render();
+        }, Math.round(1000 / speed));
+        render();
+      });
+      root.querySelectorAll("[data-cc-spd]").forEach((b) => b.addEventListener("click", () => { speed = Number(b.dataset.ccSpd) || 1; render(); }));
+    }
+    render();
+    return stop;
+  }
+
+  // =========================================================================
+  // 15. CORE: DB TRANSACTION (ACID & ROLLBACK)
+  // =========================================================================
+  function mountDbTransactionLab(root, lang) {
+    const isVi = lang === "vi";
+    let failMode = false;
+    let stepIdx = 0;
+    let speed = 1;
+    let timer = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+    function getSteps() {
+      const s = [
+        { a: 1000, b: 500, wal: "—", status: "ACTIVE", lock: true, line: 0, err: false, msg: isVi ? "Bắt đầu giao dịch chuyển 300 từ tài khoản A sang B (khóa dòng A & B)." : "BEGIN transaction transferring 300 from A to B." },
+        { a: 700, b: 500, wal: "A:1000→700", status: "UNCOMMITTED", lock: true, line: 1, err: false, msg: isVi ? "Trừ 300 khỏi A (chưa lưu chính thức, đã ghi WAL log)." : "Debit 300 from A (logged to WAL, uncommitted)." },
+      ];
+      if (failMode) {
+        s.push({ a: 700, b: 500, wal: "A:1000→700 | ERR!", status: "FAILED", lock: true, line: 2, err: true, msg: isVi ? "Lỗi hệ thống trước khi cộng tiền cho B! Nếu không có Atomicity, 300 sẽ bốc hơi!" : "Crash before crediting B! Atomicity must prevent lost money." });
+        s.push({ a: 1000, b: 500, wal: "UNDO A→1000", status: "ROLLED BACK", lock: false, line: 4, err: false, msg: isVi ? "ROLLBACK hoàn tác toàn bộ: A quay về 1000, B vẫn 500 (đảm bảo ACID!)." : "ROLLBACK restores A=1000, B=500 (ACID preserved!)." });
+      } else {
+        s.push({ a: 700, b: 800, wal: "A→700, B→800", status: "UNCOMMITTED", lock: true, line: 2, err: false, msg: isVi ? "Cộng 300 vào B. Tổng tiền vẫn bảo toàn (700+800=1500)." : "Credit 300 to B. Total invariant preserved (1500)." });
+        s.push({ a: 700, b: 800, wal: "FSYNC OK", status: "COMMITTED", lock: false, line: 3, err: false, msg: isVi ? "COMMIT thành công! Ghi bền vững xuống đĩa (Durability) và mở khóa." : "COMMIT flushed to disk (Durability). Locks released." });
+      }
+      return s;
+    }
+
+    const sqlLines = [
+      "BEGIN TRANSACTION;",
+      "  UPDATE acc SET bal = bal - 300 WHERE id='A';",
+      "  UPDATE acc SET bal = bal + 300 WHERE id='B';",
+      "COMMIT;    -- lưu vĩnh viễn",
+      "ROLLBACK;  -- hoàn tác khi lỗi",
+    ];
+
+    function render() {
+      const list = getSteps();
+      stepIdx = Math.min(stepIdx, list.length - 1);
+      const st = list[stepIdx];
+      const svg = `<svg viewBox="0 0 680 186" width="100%" style="background:#0a0f17;border-radius:12px;border:1px solid var(--border);">
+        <rect x="34" y="34" width="180" height="84" rx="12" fill="rgba(43,196,214,0.14)" stroke="${st.err ? "#ef4444" : "#53d4e3"}" stroke-width="2" />
+        <text x="124" y="60" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="700">Account A ${st.lock ? "🔒" : ""}</text>
+        <text x="124" y="96" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">${st.a}</text>
+
+        <rect x="466" y="34" width="180" height="84" rx="12" fill="rgba(34,197,94,0.14)" stroke="${st.err ? "#ef4444" : "#22c55e"}" stroke-width="2" />
+        <text x="556" y="60" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="700">Account B ${st.lock ? "🔒" : ""}</text>
+        <text x="556" y="96" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">${st.b}</text>
+
+        <line x1="220" y1="76" x2="458" y2="76" stroke="${st.err ? "#ef4444" : "#f59e0b"}" stroke-width="2.5" stroke-dasharray="${st.err ? "5 5" : "none"}" />
+        <rect x="278" y="54" width="124" height="24" rx="6" fill="#0f172a" stroke="${st.err ? "#ef4444" : "#f59e0b"}" />
+        <text x="340" y="70" text-anchor="middle" fill="${st.err ? "#f87171" : "#fbbf24"}" font-size="11.5" font-weight="700">${st.err ? "CRASH! ×" : "→ 300 →"}</text>
+
+        <rect x="34" y="134" width="612" height="36" rx="8" fill="rgba(30,41,59,0.7)" stroke="#334155" />
+        <text x="50" y="157" fill="#94a3b8" font-size="11.5" font-family="monospace">STATUS: <tspan fill="${st.err ? "#f87171" : "#53d4e3"}" font-weight="700">${st.status}</tspan>   |   WAL: <tspan fill="#e2e8f0">${st.wal}</tspan>   |   SUM: <tspan fill="#22c55e" font-weight="700">${st.a + st.b}</tspan></text>
+      </svg>`;
+
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Giao dịch CSDL & Bảo toàn ACID" : "DB Transaction & ACID Rollback"}</h2>
+            <p class="lab-stage__caption">${isVi ? "Chuyển 300 từ A sang B, bật công tắc sập nguồn để xem ROLLBACK bảo vệ dữ liệu." : "Transfer 300 A→B and toggle failure to see ACID rollback protect consistency."}</p>
+          </div>
+          <span class="pill is-accent">Core</span>
+        </div>
+        <div class="ilab-controls">
+          <label class="ilab-toggle-label"><input type="checkbox" data-tx-fail ${failMode ? "checked" : ""} /> ${isVi ? "Mô phỏng lỗi giữa chừng (Crash → Rollback)" : "Simulate Crash → Rollback"}</label>
+        </div>
+        <div class="ilab-cockpit">
+          <div>
+            ${svg}
+            <div class="lab-note ${st.err ? "is-chaos" : ""}" style="margin-top:10px;"><strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${list.length}:</strong> ${esc(st.msg)}</div>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">SQL Transaction</div>
+            ${sqlLines.map((ln, i) => `<div class="code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`).join("")}
+          </div>
+        </div>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-tx-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-tx-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-tx-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <button type="button" class="btn" data-tx-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <div class="ilab-speed">${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-tx-spd="${sp}">${sp}x</button>`).join("")}</div>
+        </div>`;
+
+      root.querySelector("[data-tx-fail]")?.addEventListener("change", (e) => { stop(); failMode = Boolean(e.target.checked); stepIdx = 0; render(); });
+      root.querySelector("[data-tx-prev]")?.addEventListener("click", () => { stop(); stepIdx = Math.max(0, stepIdx - 1); render(); });
+      root.querySelector("[data-tx-next]")?.addEventListener("click", () => { stop(); stepIdx = Math.min(list.length - 1, stepIdx + 1); render(); });
+      root.querySelector("[data-tx-reset]")?.addEventListener("click", () => { stop(); stepIdx = 0; render(); });
+      root.querySelector("[data-tx-play]")?.addEventListener("click", () => {
+        if (timer) { stop(); render(); return; }
+        if (stepIdx >= list.length - 1) stepIdx = 0;
+        timer = setInterval(() => {
+          const cur = getSteps();
+          if (stepIdx >= cur.length - 1) { stop(); render(); return; }
+          stepIdx++; render();
+        }, Math.round(1050 / speed));
+        render();
+      });
+      root.querySelectorAll("[data-tx-spd]").forEach((b) => b.addEventListener("click", () => { speed = Number(b.dataset.txSpd) || 1; render(); }));
+    }
+    render();
+    return stop;
+  }
+
+  // =========================================================================
+  // 16. CORE: TCP/IP PACKET ENCAPSULATION
+  // =========================================================================
+  function mountTcpIpPacketLab(root, lang) {
+    const isVi = lang === "vi";
+    const steps = [
+      { layer: 0, dir: "TX", pills: [["HTTP GET", "#a78bfa"]], msg: isVi ? "Tầng Ứng dụng tạo dữ liệu HTTP GET /index.html." : "Application layer creates HTTP payload." },
+      { layer: 1, dir: "TX", pills: [["TCP Hdr", "#f59e0b"], ["HTTP GET", "#a78bfa"]], msg: isVi ? "Tầng Giao vận (Transport) bọc TCP Header (Port 443, seq, ack) → Segment." : "Transport wraps TCP header (Segment)." },
+      { layer: 2, dir: "TX", pills: [["IP Hdr", "#2BC4D6"], ["TCP Hdr", "#f59e0b"], ["HTTP GET", "#a78bfa"]], msg: isVi ? "Tầng Mạng (Internet) bọc IP Header (Src/Dst IP) → Packet." : "Internet wraps IP header (Packet)." },
+      { layer: 3, dir: "TX", pills: [["ETH", "#22c55e"], ["IP Hdr", "#2BC4D6"], ["TCP Hdr", "#f59e0b"], ["HTTP GET", "#a78bfa"], ["FCS", "#64748b"]], msg: isVi ? "Tầng Liên kết (Link) bọc MAC/ETH Header + đuôi FCS → Frame gửi qua cáp/Wi-Fi!" : "Link wraps ETH header + FCS trailer (Frame)." },
+      { layer: 2, dir: "RX", pills: [["IP Hdr", "#2BC4D6"], ["TCP Hdr", "#f59e0b"], ["HTTP GET", "#a78bfa"]], msg: isVi ? "Phía nhận bóc ETH/FCS sau khi kiểm tra đúng MAC & không lỗi bit." : "Receiver strips ETH/FCS after checksum." },
+      { layer: 1, dir: "RX", pills: [["TCP Hdr", "#f59e0b"], ["HTTP GET", "#a78bfa"]], msg: isVi ? "Bóc IP Header khi đến đúng IP đích, chuyển Segment lên TCP." : "Receiver strips IP header." },
+      { layer: 0, dir: "RX", pills: [["HTTP GET", "#a78bfa"]], msg: isVi ? "Bóc TCP Header, giao đúng HTTP GET cho web server xử lý!" : "Receiver strips TCP header → delivers HTTP data!" },
+    ];
+    const layerNames = ["Application (HTTP)", "Transport (TCP)", "Internet (IP)", "Link (Ethernet/Wi-Fi)"];
+    let stepIdx = 0;
+    let speed = 1;
+    let timer = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+    function render() {
+      const st = steps[stepIdx];
+      const layersSvg = layerNames
+        .map((n, i) => {
+          const y = 26 + i * 42;
+          const act = i === st.layer;
+          return `<rect x="28" y="${y}" width="210" height="32" rx="8" fill="${act ? "rgba(43,196,214,0.22)" : "rgba(15,23,42,0.8)"}" stroke="${act ? "#53d4e3" : "#334155"}" stroke-width="${act ? 2.5 : 1}" />
+            <text x="133" y="${y + 21}" text-anchor="middle" fill="${act ? "#fff" : "#94a3b8"}" font-size="11.5" font-weight="700">${n}</text>`;
+        })
+        .join("");
+
+      let px = 278;
+      const pillsSvg = st.pills
+        .map(([lbl, col]) => {
+          const w = 74;
+          const svgP = `<rect x="${px}" y="82" width="${w}" height="44" rx="8" fill="${col}" opacity="0.88" />
+            <text x="${px + w / 2}" y="109" text-anchor="middle" fill="#082428" font-size="11.5" font-weight="800">${lbl}</text>`;
+          px += w + 5;
+          return svgP;
+        })
+        .join("");
+
+      const svg = `<svg viewBox="0 0 700 202" width="100%" style="background:#0a0f17;border-radius:12px;border:1px solid var(--border);">
+        ${layersSvg}
+        <text x="470" y="56" text-anchor="middle" fill="#53d4e3" font-size="12" font-weight="700">${st.dir === "TX" ? (isVi ? "ĐÓNG GÓI (Encapsulation ↓)" : "ENCAPSULATION ↓") : (isVi ? "MỞ GÓI (Decapsulation ↑)" : "DECAPSULATION ↑")}</text>
+        ${pillsSvg}
+        <text x="470" y="152" text-anchor="middle" fill="#64748b" font-size="11">${isVi ? "Số lớp Header đang bọc:" : "Active headers:"} ${st.pills.length - 1}</text>
+      </svg>`;
+
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Đóng gói & Mở gói tin TCP/IP" : "TCP/IP Packet Encapsulation"}</h2>
+            <p class="lab-stage__caption">${isVi ? "Theo dõi từng lớp Header được bọc vào khi gửi và bóc ra ở phía nhận." : "Watch headers get wrapped on send and stripped on receive across 4 layers."}</p>
+          </div>
+          <span class="pill is-accent">Core</span>
+        </div>
+        <div class="ilab-cockpit">
+          <div>
+            ${svg}
+            <div class="lab-note" style="margin-top:10px;"><strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${steps.length}:</strong> ${esc(st.msg)}</div>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">${isVi ? "4 tầng TCP/IP" : "TCP/IP Stack"}</div>
+            ${layerNames.map((ln, i) => `<div class="code-line ${i === st.layer ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`).join("")}
+          </div>
+        </div>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-tp-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-tp-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-tp-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <button type="button" class="btn" data-tp-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <div class="ilab-speed">${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-tp-spd="${sp}">${sp}x</button>`).join("")}</div>
+        </div>`;
+
+      root.querySelector("[data-tp-prev]")?.addEventListener("click", () => { stop(); stepIdx = Math.max(0, stepIdx - 1); render(); });
+      root.querySelector("[data-tp-next]")?.addEventListener("click", () => { stop(); stepIdx = Math.min(steps.length - 1, stepIdx + 1); render(); });
+      root.querySelector("[data-tp-reset]")?.addEventListener("click", () => { stop(); stepIdx = 0; render(); });
+      root.querySelector("[data-tp-play]")?.addEventListener("click", () => {
+        if (timer) { stop(); render(); return; }
+        if (stepIdx >= steps.length - 1) stepIdx = 0;
+        timer = setInterval(() => {
+          if (stepIdx >= steps.length - 1) { stop(); render(); return; }
+          stepIdx++; render();
+        }, Math.round(950 / speed));
+        render();
+      });
+      root.querySelectorAll("[data-tp-spd]").forEach((b) => b.addEventListener("click", () => { speed = Number(b.dataset.tpSpd) || 1; render(); }));
+    }
+    render();
+    return stop;
+  }
+
+  // =========================================================================
+  // 17. CORE: CRITICAL PATH METHOD (CPM)
+  // =========================================================================
+  function mountCriticalPathLab(root, lang) {
+    const isVi = lang === "vi";
+    let delayC = false;
+    let stepIdx = 0;
+    let speed = 1;
+    let timer = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+    function compute() {
+      const d = { A: 2, B: 5, C: delayC ? 8 : 3, D: 4, E: 2, F: 2 };
+      const es = { A: 0 };
+      const ef = { A: d.A };
+      es.B = ef.A; ef.B = es.B + d.B;
+      es.C = ef.A; ef.C = es.C + d.C;
+      es.D = ef.B; ef.D = es.D + d.D;
+      es.E = ef.C; ef.E = es.E + d.E;
+      es.F = Math.max(ef.D, ef.E); ef.F = es.F + d.F;
+      const total = ef.F;
+      const lf = { F: total };
+      const ls = { F: total - d.F };
+      lf.D = ls.F; ls.D = lf.D - d.D;
+      lf.E = ls.F; ls.E = lf.E - d.E;
+      lf.B = ls.D; ls.B = lf.B - d.B;
+      lf.C = ls.E; ls.C = lf.C - d.C;
+      lf.A = Math.min(ls.B, ls.C); ls.A = lf.A - d.A;
+      const slack = {};
+      Object.keys(d).forEach((k) => (slack[k] = ls[k] - es[k]));
+      return { d, es, ef, ls, lf, slack, total };
+    }
+
+    const codeLines = [
+      "1. Forward Pass: ES = max(pred.EF), EF = ES + D",
+      "2. Total Project Duration = EF(Finish)",
+      "3. Backward Pass: LF = min(succ.LS), LS = LF - D",
+      "4. Slack = LS - ES (Slack == 0 => Đường găng!)",
+    ];
+
+    function render() {
+      const c = compute();
+      const steps = [
+        { hi: ["A", "B", "C"], showBack: false, line: 0, msg: isVi ? `Forward Pass: Tính thời gian sớm nhất từ A (${c.d.A}) → B (${c.ef.B}), C (${c.ef.C}).` : `Forward pass from A to B & C.` },
+        { hi: ["D", "E", "F"], showBack: false, line: 1, msg: isVi ? `Tổng thời gian dự án = ${c.total} ngày (F kết thúc ở ${c.ef.F}).` : `Total project duration = ${c.total} days.` },
+        { hi: ["F", "D", "E", "B", "C", "A"], showBack: true, line: 2, msg: isVi ? `Backward Pass: Tính LS/LF từ cuối về đầu để tìm độ trễ Slack.` : `Backward pass computes LS/LF and Slack.` },
+        { hi: Object.keys(c.d).filter((k) => c.slack[k] === 0), showBack: true, line: 3, msg: isVi ? `Đường găng (Slack=0): ${delayC ? "A → C → E → F" : "A → B → D → F"} (${c.total} ngày). Chậm 1 ngày là trễ cả dự án!` : `Critical path (Slack=0): ${delayC ? "A→C→E→F" : "A→B→D→F"} (${c.total}d).` },
+      ];
+      stepIdx = Math.min(stepIdx, steps.length - 1);
+      const st = steps[stepIdx];
+      const pos = { A: [40, 82], B: [185, 24], C: [185, 138], D: [350, 24], E: [350, 138], F: [520, 82] };
+      const edges = [["A", "B"], ["A", "C"], ["B", "D"], ["C", "E"], ["D", "F"], ["E", "F"]];
+
+      const edgesSvg = edges
+        .map(([u, v]) => {
+          const isCrit = st.showBack && stepIdx === 3 && c.slack[u] === 0 && c.slack[v] === 0;
+          return `<line x1="${pos[u][0] + 104}" y1="${pos[u][1] + 28}" x2="${pos[v][0]}" y2="${pos[v][1] + 28}" stroke="${isCrit ? "#ef4444" : "#475569"}" stroke-width="${isCrit ? 3.5 : 2}" />`;
+        })
+        .join("");
+
+      const nodesSvg = Object.keys(pos)
+        .map((k) => {
+          const [x, y] = pos[k];
+          const isCrit = st.showBack && stepIdx === 3 && c.slack[k] === 0;
+          const isHi = st.hi.includes(k);
+          const stroke = isCrit ? "#ef4444" : isHi ? "#53d4e3" : "#334155";
+          return `<rect x="${x}" y="${y}" width="104" height="56" rx="10" fill="${isCrit ? "rgba(239,68,68,0.18)" : "rgba(15,23,42,0.9)"}" stroke="${stroke}" stroke-width="${isCrit || isHi ? 2.5 : 1.5}" />
+            <text x="${x + 52}" y="${y + 20}" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">${k} (${c.d[k]}d)</text>
+            <text x="${x + 52}" y="${y + 36}" text-anchor="middle" fill="#94a3b8" font-size="10">ES:${c.es[k]} EF:${c.ef[k]}</text>
+            ${st.showBack ? `<text x="${x + 52}" y="${y + 49}" text-anchor="middle" fill="${c.slack[k] === 0 ? "#f87171" : "#22c55e"}" font-size="10" font-weight="700">Slack: ${c.slack[k]}</text>` : ""}`;
+        })
+        .join("");
+
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Đường găng dự án (CPM)" : "Critical Path Method (CPM)"}</h2>
+            <p class="lab-stage__caption">${isVi ? "Thử làm trễ việc C từ 3 ngày lên 8 ngày để xem đường găng tự động nhảy nhánh!" : "Delay task C from 3d to 8d to watch the critical path flip!"}</p>
+          </div>
+          <span class="pill is-accent">Core</span>
+        </div>
+        <div class="ilab-controls">
+          <label class="ilab-toggle-label"><input type="checkbox" data-cpm-delay ${delayC ? "checked" : ""} /> ${isVi ? "Làm trễ việc C (3d → 8d)" : "Delay task C (3d → 8d)"}</label>
+        </div>
+        <div class="ilab-cockpit">
+          <div>
+            <svg viewBox="0 0 660 220" width="100%" style="background:#0a0f17;border-radius:12px;border:1px solid var(--border);">${edgesSvg}${nodesSvg}</svg>
+            <div class="lab-note" style="margin-top:10px;"><strong>${isVi ? "Bước" : "Step"} ${stepIdx + 1}/${steps.length}:</strong> ${esc(st.msg)}</div>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">CPM Steps</div>
+            ${codeLines.map((ln, i) => `<div class="code-line ${i === st.line ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(ln)}</code></div>`).join("")}
+          </div>
+        </div>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-cpm-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-cpm-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-cpm-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <button type="button" class="btn" data-cpm-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <div class="ilab-speed">${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-cpm-spd="${sp}">${sp}x</button>`).join("")}</div>
+        </div>`;
+
+      root.querySelector("[data-cpm-delay]")?.addEventListener("change", (e) => { stop(); delayC = Boolean(e.target.checked); render(); });
+      root.querySelector("[data-cpm-prev]")?.addEventListener("click", () => { stop(); stepIdx = Math.max(0, stepIdx - 1); render(); });
+      root.querySelector("[data-cpm-next]")?.addEventListener("click", () => { stop(); stepIdx = Math.min(steps.length - 1, stepIdx + 1); render(); });
+      root.querySelector("[data-cpm-reset]")?.addEventListener("click", () => { stop(); stepIdx = 0; render(); });
+      root.querySelector("[data-cpm-play]")?.addEventListener("click", () => {
+        if (timer) { stop(); render(); return; }
+        if (stepIdx >= steps.length - 1) stepIdx = 0;
+        timer = setInterval(() => {
+          if (stepIdx >= steps.length - 1) { stop(); render(); return; }
+          stepIdx++; render();
+        }, Math.round(1050 / speed));
+        render();
+      });
+      root.querySelectorAll("[data-cpm-spd]").forEach((b) => b.addEventListener("click", () => { speed = Number(b.dataset.cpmSpd) || 1; render(); }));
+    }
+    render();
+    return stop;
+  }
+
+  // =========================================================================
+  // 18. CORE: INCIDENT MANAGEMENT FLOW (ITSM)
+  // =========================================================================
+  function mountIncidentFlowLab(root, lang) {
+    const isVi = lang === "vi";
+    let sev = "P1";
+    let stepIdx = 0;
+    let speed = 1;
+    let timer = null;
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+    const stages = [
+      { id: "Detect", vi: "Phát hiện", descVi: "Alert tự động / người dùng báo lỗi.", descEn: "Monitoring alert or user ticket." },
+      { id: "Triage", vi: "Phân loại", descVi: "Đánh giá mức ảnh hưởng & gán độ ưu tiên.", descEn: "Assess impact & assign priority." },
+      { id: "Diagnose", vi: "Điều tra", descVi: "L1 xử lý nhanh hoặc leo thang L2/L3.", descEn: "L1 checks or escalates to L2/L3." },
+      { id: "Recover", vi: "Khôi phục", descVi: "Áp dụng Workaround/Hotfix để dịch vụ chạy lại ngay.", descEn: "Apply workaround/fix to restore SLA." },
+      { id: "Close", vi: "Đóng & PIR", descVi: "Xác nhận ổn định và viết Post-Incident Review.", descEn: "Verify & write Post-Incident Review." },
+    ];
+
+    function render() {
+      const sla = sev === "P1" ? "15 min resp · 1h fix" : "4h resp · 24h fix";
+      const tier = sev === "P1" ? "War Room (L3 + Lead)" : "Helpdesk (L1)";
+      const nodes = stages
+        .map((s, i) => {
+          const x = 24 + i * 134;
+          const act = i === stepIdx;
+          const done = i < stepIdx;
+          const stroke = act ? (sev === "P1" ? "#ef4444" : "#53d4e3") : done ? "#22c55e" : "#334155";
+          return `<rect x="${x}" y="58" width="114" height="62" rx="10" fill="${act ? "rgba(43,196,214,0.2)" : "rgba(15,23,42,0.85)"}" stroke="${stroke}" stroke-width="${act ? 2.5 : 1.5}" />
+            <text x="${x + 57}" y="84" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${isVi ? s.vi : s.id}</text>
+            <text x="${x + 57}" y="103" text-anchor="middle" fill="#94a3b8" font-size="10">${done ? "✓ Done" : act ? "● Active" : `Step ${i + 1}`}</text>
+            ${i < stages.length - 1 ? `<line x1="${x + 114}" y1="89" x2="${x + 134}" y2="89" stroke="#64748b" stroke-width="2" />` : ""}`;
+        })
+        .join("");
+
+      const svg = `<svg viewBox="0 0 700 176" width="100%" style="background:#0a0f17;border-radius:12px;border:1px solid var(--border);">
+        <rect x="24" y="14" width="210" height="24" rx="6" fill="${sev === "P1" ? "rgba(239,68,68,0.2)" : "rgba(43,196,214,0.16)"}" stroke="${sev === "P1" ? "#ef4444" : "#2BC4D6"}" />
+        <text x="129" y="30" text-anchor="middle" fill="${sev === "P1" ? "#f87171" : "#53d4e3"}" font-size="11.5" font-weight="700">${sev} · SLA: ${sla}</text>
+        <text x="674" y="30" text-anchor="end" fill="#94a3b8" font-size="11.5">${isVi ? "Đội xử lý:" : "Owner:"} ${tier}</text>
+        ${nodes}
+      </svg>`;
+
+      const st = stages[stepIdx];
+      root.innerHTML = `
+        <div class="lab-stage__head">
+          <div>
+            <h2 class="lab-stage__title">${isVi ? "Luồng xử lý sự cố (Incident Flow)" : "Incident Management Flow"}</h2>
+            <p class="lab-stage__caption">${isVi ? "Chuyển giữa P1 (Khẩn cấp) và P3 (Nhẹ) để xem SLA và mức leo thang thay đổi." : "Toggle P1 vs P3 severity to see SLA targets and escalation change."}</p>
+          </div>
+          <span class="pill is-accent">Core</span>
+        </div>
+        <div class="ilab-controls">
+          <button type="button" class="btn ${sev === "P1" ? "btn-danger" : ""}" data-inc-sev="P1">P1 Critical</button>
+          <button type="button" class="btn ${sev === "P3" ? "btn-primary" : ""}" data-inc-sev="P3">P3 Minor</button>
+        </div>
+        <div class="ilab-cockpit">
+          <div>
+            ${svg}
+            <div class="lab-note" style="margin-top:10px;"><strong>${isVi ? st.vi : st.id}:</strong> ${esc(isVi ? st.descVi : st.descEn)} (${tier})</div>
+          </div>
+          <div class="ilab-code-panel">
+            <div class="ilab-code-head">Runbook (${sev})</div>
+            ${stages.map((s, i) => `<div class="code-line ${i === stepIdx ? "is-active" : ""}"><span>${i + 1}</span><code>${esc(`${s.id}: ${isVi ? s.descVi : s.descEn}`)}</code></div>`).join("")}
+          </div>
+        </div>
+        <div class="lab-actions" style="margin-top:12px;">
+          <button type="button" class="btn" data-inc-prev>${isVi ? "Bước trước" : "Prev"}</button>
+          <button type="button" class="btn btn-primary" data-inc-next>${isVi ? "Bước tiếp" : "Next"}</button>
+          <button type="button" class="btn" data-inc-play>${timer ? (isVi ? "Tạm dừng" : "Pause") : (isVi ? "Chạy tự động" : "Auto-play")}</button>
+          <button type="button" class="btn" data-inc-reset>${isVi ? "Đặt lại" : "Reset"}</button>
+          <div class="ilab-speed">${[0.5, 1, 2, 4].map((sp) => `<button type="button" class="btn ${speed === sp ? "btn-primary" : ""}" data-inc-spd="${sp}">${sp}x</button>`).join("")}</div>
+        </div>`;
+
+      root.querySelectorAll("[data-inc-sev]").forEach((b) => b.addEventListener("click", () => { stop(); sev = b.dataset.incSev; render(); }));
+      root.querySelector("[data-inc-prev]")?.addEventListener("click", () => { stop(); stepIdx = Math.max(0, stepIdx - 1); render(); });
+      root.querySelector("[data-inc-next]")?.addEventListener("click", () => { stop(); stepIdx = Math.min(stages.length - 1, stepIdx + 1); render(); });
+      root.querySelector("[data-inc-reset]")?.addEventListener("click", () => { stop(); stepIdx = 0; render(); });
+      root.querySelector("[data-inc-play]")?.addEventListener("click", () => {
+        if (timer) { stop(); render(); return; }
+        if (stepIdx >= stages.length - 1) stepIdx = 0;
+        timer = setInterval(() => {
+          if (stepIdx >= stages.length - 1) { stop(); render(); return; }
+          stepIdx++; render();
+        }, Math.round(950 / speed));
+        render();
+      });
+      root.querySelectorAll("[data-inc-spd]").forEach((b) => b.addEventListener("click", () => { speed = Number(b.dataset.incSpd) || 1; render(); }));
+    }
+    render();
+    return stop;
+  }
+
   window.InteractiveLabs = {
     ids: [
       "radix-converter",
@@ -3177,6 +4170,12 @@
       "linked-list-lab",
       "sql-join-lab",
       "tcp-handshake-lab",
+      "cpu-cycle",
+      "db-transaction",
+      "tcp-ip-packet",
+      "breakeven-calc",
+      "critical-path",
+      "incident-flow",
     ],
     mount(el, id, lang) {
       if (!el) return () => {};
@@ -3193,6 +4192,12 @@
       if (id === "linked-list-lab") return mountLinkedListLab(el, lang);
       if (id === "sql-join-lab") return mountSqlJoinLab(el, lang);
       if (id === "tcp-handshake-lab") return mountTcpHandshakeLab(el, lang);
+      if (id === "cpu-cycle") return mountCpuCycleLab(el, lang);
+      if (id === "db-transaction") return mountDbTransactionLab(el, lang);
+      if (id === "tcp-ip-packet") return mountTcpIpPacketLab(el, lang);
+      if (id === "breakeven-calc") return mountBreakEvenLab(el, lang);
+      if (id === "critical-path") return mountCriticalPathLab(el, lang);
+      if (id === "incident-flow") return mountIncidentFlowLab(el, lang);
       return () => {};
     },
   };

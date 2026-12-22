@@ -803,7 +803,7 @@ async function loadAndRenderLab(simId = state.activeSimId) {
 
 
 
-  if (INTERACTIVE_LAB_IDS.includes(simId)) {
+  if (INTERACTIVE_LAB_IDS.includes(simId) || window.InteractiveLabs?.ids?.includes(simId)) {
     const stage = $("#lab-stage-inner");
     state.activeSimData = null;
     if (stage && window.InteractiveLabs?.mount) {
