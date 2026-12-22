@@ -7,16 +7,20 @@ const PLAYBOOK_TYPES = new Set(["framework", "method", "workflow", "artifact"]);
 
 function formatSummary(text = "", maxLen = 200) {
   const clean = String(text || "").replace(/\s+/g, " ").trim();
-  return clean.length > maxLen ? `${clean.slice(0, maxLen).trim()}…` : clean;
+  if (!clean || clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(" ");
+  const cut = lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced;
+  return cut.replace(/[,;:.\-\s]+$/, "") + "…";
 }
 
 function animateStaggerCards() {
-  const cards = document.querySelectorAll("#content-view .hub-card");
+  const cards = document.querySelectorAll("#content-view .card");
   cards.forEach((card, i) => {
     card.style.animationDelay = `${Math.min(i * 28, 280)}ms`;
-    card.classList.remove("hub-card-enter");
+    card.classList.remove("is-entering");
     void card.offsetWidth;
-    card.classList.add("hub-card-enter");
+    card.classList.add("is-entering");
   });
 }
 
@@ -34,87 +38,131 @@ export function filterCatalogItems(items, { tab, domain, typeFilter, search }) {
     if (!q) return true;
     const title = pickLocaleText(item.titles, lang, cfg.fallbackOrder).toLowerCase();
     const summary = pickLocaleText(item.summaries, lang, cfg.fallbackOrder).toLowerCase();
-    const tags = (item.tags || []).join(" ").toLowerCase();
-    return title.includes(q) || summary.includes(q) || tags.includes(q) || item.slug.includes(q);
+    const tags = Array.isArray(item.tags) ? item.tags.join(" ").toLowerCase() : "";
+    return title.includes(q) || summary.includes(q) || tags.includes(q) || (item.slug || "").includes(q);
   });
 }
 
 export function renderCatalogFilters(domains, { domain, typeFilter }) {
   const tab = activeTabSignal();
-  const domBox = document.getElementById("domain-filters");
-  const typeBox = document.getElementById("type-filters");
-
-  if (domBox) {
-    domBox.innerHTML = [
-      `<button type="button" class="filter-chip ${domain === "all" ? "is-active" : ""}" data-domain="all">${escapeHtml(t("all"))}</button>`,
-      ...domains.map(
-        (d) =>
-          `<button type="button" class="filter-chip ${domain === d.id ? "is-active" : ""}" data-domain="${escapeHtml(d.id)}">${escapeHtml(getDomainLabel(d.id, d))}</button>`,
-      ),
-    ].join("");
+  const domainBox = document.getElementById("domain-filters");
+  if (domainBox) {
+    const allDomains = [{ id: "all", titles: { vi: t("all"), en: t("all") } }, ...domains];
+    domainBox.innerHTML = allDomains
+      .map((d) => {
+        const label = d.id === "all" ? t("all") : getDomainLabel(d.id, d);
+        return `<button type="button" class="chip ${domain === d.id ? "is-active" : ""}" data-domain="${escapeHtml(d.id)}">${escapeHtml(label)}</button>`;
+      })
+      .join("");
   }
 
+  const typeBox = document.getElementById("type-filters");
   if (typeBox) {
-    if (tab !== "playbook") {
-      typeBox.innerHTML = "";
-    } else {
+    if (tab === "playbook") {
       const types = ["all", "framework", "method", "workflow", "artifact"];
+      typeBox.classList.remove("is-hidden");
       typeBox.innerHTML = types
         .map(
           (tp) =>
-            `<button type="button" class="sub-chip ${typeFilter === tp ? "is-active" : ""}" data-type="${tp}">${escapeHtml(tp === "all" ? t("all") : getTypeLabel(tp))}</button>`,
+            `<button type="button" class="chip ${typeFilter === tp ? "is-active" : ""}" data-type="${tp}">${escapeHtml(tp === "all" ? t("all") : getTypeLabel(tp))}</button>`,
         )
         .join("");
+    } else {
+      typeBox.classList.add("is-hidden");
+      typeBox.innerHTML = "";
     }
   }
+}
+
+function renderCardHtml(item, domains) {
+  const lang = langSignal();
+  const cfg = i18nConfigSignal();
+  const title = pickLocaleText(item.titles, lang, cfg.fallbackOrder) || item.slug;
+  const rawSummary = pickLocaleText(item.summaries, lang, cfg.fallbackOrder);
+  const summary = formatSummary(rawSummary);
+  const statusBadge =
+    item.status === "draft"
+      ? `<span class="pill is-draft">draft</span>`
+      : item.status === "emerging"
+        ? `<span class="pill is-emerging">emerging</span>`
+        : "";
+  const domObj = domains.find((d) => d.id === item.domain);
+  const rightMeta = item.period ? escapeHtml(item.period) : escapeHtml(getDomainLabel(item.domain, domObj));
+  return `
+    <button type="button" class="card" data-open-item="${escapeHtml(item.id)}">
+      <div class="card__top">
+        <span class="pill is-type">${escapeHtml(getTypeLabel(item.type))}</span>
+        ${statusBadge}
+      </div>
+      <h3 class="card__title">${escapeHtml(title)}</h3>
+      <p class="card__summary">${escapeHtml(summary)}</p>
+      <div class="card__foot">
+        <span>${rightMeta}</span>
+        <span class="card__cta">${escapeHtml(t("open_read"))}</span>
+      </div>
+    </button>`;
 }
 
 export function renderCatalogGrid(items, domains, filters) {
   const grid = document.getElementById("content-view");
   if (!grid) return;
-  const lang = langSignal();
-  const cfg = i18nConfigSignal();
-  const list = filterCatalogItems(items, filters);
+  const rows = filterCatalogItems(items, filters);
+  if (filters.tab === "blog") {
+    rows.sort((a, b) => String(b.publishedAt || b.updatedAt || "").localeCompare(String(a.publishedAt || a.updatedAt || "")));
+  }
 
-  if (!list.length) {
-    const emptyTitle =
+  if (!rows.length) {
+    const titleKey =
       filters.tab === "toolkits"
-        ? t("empty_toolkits_title")
+        ? "empty_toolkits_title"
         : filters.tab === "blog"
-          ? t("empty_blog_title")
-          : t("empty_default_title");
-    const emptyDesc =
+          ? "empty_blog_title"
+          : "empty_default_title";
+    const descKey =
       filters.tab === "toolkits"
-        ? t("empty_toolkits_desc")
+        ? "empty_toolkits_desc"
         : filters.tab === "blog"
-          ? t("empty_blog_desc")
-          : t("empty_default_desc");
-    grid.innerHTML = `<div class="hub-empty"><h3>${escapeHtml(emptyTitle)}</h3><p>${escapeHtml(emptyDesc)}</p></div>`;
+          ? "empty_blog_desc"
+          : "empty_default_desc";
+    grid.className = "hub-grid";
+    grid.innerHTML = `<div class="empty-state"><h3>${escapeHtml(t(titleKey))}</h3><p>${escapeHtml(t(descKey))}</p></div>`;
     return;
   }
 
-  grid.innerHTML = list
-    .map((item) => {
-      const title = pickLocaleText(item.titles, lang, cfg.fallbackOrder);
-      const summary = formatSummary(pickLocaleText(item.summaries, lang, cfg.fallbackOrder));
-      const domObj = domains.find((d) => d.id === item.domain);
-      const domLabel = getDomainLabel(item.domain, domObj);
-      const tags = (item.tags || []).slice(0, 3);
-      return `
-        <article class="hub-card" data-open-item="${escapeHtml(item.id)}" tabindex="0" role="button">
-          <div class="hub-card__meta">
-            <span class="hub-badge">${escapeHtml(getTypeLabel(item.type))}</span>
-            <span class="hub-domain-tag">${escapeHtml(domLabel)}</span>
-          </div>
-          <h3 class="hub-card__title">${escapeHtml(title)}</h3>
-          <p class="hub-card__summary">${escapeHtml(summary)}</p>
-          <div class="hub-card__foot">
-            <div class="hub-tags">${tags.map((tg) => `<span class="hub-tag">#${escapeHtml(tg)}</span>`).join("")}</div>
-            <span class="hub-card__cta">${escapeHtml(t("open_read"))} →</span>
-          </div>
-        </article>`;
-    })
-    .join("");
+  const shouldGroup = filters.tab === "playbook" && filters.domain === "all" && !(filters.search || "").trim();
+  if (shouldGroup) {
+    const domainOrder = domains.map((d) => d.id);
+    const groups = new Map();
+    for (const item of rows) {
+      const key = item.domain || "other";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    }
+    const sortedKeys = Array.from(groups.keys()).sort((a, b) => {
+      const ia = domainOrder.indexOf(a);
+      const ib = domainOrder.indexOf(b);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
+    grid.className = "hub-sections";
+    grid.innerHTML = sortedKeys
+      .map((domId) => {
+        const list = groups.get(domId).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+        const domObj = domains.find((d) => d.id === domId);
+        return `
+          <div class="domain-section">
+            <div class="domain-section__head">
+              <h2 class="domain-section__title">${escapeHtml(getDomainLabel(domId, domObj))}</h2>
+              <span class="domain-section__count">${list.length} ${escapeHtml(t("items_count"))}</span>
+            </div>
+            <div class="domain-section__grid">${list.map((it) => renderCardHtml(it, domains)).join("")}</div>
+          </div>`;
+      })
+      .join("");
+    animateStaggerCards();
+    return;
+  }
 
+  grid.className = "hub-grid";
+  grid.innerHTML = rows.map((it) => renderCardHtml(it, domains)).join("");
   animateStaggerCards();
 }

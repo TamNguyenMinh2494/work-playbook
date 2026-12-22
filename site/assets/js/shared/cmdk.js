@@ -1,7 +1,13 @@
-import { langSignal, i18nConfigSignal, getDomainLabel, getTypeLabel, t } from "../core/i18n.js";
+import { langSignal, i18nConfigSignal, getDomainLabel, t } from "../core/i18n.js";
 import { escapeHtml } from "./markdown.js";
 import { pickLocaleText } from "../firebase-client.js";
-import { KNOWN_SIM_IDS, getSimLabel } from "../features/labs/labs.catalog.js";
+import {
+  INTERACTIVE_LAB_IDS,
+  CORE_SIM_IDS,
+  SDLC_SIM_IDS,
+  SIM_META,
+  getSimLabel,
+} from "../features/labs/labs.catalog.js";
 
 export function initCmdk(ctx) {
   let activeIdx = 0;
@@ -23,67 +29,49 @@ export function initCmdk(ctx) {
     const items = ctx.getItems();
     const domains = ctx.getDomains();
 
-    const matchedItems = items
-      .filter((it) => {
-        if (!q) return true;
-        const title = pickLocaleText(it.titles, lang, cfg.fallbackOrder).toLowerCase();
-        const tags = (it.tags || []).join(" ").toLowerCase();
-        return title.includes(q) || tags.includes(q) || it.slug.includes(q);
-      })
-      .slice(0, 8)
-      .map((it) => {
-        const domObj = domains.find((d) => d.id === it.domain);
-        return {
-          kind: "item",
-          id: it.id,
-          label: pickLocaleText(it.titles, lang, cfg.fallbackOrder),
-          meta: `${getTypeLabel(it.type)} · ${getDomainLabel(it.domain, domObj)}`,
-        };
-      });
-
-    const matchedLabs = KNOWN_SIM_IDS.filter(
-      (id) => !q || getSimLabel(id, lang).toLowerCase().includes(q) || id.toLowerCase().includes(q),
-    )
-      .slice(0, 6)
+    const labMatches = [...INTERACTIVE_LAB_IDS, ...CORE_SIM_IDS, ...SDLC_SIM_IDS]
       .map((id) => ({
         kind: "lab",
         id,
-        label: getSimLabel(id, lang),
-        meta: "Lab",
-      }));
+        title: getSimLabel(id, lang),
+        sub: SIM_META[id]?.period || "Lab",
+      }))
+      .filter((r) => !q || r.title.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q))
+      .slice(0, q ? 12 : 6);
 
-    rows = [...matchedItems, ...matchedLabs];
-    activeIdx = Math.min(activeIdx, Math.max(0, rows.length - 1));
+    const itemMatches = (items || [])
+      .map((it) => ({
+        kind: "item",
+        id: it.id,
+        title: pickLocaleText(it.titles, lang, cfg.fallbackOrder) || it.slug,
+        sub: getDomainLabel(it.domain, domains?.find((d) => d.id === it.domain)),
+        raw: it,
+      }))
+      .filter((r) => !q || r.title.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q) || (r.raw.slug || "").toLowerCase().includes(q))
+      .slice(0, q ? 12 : 6);
 
+    rows = [...labMatches, ...itemMatches];
     if (!rows.length) {
       resultsEl.innerHTML = `<div class="cmdk-empty">${escapeHtml(t("cmdk_empty"))}</div>`;
       return;
     }
+    activeIdx = Math.min(activeIdx, Math.max(0, rows.length - 1));
+
+    const renderRow = (r, flatIdx) => `
+      <button type="button" class="cmdk-row ${flatIdx === activeIdx ? "is-active" : ""}" data-cmdk-idx="${flatIdx}" role="option">
+        <span class="cmdk-badge ${r.kind === "lab" ? "is-lab" : ""}">${r.kind === "lab" ? "Lab" : "Doc"}</span>
+        <span class="cmdk-row__title">${escapeHtml(r.title)}</span>
+        <span class="cmdk-row__sub">${escapeHtml(r.sub)}</span>
+      </button>`;
 
     let html = "";
-    if (matchedItems.length) {
-      html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_items"))}</div>`;
-      html += matchedItems
-        .map(
-          (r, i) =>
-            `<button type="button" class="cmdk-row ${i === activeIdx ? "is-active" : ""}" data-cmdk-idx="${i}">
-              <span class="cmdk-row__title">${escapeHtml(r.label)}</span>
-              <span class="cmdk-row__meta">${escapeHtml(r.meta)}</span>
-            </button>`,
-        )
-        .join("");
-    }
-    if (matchedLabs.length) {
+    if (labMatches.length) {
       html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_labs"))}</div>`;
-      html += matchedLabs
-        .map((r, j) => {
-          const idx = matchedItems.length + j;
-          return `<button type="button" class="cmdk-row ${idx === activeIdx ? "is-active" : ""}" data-cmdk-idx="${idx}">
-            <span class="cmdk-row__title">${escapeHtml(r.label)}</span>
-            <span class="cmdk-row__meta">${escapeHtml(r.meta)}</span>
-          </button>`;
-        })
-        .join("");
+      html += labMatches.map((r, i) => renderRow(r, i)).join("");
+    }
+    if (itemMatches.length) {
+      html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_items"))}</div>`;
+      html += itemMatches.map((r, i) => renderRow(r, labMatches.length + i)).join("");
     }
     resultsEl.innerHTML = html;
   }

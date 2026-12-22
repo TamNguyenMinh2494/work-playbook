@@ -1,7 +1,7 @@
 import { langSignal, i18nConfigSignal, getDomainLabel, getTypeLabel, t } from "../../core/i18n.js";
 import { escapeHtml, markdownToHtml } from "../../shared/markdown.js";
 import { getItemLocale, pickLocaleText } from "../../firebase-client.js";
-import { getSimLabel } from "../labs/labs.catalog.js";
+import { KNOWN_SIM_IDS, getSimLabel } from "../labs/labs.catalog.js";
 
 export function closeReader() {
   document.getElementById("reader-modal")?.classList.add("is-hidden");
@@ -9,6 +9,9 @@ export function closeReader() {
 }
 
 export async function openReader(itemId, items, domains) {
+  const item = items.find((x) => x.id === itemId);
+  if (!item) return;
+
   const modal = document.getElementById("reader-modal");
   const titleEl = document.getElementById("reader-title");
   const metaEl = document.getElementById("reader-meta");
@@ -17,40 +20,56 @@ export async function openReader(itemId, items, domains) {
   const simSlot = document.getElementById("reader-sim-slot");
   if (!modal || !titleEl || !contentEl) return;
 
-  const item = items.find((x) => x.id === itemId);
-  if (!item) return;
-
   const lang = langSignal();
   const cfg = i18nConfigSignal();
   modal.classList.remove("is-hidden");
   document.body.style.overflow = "hidden";
-  titleEl.textContent = pickLocaleText(item.titles, lang, cfg.fallbackOrder);
+
+  const title = pickLocaleText(item.titles, lang, cfg.fallbackOrder) || item.slug;
+  titleEl.textContent = title;
   if (metaEl) {
-    const domObj = domains.find((d) => d.id === item.domain);
-    metaEl.innerHTML = `<span class="hub-badge">${escapeHtml(getTypeLabel(item.type))}</span> <span class="hub-domain-tag">${escapeHtml(getDomainLabel(item.domain, domObj))}</span>`;
+    metaEl.innerHTML = [
+      `<span class="pill is-type">${escapeHtml(getTypeLabel(item.type))}</span>`,
+      item.domain ? `<span class="pill">${escapeHtml(getDomainLabel(item.domain, domains.find((d) => d.id === item.domain)))}</span>` : "",
+      item.period ? `<span class="pill">${escapeHtml(item.period)}</span>` : "",
+      item.status === "draft" ? `<span class="pill is-draft">draft</span>` : "",
+      item.status === "emerging" ? `<span class="pill is-emerging">emerging</span>` : "",
+    ].join("");
   }
-  contentEl.innerHTML = `<p>${escapeHtml(t("loading"))}</p>`;
+
+  const linkedSim = KNOWN_SIM_IDS.includes(item.slug)
+    ? item.slug
+    : Array.isArray(item.simIds) && item.simIds[0]
+      ? item.simIds[0]
+      : null;
+
+  if (simSlot) {
+    if (linkedSim) {
+      simSlot.classList.remove("is-hidden");
+      simSlot.innerHTML = `<span>${escapeHtml(t("sim_linked"))} <strong>${escapeHtml(getSimLabel(linkedSim, lang))}</strong></span>
+        <button type="button" class="btn btn-primary" data-jump-sim="${escapeHtml(linkedSim)}">${escapeHtml(t("open_sim"))}</button>`;
+    } else {
+      simSlot.classList.add("is-hidden");
+      simSlot.innerHTML = "";
+    }
+  }
+
   fbEl?.classList.add("is-hidden");
-  simSlot?.classList.add("is-hidden");
+  contentEl.innerHTML = `<p>${escapeHtml(t("loading"))}</p>`;
 
   try {
-    const doc = await getItemLocale(item.id, lang, cfg.fallbackOrder);
-    if (doc?.title) titleEl.textContent = doc.title;
-    if (doc?.isFallback && fbEl) {
-      fbEl.textContent = `${t("fallback_note")} ${(doc.locale || "en").toUpperCase()}.`;
+    const loc = await getItemLocale(itemId, lang);
+    if (!loc) {
+      contentEl.innerHTML = `<p>${escapeHtml(t("empty_default_title"))}</p>`;
+      return;
+    }
+    if (loc.isFallback && fbEl) {
       fbEl.classList.remove("is-hidden");
+      fbEl.textContent = `${t("fallback_note")} ${String(loc.lang || "").toUpperCase()}.`;
     }
-    if (simSlot && Array.isArray(item.simIds) && item.simIds.length) {
-      simSlot.innerHTML = `<span>${escapeHtml(t("sim_linked"))}</span> ${item.simIds
-        .map(
-          (sid) =>
-            `<button type="button" class="btn-accent btn-sm" data-jump-sim="${escapeHtml(sid)}">${escapeHtml(getSimLabel(sid, lang))} →</button>`,
-        )
-        .join(" ")}`;
-      simSlot.classList.remove("is-hidden");
-    }
-    contentEl.innerHTML = markdownToHtml(doc?.body || doc?.content || "");
+    const bodyMd = (loc.markdown || loc.body || loc.content || "").replace(/^\s*#\s+[^\n]+\n+/, "");
+    contentEl.innerHTML = markdownToHtml(bodyMd);
   } catch {
-    contentEl.textContent = t("error_load");
+    contentEl.innerHTML = `<p>${escapeHtml(t("error_load"))}</p>`;
   }
 }

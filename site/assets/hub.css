@@ -1966,3 +1966,47 @@ body {
   padding: 0 0.12em;
   white-space: nowrap;
 }
+
+
+/* Custom Slim Scrollbars (Apple-grade, Light/Dark & Aqua Splash hover) */
+.labs-list,
+.reader-body,
+.cmdk-results {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 138, 0.36) transparent;
+}
+
+.labs-list::-webkit-scrollbar,
+.reader-body::-webkit-scrollbar,
+.cmdk-results::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.labs-list::-webkit-scrollbar-track,
+.reader-body::-webkit-scrollbar-track,
+.cmdk-results::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 10px 0;
+}
+
+.labs-list::-webkit-scrollbar-thumb,
+.reader-body::-webkit-scrollbar-thumb,
+.cmdk-results::-webkit-scrollbar-thumb {
+  background-color: rgba(128, 128, 138, 0.32);
+  border-radius: 999px;
+}
+
+.labs-list::-webkit-scrollbar-thumb:hover,
+.reader-body::-webkit-scrollbar-thumb:hover,
+.cmdk-results::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(43, 196, 214, 0.58);
+}
+
+.labs-list::-webkit-scrollbar-button,
+.reader-body::-webkit-scrollbar-button,
+.cmdk-results::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}

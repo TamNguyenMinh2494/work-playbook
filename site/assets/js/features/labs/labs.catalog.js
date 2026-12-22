@@ -82,7 +82,7 @@ export const SIM_META = {
 export function getSimLabel(id, lang = "vi") {
   const m = SIM_META[id];
   if (!m) return id;
-  return m[lang] || m.en || m.vi || id;
+  return m[lang] || m.name || m.en || m.vi || id;
 }
 
 export const KNOWN_SIM_IDS = [

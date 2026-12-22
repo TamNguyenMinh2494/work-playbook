@@ -12,11 +12,12 @@ import {
 
 let simTimer = null;
 let interactiveCleanup = null;
-let activeSimId = "waterfall";
+let activeSimId = INTERACTIVE_LAB_IDS[0] || "radix-converter";
 let activeSimData = null;
 let simStep = 0;
 let simChaos = false;
 let labFilter = "";
+let _renderedLang = null;
 const openLabGroups = { interactive: true, core: true, sdlc: true };
 
 export function stopSimTimer() {
@@ -78,58 +79,8 @@ function buildSidebarHtml(simId) {
   );
 }
 
-export function renderLabStage() {
-  const stage = document.getElementById("lab-stage-inner");
-  const sim = activeSimData;
-  if (!stage || !sim) return;
-
-  const steps = sim.steps || [];
-  const step = steps[simStep] || steps[0];
-  if (!step) {
-    stage.innerHTML = `<p>${escapeHtml(sim.summary || "")}</p>`;
-    return;
-  }
-
-  const pillsHtml = steps
-    .map(
-      (s, i) =>
-        `<button type="button" class="sim-pill ${i === simStep ? "is-active" : ""}" data-sim-step="${i}">${i + 1}. ${escapeHtml(s.title)}</button>`,
-    )
-    .join("");
-
-  stage.innerHTML = `
-    <div class="sim-head">
-      <div class="sim-eyebrow">${escapeHtml(SIM_META[activeSimId]?.period || "LAB")} · ${escapeHtml(t("step_of"))} ${simStep + 1} / ${steps.length}</div>
-      <h2 class="sim-title">${escapeHtml(sim.title || getSimLabel(activeSimId, langSignal()))}</h2>
-      <p class="sim-summary">${escapeHtml(sim.summary || "")}</p>
-    </div>
-    <div class="sim-pills">${pillsHtml}</div>
-    <div class="sim-body">
-      <h3>${escapeHtml(step.title)}</h3>
-      <p>${escapeHtml(step.detail || step.description || "")}</p>
-      ${
-        simChaos && (sim.chaosNote || step.chaos)
-          ? `<div class="sim-chaos">${escapeHtml(step.chaos || sim.chaosNote)}</div>`
-          : ""
-      }
-    </div>
-    <div class="sim-controls">
-      <button type="button" class="btn-soft" data-sim-prev>${escapeHtml(t("prev"))}</button>
-      <button type="button" class="btn-accent" data-sim-next>${escapeHtml(t("next"))}</button>
-      <button type="button" class="btn-soft" data-sim-play>${escapeHtml(simTimer ? t("pause") : t("play"))}</button>
-      <button type="button" class="btn-soft" data-sim-chaos>${escapeHtml(simChaos ? t("chaos_off") : t("chaos"))}</button>
-      <button type="button" class="btn-soft" data-sim-reset>${escapeHtml(t("reset"))}</button>
-    </div>
-  `;
-  animateLabStage();
-}
-
-export async function loadAndRenderLab(simId = activeSimId) {
-  stopSimTimer();
-  activeSimId = simId;
-  simStep = 0;
-  simChaos = false;
-
+/** Update active item highlight & ensure its accordion is open WITHOUT rebuilding the sidebar DOM. */
+function syncSidebarActive(panel, simId) {
   const activeGroupKey = INTERACTIVE_LAB_IDS.includes(simId)
     ? "interactive"
     : CORE_SIM_IDS.includes(simId)
@@ -137,15 +88,34 @@ export async function loadAndRenderLab(simId = activeSimId) {
       : "sdlc";
   openLabGroups[activeGroupKey] = true;
 
-  const panel = document.getElementById("labs-view");
-  if (!panel) return;
+  const acc = panel.querySelector(`[data-lab-acc="${activeGroupKey}"]`);
+  if (acc && !acc.classList.contains("is-open")) {
+    acc.classList.add("is-open");
+    acc.querySelector("[data-toggle-lab-group]")?.setAttribute("aria-expanded", "true");
+  }
 
+  panel.querySelectorAll(".lab-item").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.getAttribute("data-select-sim") === simId);
+  });
+}
+
+function ensureLabsShell(panel) {
+  const lang = langSignal();
+  const existingAside = panel.querySelector(".labs-list");
+  const existingStage = document.getElementById("lab-stage-inner");
+
+  // Only render the sidebar shell once (or when language changes)
+  if (existingAside && existingStage && _renderedLang === lang) {
+    return existingStage;
+  }
+
+  _renderedLang = lang;
   panel.innerHTML = `
     <aside class="labs-list">
       <div class="lab-side-search">
         <input type="search" id="lab-filter-input" class="lab-side-input" value="${escapeHtml(labFilter)}" placeholder="${escapeHtml(t("lab_filter_ph"))}" />
       </div>
-      <div class="lab-acc-list">${buildSidebarHtml(simId)}</div>
+      <div class="lab-acc-list">${buildSidebarHtml(activeSimId)}</div>
     </aside>
     <div class="lab-stage" id="lab-stage-inner">${escapeHtml(t("loading"))}</div>`;
 
@@ -156,27 +126,100 @@ export async function loadAndRenderLab(simId = activeSimId) {
     if (accBox) accBox.innerHTML = buildSidebarHtml(activeSimId);
   });
 
+  return document.getElementById("lab-stage-inner");
+}
+
+export function renderLabStage() {
+  const stage = document.getElementById("lab-stage-inner");
+  const sim = activeSimData;
+  if (!stage || !sim) return;
+
+  const steps = Array.isArray(sim.steps) ? sim.steps : [];
+  const notes = Array.isArray(sim.notes) ? sim.notes : [];
+  const idx = Math.min(Math.max(simStep, 0), Math.max(steps.length - 1, 0));
+  simStep = idx;
+
+  const noteText = simChaos ? sim.chaosMsg || notes[idx] || "" : notes[idx] || "";
+  stage.innerHTML = `
+    <div class="lab-stage__head">
+      <div>
+        <h2 class="lab-stage__title">${escapeHtml(sim.name || sim.id)}</h2>
+        <p class="lab-stage__caption">${escapeHtml(sim.caption || "")}</p>
+      </div>
+      <span class="pill is-accent">${escapeHtml(sim.period || "")}</span>
+    </div>
+
+    <div class="lab-svg-box">
+      <svg id="hub-lab-svg" viewBox="0 0 780 288" width="100%" role="img" aria-label="${escapeHtml(sim.name || sim.id)}"></svg>
+    </div>
+
+    <div class="lab-stepper">
+      ${steps
+        .map((label, i) => {
+          const cls = simChaos && i <= idx ? "is-chaos" : i === idx ? "is-active" : i < idx ? "is-done" : "";
+          return `<button type="button" class="step-pill ${cls}" data-sim-step="${i}">${i + 1}. ${escapeHtml(label)}</button>`;
+        })
+        .join("")}
+    </div>
+
+    <div class="lab-note ${simChaos ? "is-chaos" : ""}">
+      <strong>${escapeHtml(t("step_of"))} ${idx + 1}/${steps.length}: ${escapeHtml(steps[idx] || "")}</strong><br />
+      ${escapeHtml(noteText)}
+    </div>
+
+    <div class="lab-actions">
+      <button type="button" class="btn" data-sim-prev>${escapeHtml(t("prev"))}</button>
+      <button type="button" class="btn btn-primary" data-sim-next>${escapeHtml(t("next"))}</button>
+      <button type="button" class="btn" data-sim-play>${escapeHtml(simTimer ? t("pause") : t("play"))}</button>
+      <button type="button" class="btn btn-danger" data-sim-chaos>${escapeHtml(simChaos ? t("chaos_off") : t("chaos"))}</button>
+      <button type="button" class="btn" data-sim-reset>${escapeHtml(t("reset"))}</button>
+    </div>`;
+
+  const svgEl = document.getElementById("hub-lab-svg");
+  if (svgEl && window.WorkPlaybookLab?.renderTo) {
+    window.WorkPlaybookLab.renderTo(svgEl, sim.id, langSignal(), idx, simChaos);
+  }
+}
+
+export async function loadAndRenderLab(simId = activeSimId) {
+  stopSimTimer();
+  activeSimId = simId;
+  simStep = 0;
+  simChaos = false;
+
+  const panel = document.getElementById("labs-view");
+  if (!panel) return;
+
+  const stage = ensureLabsShell(panel);
+  syncSidebarActive(panel, simId);
+  if (!stage) return;
+
+  stage.textContent = t("loading");
+
   if (INTERACTIVE_LAB_IDS.includes(simId)) {
-    const stage = document.getElementById("lab-stage-inner");
     activeSimData = null;
     try {
       await ensureInteractiveLabsLoaded();
-      if (stage && window.InteractiveLabs?.mount) {
+      if (stage && window.InteractiveLabs?.mount && activeSimId === simId) {
         interactiveCleanup = window.InteractiveLabs.mount(stage, simId, langSignal());
         animateLabStage();
       }
     } catch {
-      if (stage) stage.textContent = t("error_load");
+      if (activeSimId === simId) stage.textContent = t("error_load");
     }
     return;
   }
 
   try {
-    activeSimData = await getSimulationLocale(simId, langSignal());
+    const [simData] = await Promise.all([
+      getSimulationLocale(simId, langSignal()),
+      ensureInteractiveLabsLoaded().catch(() => {}),
+    ]);
+    if (activeSimId !== simId) return; // avoid race on fast clicking
+    activeSimData = simData;
     renderLabStage();
   } catch {
-    const stage = document.getElementById("lab-stage-inner");
-    if (stage) stage.textContent = t("error_load");
+    if (activeSimId === simId) stage.textContent = t("error_load");
   }
 }
 
