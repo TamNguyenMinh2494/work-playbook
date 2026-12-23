@@ -1,6 +1,7 @@
 import { langSignal, i18nConfigSignal, getDomainLabel, t } from "../core/i18n.js";
 import { escapeHtml } from "./markdown.js";
 import { pickLocaleText } from "../firebase-client.js";
+import { buildBm25Index, queryBm25 } from "../core/algo-engine.js";
 import {
   INTERACTIVE_LAB_IDS,
   CORE_SIM_IDS,
@@ -120,7 +121,7 @@ function editDistance(a, b) {
   if (a === b) return 0;
   if (!a.length) return b.length;
   if (!b.length) return a.length;
-  if (Math.abs(a.length - b.length) > 2) return 3;
+  if (Math.abs(a.length - b.length) > 2) return Infinity;
   const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     const curr = [i];
@@ -184,9 +185,11 @@ function fuzzyScore(rawQuery, rawTarget) {
       }
       if (qt.length >= 4 && tt.length >= 4) {
         const d = editDistance(qt, tt);
-        const maxLen = Math.max(qt.length, tt.length);
-        const sim = 1 - d / maxLen;
-        if (sim >= 0.65) best = Math.max(best, sim * 0.68);
+        if (d <= 2) {
+          const maxLen = Math.max(qt.length, tt.length);
+          const sim = 1 - d / maxLen;
+          if (sim >= 0.65) best = Math.max(best, sim * 0.68);
+        }
       } else if (qt.length === 3 && tt.length === 3 && editDistance(qt, tt) === 1) {
         best = Math.max(best, 0.45);
       }
@@ -363,6 +366,34 @@ export function initCmdk(ctx) {
     `;
   }
 
+  let bm25Cache = { itemsRef: null, domainsLen: -1, lang: "", index: null };
+  function getItemBm25Index(items, domains, lang, fallbackOrder) {
+    if (
+      bm25Cache.index &&
+      bm25Cache.itemsRef === items &&
+      bm25Cache.domainsLen === domains.length &&
+      bm25Cache.lang === lang
+    ) {
+      return bm25Cache.index;
+    }
+    const index = buildBm25Index(items, (it) => {
+      const activeTitle = pickLocaleText(it.titles, lang, fallbackOrder) || it.slug || "";
+      const allTitles = it.titles && typeof it.titles === "object" ? Object.values(it.titles).join(" ") : "";
+      const allSummaries = it.summaries && typeof it.summaries === "object" ? Object.values(it.summaries).join(" ") : "";
+      const domLabel = getDomainLabel(it.domain, domains.find((d) => d.id === it.domain));
+      return [
+        { text: activeTitle, weight: 3.5 },
+        { text: allTitles, weight: 2.5 },
+        { text: (it.tags || []).join(" "), weight: 3.0 },
+        { text: it.slug || "", weight: 2.2 },
+        { text: domLabel, weight: 1.8 },
+        { text: allSummaries, weight: 1.2 },
+      ];
+    });
+    bm25Cache = { itemsRef: items, domainsLen: domains.length, lang, index };
+    return index;
+  }
+
   function render(query = "") {
     const lang = langSignal();
     const ui = getUi(lang);
@@ -405,18 +436,29 @@ export function initCmdk(ctx) {
           .sort((a, b) => b.score - a.score)
       : [];
 
+    const bm25Scores = q
+      ? queryBm25(getItemBm25Index(items, domains, lang, cfg.fallbackOrder), q)
+      : null;
+
     const itemAll = items
-      .map((it) => {
+      .map((it, idx) => {
         const title = pickLocaleText(it.titles, lang, cfg.fallbackOrder) || it.slug;
         const sub = getDomainLabel(it.domain, domains.find((d) => d.id === it.domain));
-        const score = q
-          ? Math.max(
-              fuzzyScore(q, title),
-              fuzzyScore(q, sub),
-              fuzzyScore(q, it.slug || ""),
-              fuzzyScore(q, (it.tags || []).join(" "))
-            )
-          : 1;
+        if (!q) return { kind: "item", id: it.id, title, sub, score: 1, raw: it };
+
+        const bm25 = (bm25Scores && bm25Scores.get(idx)) || 0;
+        if (bm25 > 0) {
+          const boost = fuzzyScore(q, title) >= 90 ? 25 : 0;
+          return { kind: "item", id: it.id, title, sub, score: bm25 * 18 + boost, raw: it };
+        }
+        const allTitles = it.titles && typeof it.titles === "object" ? Object.values(it.titles).join(" ") : "";
+        const score = Math.max(
+          fuzzyScore(q, title),
+          fuzzyScore(q, sub),
+          fuzzyScore(q, it.slug || ""),
+          fuzzyScore(q, (it.tags || []).join(" ")),
+          fuzzyScore(q, allTitles) * 0.92
+        );
         return { kind: "item", id: it.id, title, sub, score, raw: it };
       })
       .filter((r) => r.score > 0)

@@ -1,11 +1,15 @@
 // Work Playbook - Lazy-loaded Firestore client (keeps Cloudflare Pages FCP/LCP ~0.5s)
+// Upgraded with O(1) LRU Cache + Stale-While-Revalidate (never stuck on stale 5-min cache).
 // Project ID: work-playbook
 // Usage (ES module):
 //   import { getI18nConfig, getDomains, listItems, getItemLocale, getSimulationLocale } from "./firebase-client.js";
 
+import { LRUCache } from "./core/algo-engine.js";
+
 const FIREBASE_VERSION = "11.1.0";
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 phút
-const CACHE_PREFIX = "wp_fb_v1:";
+const CACHE_SOFT_TTL_MS = 30 * 1000; // 30s: serve instantly, silently revalidate in background
+const CACHE_HARD_TTL_MS = 10 * 60 * 1000; // 10 min: force fresh network fetch
+const CACHE_PREFIX = "wp_fb_v2:";
 
 export const firebaseConfig = {
   apiKey: "AIzaSyA2ZzA500u-2a8kiwQ48goctnZRD9GUXuw",
@@ -19,21 +23,24 @@ export const firebaseConfig = {
 
 let _dbPromise = null;
 let _sdkPromise = null;
-const _memCache = new Map();
+const _memCache = new LRUCache(120);
+const _inflight = new Map();
 
-function readCache(key) {
+function readCacheEntry(key) {
   const fullKey = CACHE_PREFIX + key;
   const now = Date.now();
   const mem = _memCache.get(fullKey);
-  if (mem && mem.exp > now) return mem.data;
+  if (mem && mem.hardExp > now) {
+    return { data: mem.data, isFresh: mem.softExp > now };
+  }
 
   try {
     const raw = localStorage.getItem(fullKey);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (parsed && parsed.exp > now) {
+    if (parsed && parsed.hardExp > now) {
       _memCache.set(fullKey, parsed);
-      return parsed.data;
+      return { data: parsed.data, isFresh: parsed.softExp > now };
     }
     localStorage.removeItem(fullKey);
   } catch {
@@ -42,9 +49,10 @@ function readCache(key) {
   return null;
 }
 
-function writeCache(key, data, ttlMs = CACHE_TTL_MS) {
+function writeCache(key, data, softTtlMs = CACHE_SOFT_TTL_MS, hardTtlMs = CACHE_HARD_TTL_MS) {
   const fullKey = CACHE_PREFIX + key;
-  const entry = { data, exp: Date.now() + ttlMs };
+  const now = Date.now();
+  const entry = { data, softExp: now + softTtlMs, hardExp: now + hardTtlMs };
   _memCache.set(fullKey, entry);
   try {
     localStorage.setItem(fullKey, JSON.stringify(entry));
@@ -54,11 +62,25 @@ function writeCache(key, data, ttlMs = CACHE_TTL_MS) {
   return data;
 }
 
+function revalidateInBackground(key, fetcher) {
+  if (_inflight.has(key)) return _inflight.get(key);
+  const p = Promise.resolve()
+    .then(fetcher)
+    .then((fresh) => {
+      if (fresh !== null && fresh !== undefined) writeCache(key, fresh);
+      return fresh;
+    })
+    .catch(() => null)
+    .finally(() => _inflight.delete(key));
+  _inflight.set(key, p);
+  return p;
+}
+
 export function clearFirebaseCache() {
   _memCache.clear();
   try {
     Object.keys(localStorage)
-      .filter((k) => k.startsWith(CACHE_PREFIX))
+      .filter((k) => k.startsWith("wp_fb_v1:") || k.startsWith(CACHE_PREFIX))
       .forEach((k) => localStorage.removeItem(k));
   } catch {
     // noop
@@ -89,22 +111,29 @@ async function getDb() {
 }
 
 export async function getI18nConfig() {
-  const cached = readCache("config:i18n");
-  if (cached) return cached;
+  const key = "config:i18n";
+  const fetcher = async () => {
+    const { db, fs } = await getDb();
+    const snap = await fs.getDoc(fs.doc(db, "config", "i18n"));
+    if (!snap.exists()) {
+      return {
+        defaultLocale: "vi",
+        fallbackOrder: ["en", "vi"],
+        locales: [
+          { code: "vi", label: "Tiếng Việt", dir: "ltr", enabled: true },
+          { code: "en", label: "English", dir: "ltr", enabled: true },
+        ],
+      };
+    }
+    return snap.data();
+  };
 
-  const { db, fs } = await getDb();
-  const snap = await fs.getDoc(fs.doc(db, "config", "i18n"));
-  if (!snap.exists()) {
-    return {
-      defaultLocale: "vi",
-      fallbackOrder: ["en", "vi"],
-      locales: [
-        { code: "vi", label: "Tiếng Việt", dir: "ltr", enabled: true },
-        { code: "en", label: "English", dir: "ltr", enabled: true },
-      ],
-    };
+  const cached = readCacheEntry(key);
+  if (cached) {
+    if (!cached.isFresh) revalidateInBackground(key, fetcher);
+    return cached.data;
   }
-  return writeCache("config:i18n", snap.data());
+  return writeCache(key, await fetcher());
 }
 
 export function pickLocaleText(mapObj, lang, fallbackOrder = ["en", "vi"]) {
@@ -118,92 +147,116 @@ export function pickLocaleText(mapObj, lang, fallbackOrder = ["en", "vi"]) {
 }
 
 export async function getDomains() {
-  const cached = readCache("domains");
-  if (cached) return cached;
+  const key = "domains";
+  const fetcher = async () => {
+    const { db, fs } = await getDb();
+    const q = fs.query(fs.collection(db, "domains"), fs.orderBy("order", "asc"));
+    const snap = await fs.getDocs(q);
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  };
 
-  const { db, fs } = await getDb();
-  const q = fs.query(fs.collection(db, "domains"), fs.orderBy("order", "asc"));
-  const snap = await fs.getDocs(q);
-  const rows = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  return writeCache("domains", rows);
+  const cached = readCacheEntry(key);
+  if (cached) {
+    if (!cached.isFresh) revalidateInBackground(key, fetcher);
+    return cached.data;
+  }
+  return writeCache(key, await fetcher());
 }
 
-export async function listItems({ domain = null, type = null, lang = null } = {}) {
-  const cacheKey = `items:${domain || "*"}:${type || "*"}:${lang || "*"}`;
-  const cached = readCache(cacheKey);
-  if (cached) return cached;
+export async function listItems({ domain = null, type = null, lang = null, force = false } = {}) {
+  const key = `items:${domain || "*"}:${type || "*"}:${lang || "*"}`;
+  const fetcher = async () => {
+    const { db, fs } = await getDb();
+    const constraints = [];
+    if (domain) constraints.push(fs.where("domain", "==", domain));
+    if (type) constraints.push(fs.where("type", "==", type));
+    if (lang) constraints.push(fs.where("availableLocales", "array-contains", lang));
 
-  const { db, fs } = await getDb();
-  const constraints = [];
-  if (domain) constraints.push(fs.where("domain", "==", domain));
-  if (type) constraints.push(fs.where("type", "==", type));
-  if (lang) constraints.push(fs.where("availableLocales", "array-contains", lang));
+    const q = fs.query(fs.collection(db, "items"), ...constraints);
+    const snap = await fs.getDocs(q);
+    return snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  };
 
-  const q = fs.query(fs.collection(db, "items"), ...constraints);
-  const snap = await fs.getDocs(q);
-  const rows = snap.docs
-    .map((d) => ({ id: d.id, ...d.data() }))
-    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-
-  return writeCache(cacheKey, rows);
+  if (!force) {
+    const cached = readCacheEntry(key);
+    if (cached) {
+      if (!cached.isFresh) revalidateInBackground(key, fetcher);
+      return cached.data;
+    }
+  }
+  return writeCache(key, await fetcher());
 }
 
 export async function getItemLocale(itemId, lang) {
-  const cacheKey = `item_loc:${itemId}:${lang}`;
-  const cached = readCache(cacheKey);
-  if (cached) return cached;
+  const key = `item_loc:${itemId}:${lang}`;
+  const fetcher = async () => {
+    const i18n = await getI18nConfig();
+    const tryOrder = [
+      lang,
+      ...(i18n.fallbackOrder || []),
+      i18n.defaultLocale || "vi",
+    ].filter((code, idx, arr) => code && arr.indexOf(code) === idx);
 
-  const i18n = await getI18nConfig();
-  const tryOrder = [
-    lang,
-    ...(i18n.fallbackOrder || []),
-    i18n.defaultLocale || "vi",
-  ].filter((code, idx, arr) => code && arr.indexOf(code) === idx);
-
-  const { db, fs } = await getDb();
-  for (const code of tryOrder) {
-    const snap = await fs.getDoc(fs.doc(db, "items", itemId, "locales", code));
-    if (snap.exists()) {
-      const payload = {
-        ...snap.data(),
-        requestedLang: lang,
-        isFallback: code !== lang,
-      };
-      return writeCache(cacheKey, payload);
+    const { db, fs } = await getDb();
+    for (const code of tryOrder) {
+      const snap = await fs.getDoc(fs.doc(db, "items", itemId, "locales", code));
+      if (snap.exists()) {
+        return {
+          ...snap.data(),
+          requestedLang: lang,
+          isFallback: code !== lang,
+        };
+      }
     }
+    return null;
+  };
+
+  const cached = readCacheEntry(key);
+  if (cached) {
+    if (!cached.isFresh) revalidateInBackground(key, fetcher);
+    return cached.data;
   }
-  return null;
+  const fresh = await fetcher();
+  return fresh ? writeCache(key, fresh) : null;
 }
 
 export async function getSimulationLocale(simId, lang) {
-  const cacheKey = `sim_loc:${simId}:${lang}`;
-  const cached = readCache(cacheKey);
-  if (cached) return cached;
+  const key = `sim_loc:${simId}:${lang}`;
+  const fetcher = async () => {
+    const i18n = await getI18nConfig();
+    const tryOrder = [
+      lang,
+      ...(i18n.fallbackOrder || []),
+      i18n.defaultLocale || "vi",
+    ].filter((code, idx, arr) => code && arr.indexOf(code) === idx);
 
-  const i18n = await getI18nConfig();
-  const tryOrder = [
-    lang,
-    ...(i18n.fallbackOrder || []),
-    i18n.defaultLocale || "vi",
-  ].filter((code, idx, arr) => code && arr.indexOf(code) === idx);
+    const { db, fs } = await getDb();
+    const metaSnap = await fs.getDoc(fs.doc(db, "simulations", simId));
+    const meta = metaSnap.exists() ? metaSnap.data() : null;
 
-  const { db, fs } = await getDb();
-  const metaSnap = await fs.getDoc(fs.doc(db, "simulations", simId));
-  const meta = metaSnap.exists() ? metaSnap.data() : null;
-
-  for (const code of tryOrder) {
-    const snap = await fs.getDoc(fs.doc(db, "simulations", simId, "locales", code));
-    if (snap.exists()) {
-      const payload = {
-        id: simId,
-        period: meta?.period || "",
-        engine: meta?.engine || "svg-flow",
-        ...snap.data(),
-        requestedLang: lang,
-        isFallback: code !== lang,
-      };
-      return writeCache(cacheKey, payload);
+    for (const code of tryOrder) {
+      const snap = await fs.getDoc(fs.doc(db, "simulations", simId, "locales", code));
+      if (snap.exists()) {
+        return {
+          id: simId,
+          period: meta?.period || "",
+          engine: meta?.engine || "svg-flow",
+          ...snap.data(),
+          requestedLang: lang,
+          isFallback: code !== lang,
+        };
+      }
     }
+    return null;
+  };
+
+  const cached = readCacheEntry(key);
+  if (cached) {
+    if (!cached.isFresh) revalidateInBackground(key, fetcher);
+    return cached.data;
   }
-  return null;
+  const fresh = await fetcher();
+  return fresh ? writeCache(key, fresh) : null;
 }

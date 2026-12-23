@@ -1671,6 +1671,21 @@ body {
   font-size: 15px;
 }
 
+.cmdk-input:focus,
+.cmdk-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.cmdk-input::-webkit-search-cancel-button,
+.cmdk-input::-webkit-search-decoration,
+.cmdk-input::-webkit-search-results-button,
+.cmdk-input::-webkit-search-results-decoration {
+  display: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .cmdk-results {
   max-height: 55vh;
   overflow-y: auto;
