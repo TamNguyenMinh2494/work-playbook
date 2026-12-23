@@ -1,6 +1,6 @@
 import { signal } from "./signals.js";
 
-const VALID_TABS = new Set(["playbook", "toolkits", "blog", "labs"]);
+const VALID_TABS = new Set(["playbook", "toolkits", "blog", "labs", "atlas"]);
 
 /** @returns {import("./types.js").HubTab} */
 export function readHashTab() {

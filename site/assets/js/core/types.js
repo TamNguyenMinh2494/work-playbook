@@ -1,7 +1,7 @@
 /**
  * @typedef {"light" | "dark" | "system"} ThemeMode
  * @typedef {"vi" | "en" | string} LocaleCode
- * @typedef {"playbook" | "toolkits" | "blog" | "labs"} HubTab
+ * @typedef {"playbook" | "toolkits" | "blog" | "labs" | "atlas"} HubTab
  *
  * @typedef {Object} DomainRecord
  * @property {string} id

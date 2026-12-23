@@ -1,0 +1,5137 @@
+{
+  "schemaVersion": "1.1.0",
+  "collection": "atlas",
+  "philosophy": {
+    "vi": "Tập bản đồ mở về các chuyên ngành CNTT, tổ chức theo chiều sâu làm chủ thay vì giới hạn thời gian học đường. Mỗi nhánh nối thẳng về các trụ Fundamentals trường tồn, lớp Modern cập nhật và Lab tương tác.",
+    "en": "An open-ended map of IT specializations organized by depth of mastery rather than academic timelines. Each track connects back to enduring Fundamentals, living Modern practices, and interactive Labs."
+  },
+  "depthLevels": [
+    {
+      "id": "foundational",
+      "label": {
+        "vi": "Foundational — Nền tảng",
+        "en": "Foundational"
+      },
+      "description": {
+        "vi": "Hiểu cơ chế gốc, ngôn ngữ chung và ranh giới bài toán của chuyên ngành.",
+        "en": "Understand core mechanisms, shared vocabulary, and problem boundaries."
+      }
+    },
+    {
+      "id": "practitioner",
+      "label": {
+        "vi": "Practitioner — Thực hành",
+        "en": "Practitioner"
+      },
+      "description": {
+        "vi": "Tự thiết kế, triển khai, kiểm thử và xử lý sự cố trong bối cảnh thực tế.",
+        "en": "Design, build, test, and troubleshoot independently in real environments."
+      }
+    },
+    {
+      "id": "specialist",
+      "label": {
+        "vi": "Specialist / Architect — Chuyên sâu",
+        "en": "Specialist / Architect"
+      },
+      "description": {
+        "vi": "Làm chủ trade-off ở quy mô lớn, độ tin cậy, bảo mật, chi phí và chuẩn kỹ thuật liên đội.",
+        "en": "Master large-scale trade-offs across reliability, security, cost, and cross-team standards."
+      }
+    },
+    {
+      "id": "frontier",
+      "label": {
+        "vi": "Frontier — Mở rộng không giới hạn",
+        "en": "Frontier"
+      },
+      "description": {
+        "vi": "Vùng đất mở cho công nghệ mới, chuyên ngành con mới và bài toán liên ngành đang dịch chuyển.",
+        "en": "Open space for emerging technologies, new sub-tracks, and evolving cross-disciplinary problems."
+      }
+    }
+  ],
+  "certDecisionRule": {
+    "vi": "Chứng chỉ là tín hiệu kiểm chứng tùy chọn, không phải mục tiêu. Luôn đọc song song 'Thi khi nào' và 'Chưa nên thi khi nào' để tránh sưu tầm chứng chỉ hết hạn hoặc lệch hướng.",
+    "en": "Certifications are optional verification signals, not the end goal. Weigh 'takeWhen' against 'skipWhen' to avoid collecting expiring or misaligned credentials."
+  },
+  "specializations": [
+    {
+      "id": "atlas-software-engineering",
+      "slug": "software-engineering",
+      "title": {
+        "vi": "Kỹ thuật Phần mềm (Software Engineering)",
+        "en": "Software Engineering"
+      },
+      "summary": {
+        "vi": "Biến bài toán thực tế thành phần mềm dễ hiểu, dễ kiểm thử, dễ bảo trì và tiến hóa bền vững qua thời gian.",
+        "en": "Turn real-world problems into understandable, testable, maintainable software that evolves sustainably."
+      },
+      "coreProblem": {
+        "vi": "Kiểm soát độ phức tạp khi yêu cầu, quy mô đội ngũ và tuổi thọ hệ thống cùng tăng.",
+        "en": "Managing complexity as requirements, team size, and system lifespan grow."
+      },
+      "fundamentals": [
+        "fun-dsa",
+        "fun-oop-fp",
+        "fun-sdlc",
+        "fun-testing-pyramid",
+        "fun-version-control"
+      ],
+      "modern": [
+        "mod-ai-assisted-dev",
+        "mod-modular-monolith",
+        "mod-contract-testing"
+      ],
+      "labs": [
+        "lab-complexity-growth",
+        "lab-dependency-coupling"
+      ],
+      "relatedSpecializations": [
+        "atlas-frontend-experience",
+        "atlas-backend-distributed",
+        "atlas-quality-engineering",
+        "atlas-game-engineering",
+        "atlas-systems-programming"
+      ],
+      "extensionPoints": [
+        "Developer Experience (DevEx)",
+        "Internal Developer Portals",
+        "Compiler & Runtime Engineering"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Cấu trúc dữ liệu & giải thuật, tư duy hướng đối tượng/hàm, Git, gỡ lỗi có phương pháp, viết code sạch.",
+            "en": "Data structures & algorithms, OOP/FP thinking, Git, systematic debugging, clean code."
+          },
+          "evidence": [
+            "Xây dựng ứng dụng nhỏ hoàn chỉnh có test và lịch sử commit mạch lạc",
+            "Giải thích được độ phức tạp thời gian/bộ nhớ của lời giải"
+          ],
+          "certs": [
+            {
+              "name": "Oracle Certified Foundations Associate / Microsoft Foundations (C#)",
+              "issuer": "Oracle / Microsoft",
+              "takeWhen": "Cần khung tự học cú pháp và nền ngôn ngữ rõ ràng.",
+              "skipWhen": "Đã nắm vững ít nhất một ngôn ngữ qua đồ án thực tế — thời gian đó nên đầu tư vào DSA và kiến trúc.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Thiết kế module, design patterns, refactoring, CI/CD cơ bản, API contracts, review code.",
+            "en": "Modular design, design patterns, refactoring, basic CI/CD, API contracts, code review."
+          },
+          "evidence": [
+            "Tách module rõ ràng, kiểm thử tự động ổn định",
+            "Giảm nợ kỹ thuật đo được trong một codebase đang chạy"
+          ],
+          "certs": [
+            {
+              "name": "AWS Certified Developer – Associate",
+              "issuer": "AWS / Microsoft",
+              "takeWhen": "Làm việc trực tiếp với dịch vụ cloud và muốn chuẩn hóa cách triển khai ứng dụng.",
+              "skipWhen": "Môi trường công việc chưa đụng cloud hoặc bạn chưa tự tin với thiết kế ứng dụng lõi.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "issuer_status_checked_2026-12-23_but_reverify_before_publication",
+              "lastVerifiedAt": "2026-12-23",
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": [],
+              "editorialNote": "Azure AZ-204 retired 2026-07-31; removed from current recommendation list."
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Kiến trúc tiến hóa (Domain-Driven Design, Hexagonal), quản trị nợ kỹ thuật, RFC/ADR, chuẩn chất lượng liên đội.",
+            "en": "Evolutionary architecture (DDD, Hexagonal), tech debt governance, RFC/ADR, cross-team engineering standards."
+          },
+          "evidence": [
+            "Soạn ADR/RFC phân tích trade-off rõ ràng cho quyết định lớn",
+            "Dẫn dắt di trú kiến trúc không làm gián đoạn nghiệp vụ"
+          ],
+          "certs": [
+            {
+              "name": "AWS Certified Solutions Architect – Professional / iSAQB CPSA",
+              "issuer": "AWS / iSAQB",
+              "takeWhen": "Đã có kinh nghiệm thiết kế hệ thống nhiều năm và cần khung giao tiếp kiến trúc chuẩn.",
+              "skipWhen": "Chưa từng chịu trách nhiệm vận hành kiến trúc thật — chứng chỉ không thay thế trải nghiệm trade-off.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Kỹ thuật phần mềm tích hợp AI/Agent, kiểm chứng mã nguồn tự động, thiết kế hệ thống tự thích ứng.",
+            "en": "AI/agent-integrated software engineering, automated verification, adaptive system design."
+          },
+          "evidence": [
+            "Thiết kế quy trình review & eval cho mã do AI hỗ trợ sinh",
+            "Xây công cụ nội bộ nâng năng suất cả nhóm kỹ thuật"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-frontend-experience",
+      "slug": "frontend-experience",
+      "title": {
+        "vi": "Frontend & Trải nghiệm Giao diện (Frontend & UX Engineering)",
+        "en": "Frontend & Experience Engineering"
+      },
+      "summary": {
+        "vi": "Kết nối con người với hệ thống qua giao diện nhanh, trực quan, dễ tiếp cận và ổn định trên mọi thiết bị.",
+        "en": "Bridge humans and software through fast, intuitive, accessible, and reliable interfaces across devices."
+      },
+      "coreProblem": {
+        "vi": "Quản lý trạng thái bất đồng bộ, hiệu năng hiển thị và tính nhất quán của thiết kế ở quy mô lớn.",
+        "en": "Managing async UI state, rendering performance, and design consistency at scale."
+      },
+      "fundamentals": [
+        "fun-http-browser",
+        "fun-state-machines",
+        "fun-accessibility",
+        "fun-ui-layout-systems"
+      ],
+      "modern": [
+        "mod-signals-reactivity",
+        "mod-design-tokens",
+        "mod-core-web-vitals",
+        "mod-edge-rendering"
+      ],
+      "labs": [
+        "lab-state-transition",
+        "lab-render-budget"
+      ],
+      "relatedSpecializations": [
+        "atlas-software-engineering",
+        "atlas-product-delivery",
+        "atlas-quality-engineering",
+        "atlas-mobile-engineering",
+        "atlas-ux-ui-hci"
+      ],
+      "extensionPoints": [
+        "Design Systems Engineering",
+        "WebGL / Spatial UI",
+        "Local-First Web Apps"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "HTML ngữ nghĩa, CSS layout, JavaScript bất đồng bộ, DOM, HTTP và cách trình duyệt render.",
+            "en": "Semantic HTML, CSS layout, async JavaScript, DOM, HTTP, and browser rendering pipeline."
+          },
+          "evidence": [
+            "Giao diện responsive, chạy mượt bằng HTML/CSS/JS thuần, hỗ trợ bàn phím cơ bản"
+          ],
+          "certs": [
+            {
+              "name": "W3C / edX Frontend Accessibility Fundamentals",
+              "issuer": "W3C",
+              "takeWhen": "Muốn xây nền vững về khả năng tiếp cận (a11y) mà ít khóa học đại trà dạy kỹ.",
+              "skipWhen": "Chỉ cần chạy nhanh một prototype nội bộ chưa phục vụ người dùng cuối đa dạng.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Kiến trúc component, quản lý state, caching dữ liệu phía client, xử lý form/error, kiểm thử E2E.",
+            "en": "Component architecture, state management, client caching, form/error flows, E2E testing."
+          },
+          "evidence": [
+            "Ứng dụng đa màn hình ổn định, có xử lý loading/empty/error đầy đủ và test luồng chính"
+          ],
+          "certs": [
+            {
+              "name": "IAAP Certified Professional in Accessibility Core Competencies (CPACC)",
+              "issuer": "IAAP",
+              "takeWhen": "Làm sản phẩm enterprise, chính phủ, giáo dục hoặc tài chính cần tuân thủ chuẩn a11y.",
+              "skipWhen": "Đang ưu tiên củng cố JS/kiến trúc UI lõi.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Design System đa sản phẩm, tối ưu hiệu năng render sâu, micro-frontends, bảo mật phía client (CSP/XSS).",
+            "en": "Multi-product design systems, deep rendering optimization, micro-frontends, client security (CSP/XSS)."
+          },
+          "evidence": [
+            "Vận hành thư viện UI dùng chung nhiều team",
+            "Đo và cải thiện chỉ số tải/tương tác thật của người dùng"
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Local-first sync, WebAssembly, giao diện cộng tác thời gian thực, AI-native interaction patterns.",
+            "en": "Local-first sync, WebAssembly, real-time collaborative UIs, AI-native interaction patterns."
+          },
+          "evidence": [
+            "Thử nghiệm giao diện streaming/offline-first có đồng bộ xung đột mượt mà"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-backend-distributed",
+      "slug": "backend-distributed",
+      "title": {
+        "vi": "Backend & Hệ thống Phân tán (Backend & Distributed Systems)",
+        "en": "Backend & Distributed Systems"
+      },
+      "summary": {
+        "vi": "Thiết kế tầng dữ liệu, API và các dịch vụ phối hợp tin cậy giữa mạng không hoàn hảo và tải biến thiên.",
+        "en": "Design data layers, APIs, and services that coordinate reliably across imperfect networks and fluctuating load."
+      },
+      "coreProblem": {
+        "vi": "Đảm bảo tính nhất quán, hiệu năng và khả năng chịu lỗi khi nhiều tiến trình cùng đọc/ghi.",
+        "en": "Ensuring consistency, performance, and fault tolerance under concurrent read/write load."
+      },
+      "fundamentals": [
+        "fun-rpc-contracts",
+        "fun-idempotency",
+        "fun-transactions-acid",
+        "fun-indexing-caching",
+        "fun-concurrency"
+      ],
+      "modern": [
+        "mod-tool-calling-contracts",
+        "mod-event-driven",
+        "mod-distributed-tracing"
+      ],
+      "labs": [
+        "lab-timeout-retry",
+        "lab-cache-invalidation",
+        "lab-rate-limiter"
+      ],
+      "relatedSpecializations": [
+        "atlas-cloud-platform",
+        "atlas-data-engineering",
+        "atlas-cybersecurity",
+        "atlas-database-engineering",
+        "atlas-enterprise-systems"
+      ],
+      "extensionPoints": [
+        "High-Frequency / Low-Latency Systems",
+        "Storage Engine Internals",
+        "Consensus & Ledger Protocols"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "HTTP/REST, SQL, index, transaction cơ bản, xác thực/phân quyền, xử lý lỗi và logging.",
+            "en": "HTTP/REST, SQL, indexing, basic transactions, authn/authz, error handling and logging."
+          },
+          "evidence": [
+            "API có thiết kế dữ liệu chuẩn, validation chặt, pagination và migration rõ ràng"
+          ],
+          "certs": []
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Caching, message queue, idempotency, concurrency, rate limiting, tối ưu truy vấn và profiling.",
+            "en": "Caching, message queues, idempotency, concurrency, rate limiting, query tuning, profiling."
+          },
+          "evidence": [
+            "Xử lý retry/webhook an toàn không sinh dữ liệu trùng",
+            "Đo bottleneck bằng profiling và giải quyết tận gốc"
+          ],
+          "certs": [
+            {
+              "name": "AWS Certified Solutions Architect – Associate / Google Cloud Associate Cloud Engineer",
+              "issuer": "AWS / Google Cloud",
+              "takeWhen": "Cần hệ thống hóa kiến thức lưu trữ, mạng, queue và scaling trên nền tảng cloud.",
+              "skipWhen": "Chưa từng tự xử lý transaction, lock hay caching ở tầng ứng dụng.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Hệ thống phân tán (CAP/consistency models, consensus), sharding, multi-region, fault isolation.",
+            "en": "Distributed systems (consistency models, consensus), sharding, multi-region, fault isolation."
+          },
+          "evidence": [
+            "Thiết kế cơ chế chịu lỗi toàn vùng và kế hoạch khôi phục dữ liệu đã kiểm chứng bằng diễn tập"
+          ],
+          "certs": [
+            {
+              "name": "AWS Certified Database Engineer – Associate / Confluent Certified Developer for Apache Kafka",
+              "issuer": "AWS / Confluent",
+              "takeWhen": "Chuyên sâu vào hệ thống dữ liệu lớn hoặc kiến trúc event-streaming thực tế.",
+              "skipWhen": "Hệ thống hiện tại chỉ cần một relational DB tối ưu tốt.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "issuer_status_checked_2026-12-23_but_reverify_before_publication",
+              "lastVerifiedAt": "2026-12-23",
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": [],
+              "editorialNote": "AWS Database Specialty retired 2024-04; updated to Database Engineer – Associate. Confirm exact current exam details before publication."
+            }
+          ]
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Edge compute phân tán toàn cầu, serverless state, giao thức gọi công cụ cho hệ thống AI/Agent.",
+            "en": "Global edge compute, stateful serverless, tool-calling protocols for AI/agent backends."
+          },
+          "evidence": [
+            "Xây gateway kiểm soát schema, quota và audit log cho các luồng không tất định"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-cloud-platform",
+      "slug": "cloud-platform-sre",
+      "title": {
+        "vi": "Cloud, DevOps & Platform Engineering (SRE)",
+        "en": "Cloud, DevOps & Platform Engineering (SRE)"
+      },
+      "summary": {
+        "vi": "Xây dựng hạ tầng tự động hóa, quan sát được và đáng tin cậy để các đội sản phẩm giao hàng nhanh mà không sập.",
+        "en": "Build automated, observable, reliable platforms so product teams ship fast without breaking production."
+      },
+      "coreProblem": {
+        "vi": "Cân bằng giữa tốc độ thay đổi (velocity), độ tin cậy (reliability) và chi phí vận hành.",
+        "en": "Balancing change velocity, reliability, and operational cost."
+      },
+      "fundamentals": [
+        "fun-os-linux",
+        "fun-networking",
+        "fun-control-loops",
+        "fun-automation-iac"
+      ],
+      "modern": [
+        "mod-gitops",
+        "mod-distributed-tracing",
+        "mod-finops",
+        "mod-serverless-edge"
+      ],
+      "labs": [
+        "lab-timeout-retry",
+        "lab-error-budget"
+      ],
+      "relatedSpecializations": [
+        "atlas-network-systems",
+        "atlas-backend-distributed",
+        "atlas-cybersecurity",
+        "atlas-database-engineering",
+        "atlas-it-operations",
+        "atlas-it-governance-risk"
+      ],
+      "extensionPoints": [
+        "Green Computing / Efficiency Engineering",
+        "Internal Developer Platforms",
+        "Chaos Engineering"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Linux CLI, tiến trình, mạng cơ bản (DNS/HTTP/TLS), containerization, khái niệm cloud cốt lõi.",
+            "en": "Linux CLI, processes, core networking (DNS/HTTP/TLS), containers, core cloud concepts."
+          },
+          "evidence": [
+            "Đóng gói và triển khai dịch vụ ổn định qua container + pipeline CI/CD đơn giản"
+          ],
+          "certs": [
+            {
+              "name": "AWS Cloud Practitioner / Microsoft Azure AZ-900",
+              "issuer": "AWS / Microsoft",
+              "takeWhen": "Mới bước vào hệ sinh thái cloud và cần hiểu nhanh mô hình dịch vụ & chi phí.",
+              "skipWhen": "Đã triển khai ứng dụng thực tế trên cloud — nhảy thẳng lên mức Practitioner sẽ hiệu quả hơn.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Infrastructure as Code, orchestration (Kubernetes), logging/metrics/tracing, backup & rollback tự động.",
+            "en": "Infrastructure as Code, orchestration (Kubernetes), observability, automated backup and rollback."
+          },
+          "evidence": [
+            "Dựng lại toàn bộ môi trường từ mã nguồn IaC, có cảnh báo dựa trên triệu chứng người dùng"
+          ],
+          "certs": [
+            {
+              "name": "HashiCorp Terraform Associate (004) / Certified Kubernetes Application Developer (CKAD) / AWS Certified Solutions Architect – Associate",
+              "issuer": "HashiCorp / CNCF / AWS",
+              "takeWhen": "Đang vận hành hệ thống thực tế và muốn chuẩn hóa kỹ năng qua bài thi thực hành.",
+              "skipWhen": "Chưa từng chạm Linux hoặc debug container — học lý thuyết để thi chay rất nhanh quên.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "issuer_status_checked_2026-12-23_but_reverify_before_publication",
+              "lastVerifiedAt": "2026-12-23",
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": [],
+              "editorialNote": "Terraform Associate (004) is the reviewed current version; verify version and exam availability again before publication."
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "SLO/error budgets, quản trị sự cố (blameless postmortem), đa vùng (multi-region), tối ưu chi phí FinOps.",
+            "en": "SLO/error budgets, incident management, multi-region resilience, FinOps."
+          },
+          "evidence": [
+            "Thiết kế nền tảng tự phục vụ (golden path) giảm tải nhận thức cho nhiều đội dev"
+          ],
+          "certs": [
+            {
+              "name": "CKA / AWS DevOps Engineer – Professional / AWS SAP",
+              "issuer": "CNCF / AWS",
+              "takeWhen": "Vận hành cụm sản xuất quy mô lớn hoặc dẫn dắt kiến trúc hạ tầng toàn tổ chức.",
+              "skipWhen": "Chỉ làm ứng dụng nhỏ, dùng nền tảng quản lý sẵn (managed PaaS) đã dư sức.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Nền tảng suy luận AI (GPU scheduling, cost-aware routing), eBPF observability, hạ tầng tự phục hồi.",
+            "en": "AI inference platforms (GPU scheduling, cost-aware routing), eBPF observability, self-healing infrastructure."
+          },
+          "evidence": [
+            "Tối ưu độ trễ và chi phí phần cứng cho workload động hoặc AI"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-network-systems",
+      "slug": "network-systems",
+      "title": {
+        "vi": "Mạng & Hạ tầng Hệ thống (Network & Systems Infrastructure)",
+        "en": "Network & Systems Infrastructure"
+      },
+      "summary": {
+        "vi": "Đảm bảo luồng gói tin, hệ điều hành, định tuyến và phần cứng kết nối an toàn, ổn định và thông suốt.",
+        "en": "Keep packets, operating systems, routing, and hardware connected reliably, securely, and fast."
+      },
+      "coreProblem": {
+        "vi": "Vận chuyển dữ liệu với độ trễ thấp, khả năng dự phòng cao và kiểm soát ranh giới vật lý/logic.",
+        "en": "Moving data with low latency, high redundancy, and clear physical/logical boundaries."
+      },
+      "fundamentals": [
+        "fun-osi-tcpip",
+        "fun-routing-switching",
+        "fun-os-linux",
+        "fun-virtualization"
+      ],
+      "modern": [
+        "mod-sdn-overlay",
+        "mod-zero-trust-networking",
+        "mod-hybrid-mesh"
+      ],
+      "labs": [
+        "lab-packet-routing",
+        "lab-dns-resolution"
+      ],
+      "relatedSpecializations": [
+        "atlas-cloud-platform",
+        "atlas-cybersecurity",
+        "atlas-embedded-iot",
+        "atlas-systems-programming",
+        "atlas-it-operations"
+      ],
+      "extensionPoints": [
+        "Edge & Telecom Networking",
+        "Software-Defined Networking (SDN)",
+        "Hardware/Data Center Ops"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Mô hình OSI/TCP-IP, subnetting, DNS, DHCP, NAT, quản trị hệ điều hành Linux/Windows cơ bản.",
+            "en": "OSI/TCP-IP, subnetting, DNS, DHCP, NAT, basic Linux/Windows administration."
+          },
+          "evidence": [
+            "Thiết kế sơ đồ mạng nhỏ có phân tách subnet và chẩn đoán kết nối bằng tcpdump/traceroute"
+          ],
+          "certs": [
+            {
+              "name": "CompTIA Network+ / CompTIA A+",
+              "issuer": "CompTIA",
+              "takeWhen": "Bắt đầu từ số 0 và cần nền tảng mạng/phần cứng trung lập nhà cung cấp.",
+              "skipWhen": "Đã vững TCP/IP và hướng thẳng sang cloud hoặc Cisco doanh nghiệp.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "VLAN, routing động (OSPF), firewall, VPN, cân bằng tải, tự động hóa cấu hình mạng.",
+            "en": "VLANs, dynamic routing (OSPF), firewalls, VPN, load balancing, network automation."
+          },
+          "evidence": [
+            "Triển khai mạng phân đoạn an toàn kèm cấu hình dự phòng cơ bản"
+          ],
+          "certs": [
+            {
+              "name": "Cisco CCNA / Red Hat RHCSA",
+              "issuer": "Cisco / Red Hat",
+              "takeWhen": "Làm việc với hạ tầng doanh nghiệp, trung tâm dữ liệu hoặc đội vận hành mạng chuyên trách.",
+              "skipWhen": "Định hướng thuần phát triển sản phẩm web/app trên cloud managed.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "BGP, mạng lai đa chi nhánh (hybrid/SD-WAN), tối ưu thông lượng nhân Linux, khắc phục sự cố lớp thấp.",
+            "en": "BGP, hybrid/SD-WAN networks, Linux kernel tuning, low-level troubleshooting."
+          },
+          "evidence": [
+            "Thiết kế kiến trúc mạng cốt lõi chịu lỗi không có điểm chết đơn lẻ (SPOF)"
+          ],
+          "certs": [
+            {
+              "name": "Cisco CCNP / Red Hat RHCE",
+              "issuer": "Cisco / Red Hat",
+              "takeWhen": "Chịu trách nhiệm trực tiếp trên mạng quy mô lớn hoặc tự động hóa đội máy chủ hàng loạt.",
+              "skipWhen": "Chưa từng xử lý sự cố mạng/hệ thống production thực tế.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Mạng tốc độ siêu cao cho cụm AI (RDMA/RoCE), Zero-Trust mesh, tích hợp mạng vệ tinh/edge.",
+            "en": "Ultra-low-latency AI cluster fabrics, Zero-Trust mesh, edge and satellite networking."
+          },
+          "evidence": [
+            "Phân tích hiệu năng truyền tải ở tầng kernel hoặc fabric"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-cybersecurity",
+      "slug": "cybersecurity",
+      "title": {
+        "vi": "An ninh mạng & Bảo mật (Cybersecurity & Trust)",
+        "en": "Cybersecurity & Trust Engineering"
+      },
+      "summary": {
+        "vi": "Bảo vệ tính bí mật, toàn vẹn và sẵn sàng của hệ thống thông qua phòng thủ có chiều sâu và quản trị rủi ro.",
+        "en": "Protect confidentiality, integrity, and availability through defense-in-depth and risk management."
+      },
+      "coreProblem": {
+        "vi": "Giảm thiểu bề mặt tấn công và phát hiện sớm hành vi xâm nhập mà không làm tê liệt vận hành.",
+        "en": "Reducing attack surface and detecting intrusions early without paralyzing operations."
+      },
+      "fundamentals": [
+        "fun-networking",
+        "fun-cryptography",
+        "fun-access-control",
+        "fun-threat-modeling"
+      ],
+      "modern": [
+        "mod-zero-trust",
+        "mod-devsecops",
+        "mod-ai-security-guardrails"
+      ],
+      "labs": [
+        "lab-auth-boundary",
+        "lab-threat-surface"
+      ],
+      "relatedSpecializations": [
+        "atlas-network-systems",
+        "atlas-cloud-platform",
+        "atlas-backend-distributed",
+        "atlas-enterprise-systems",
+        "atlas-it-operations",
+        "atlas-it-governance-risk"
+      ],
+      "extensionPoints": [
+        "Cloud Security",
+        "AppSec & Supply-Chain Security",
+        "AI Safety & Red Teaming",
+        "GRC"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Mô hình CIA triad, mã hóa căn bản, xác thực/phân quyền, các lỗ hổng web & hệ thống phổ biến.",
+            "en": "CIA triad, core cryptography, authn/authz, common web and system vulnerabilities."
+          },
+          "evidence": [
+            "Lập mô hình mối đe dọa (threat model) cơ bản cho một ứng dụng web"
+          ],
+          "certs": [
+            {
+              "name": "CompTIA Security+ / ISC2 Certified in Cybersecurity (CC)",
+              "issuer": "CompTIA / ISC2",
+              "takeWhen": "Cần hệ thống hóa toàn bộ khái niệm an ninh mạng nền tảng và đáp ứng tiêu chuẩn tuyển dụng cơ bản.",
+              "skipWhen": "Chưa nắm vững TCP/IP, HTTP và hệ điều hành — học bảo mật khi chưa hiểu hệ thống vận hành dễ bị học vẹt.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Giám sát SIEM, phân tích log, ứng phó sự cố, kiểm thử xâm nhập (pentest) hoặc hardening CI/CD (AppSec).",
+            "en": "SIEM monitoring, log analysis, incident response, penetration testing, or AppSec in CI/CD."
+          },
+          "evidence": [
+            "Phát hiện và viết báo cáo tái hiện/khắc phục lỗ hổng thực tế trong môi trường lab hợp pháp"
+          ],
+          "certs": [
+            {
+              "name": "CompTIA CySA+ / OffSec OSCP / AWS Security – Specialty",
+              "issuer": "CompTIA / OffSec / AWS",
+              "takeWhen": "Đã xác định rõ nhánh phòng thủ (Blue Team), tấn công (Red Team) hoặc bảo mật Cloud.",
+              "skipWhen": "Ôm cùng lúc nhiều chứng chỉ trái nhánh khi chưa thực hành lab đều tay.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Kiến trúc Zero-Trust, quản trị rủi ro & tuân thủ (ISO/SOC2), bảo mật chuỗi cung ứng phần mềm.",
+            "en": "Zero-Trust architecture, governance/risk/compliance, software supply-chain security."
+          },
+          "evidence": [
+            "Thiết kế chương trình bảo mật tích hợp tự động vào vòng đời phát triển cho cả tổ chức"
+          ],
+          "certs": [
+            {
+              "name": "ISC2 CISSP",
+              "issuer": "ISC2",
+              "takeWhen": "Đã có nhiều năm kinh nghiệm thực tế và bước vào vai trò kiến trúc/quản trị an ninh.",
+              "skipWhen": "Mới bắt đầu nghề — nội dung thiên về quản trị chiến lược, không thay được kỹ năng kỹ thuật lõi.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Phòng chống prompt injection/rò rỉ dữ liệu AI, mật mã hậu lượng tử, tự động hóa ứng phó sự cố.",
+            "en": "Prompt injection defense, post-quantum cryptography, autonomous incident response."
+          },
+          "evidence": [
+            "Xây dựng guardrails và bài red-team định lượng cho hệ thống có LLM"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-data-engineering",
+      "slug": "data-engineering",
+      "title": {
+        "vi": "Kỹ thuật & Phân tích Dữ liệu (Data Engineering & Analytics)",
+        "en": "Data Engineering & Analytics"
+      },
+      "summary": {
+        "vi": "Thu thập, biến đổi, mô hình hóa và cung cấp dữ liệu sạch, đúng hạn, đáng tin cậy cho quyết định và AI.",
+        "en": "Ingest, transform, model, and serve clean, timely, trustworthy data for decisions and AI."
+      },
+      "coreProblem": {
+        "vi": "Giữ chất lượng, nguồn gốc (lineage) và tính nhất quán của dữ liệu khi khối lượng và số nguồn tăng nhanh.",
+        "en": "Preserving data quality, lineage, and consistency as volume and sources explode."
+      },
+      "fundamentals": [
+        "fun-sql-relational",
+        "fun-data-modeling",
+        "fun-indexing-caching",
+        "fun-statistics-core"
+      ],
+      "modern": [
+        "mod-lakehouse",
+        "mod-analytics-engineering",
+        "mod-data-contracts"
+      ],
+      "labs": [
+        "lab-query-plan",
+        "lab-pipeline-idempotency"
+      ],
+      "relatedSpecializations": [
+        "atlas-backend-distributed",
+        "atlas-ai-ml",
+        "atlas-product-delivery",
+        "atlas-database-engineering",
+        "atlas-data-science-bi",
+        "atlas-enterprise-systems"
+      ],
+      "extensionPoints": [
+        "Streaming Analytics",
+        "Data Governance & Privacy",
+        "Semantic Layers"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "SQL thành thạo, mô hình quan hệ, chuẩn hóa dữ liệu, thống kê mô tả, trực quan hóa trung thực.",
+            "en": "Fluent SQL, relational modeling, normalization, descriptive statistics, honest visualization."
+          },
+          "evidence": [
+            "Phân tích bộ dữ liệu thật và rút ra kết luận rõ giả định, giới hạn, độ tin cậy"
+          ],
+          "certs": [
+            {
+              "name": "Microsoft Azure DP-900 / Google Data Analytics",
+              "issuer": "Microsoft / Google",
+              "takeWhen": "Mới chuyển hướng sang dữ liệu và cần một lộ trình kiểm chứng khái niệm nền.",
+              "skipWhen": "Đã tự tin viết SQL phức tạp và xây báo cáo từ dữ liệu thô.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Pipeline ETL/ELT có tính idempotent, dimensional modeling (star schema), orchestration, kiểm tra chất lượng dữ liệu.",
+            "en": "Idempotent ETL/ELT pipelines, dimensional modeling, orchestration, data quality checks."
+          },
+          "evidence": [
+            "Vận hành pipeline nạp dữ liệu tăng dần (incremental) có cảnh báo lệch schema"
+          ],
+          "certs": [
+            {
+              "name": "Databricks Data Engineer Associate / AWS Data Engineer – Associate",
+              "issuer": "Databricks / AWS",
+              "takeWhen": "Làm việc trên hệ sinh thái lakehouse/cloud data hiện đại và cần chuẩn hóa vận hành.",
+              "skipWhen": "Chưa nắm vững mô hình dữ liệu và hiệu năng SQL cơ bản.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Kiến trúc Lakehouse/Streaming, quản trị dữ liệu (catalog, lineage, quyền riêng tư), tối ưu chi phí truy vấn.",
+            "en": "Lakehouse/streaming architecture, data governance (catalog, lineage, privacy), compute cost optimization."
+          },
+          "evidence": [
+            "Thiết kế data platform phục vụ đồng thời BI thời gian thực và huấn luyện ML"
+          ],
+          "certs": [
+            {
+              "name": "Databricks Data Engineer Professional / Google Professional Data Engineer",
+              "issuer": "Databricks / Google Cloud",
+              "takeWhen": "Thiết kế hệ thống dữ liệu quy mô lớn có yêu cầu SLA và bảo mật chặt.",
+              "skipWhen": "Nhu cầu tổ chức vẫn ở quy mô kho dữ liệu đơn giản.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Data contracts tự động, pipeline cho dữ liệu phi cấu trúc/multimodal, feature stores thời gian thực.",
+            "en": "Automated data contracts, multimodal/unstructured pipelines, real-time feature stores."
+          },
+          "evidence": [
+            "Xây chuỗi xử lý dữ liệu sạch phục vụ đánh giá và RAG ở quy mô sản xuất"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-ai-ml",
+      "slug": "ai-ml-engineering",
+      "title": {
+        "vi": "AI, Machine Learning & Trí tuệ Ứng dụng (AI/ML Engineering)",
+        "en": "AI, Machine Learning & Applied Intelligence"
+      },
+      "summary": {
+        "vi": "Xây dựng, đánh giá và vận hành các hệ thống học máy/mô hình ngôn ngữ mang tính xác suất một cách đáng tin cậy.",
+        "en": "Build, evaluate, and operate probabilistic machine learning and language-model systems reliably."
+      },
+      "coreProblem": {
+        "vi": "Kiểm soát độ bất định, ảo giác, độ trễ, chi phí suy luận và độ trôi dữ liệu (drift) ngoài thế giới thật.",
+        "en": "Controlling uncertainty, hallucinations, latency, inference cost, and drift in the real world."
+      },
+      "fundamentals": [
+        "fun-linear-algebra-prob",
+        "fun-indexing-caching",
+        "fun-control-loops",
+        "fun-verification"
+      ],
+      "modern": [
+        "mod-vector-rag",
+        "mod-llm-evals",
+        "mod-tool-calling-contracts",
+        "mod-mlops"
+      ],
+      "labs": [
+        "lab-rag-threshold",
+        "lab-eval-loop"
+      ],
+      "relatedSpecializations": [
+        "atlas-data-engineering",
+        "atlas-backend-distributed",
+        "atlas-cybersecurity",
+        "atlas-data-science-bi",
+        "atlas-robotics-automation"
+      ],
+      "extensionPoints": [
+        "Agentic Systems",
+        "Multimodal Models",
+        "Edge/On-Device AI",
+        "Research Engineering"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Xác suất/thống kê, đại số tuyến tính trực quan, Python dữ liệu, học có giám sát/không giám sát, overfitting.",
+            "en": "Probability/statistics, intuitive linear algebra, Python for data, supervised/unsupervised learning, overfitting."
+          },
+          "evidence": [
+            "Huấn luyện và đánh giá đúng cách một baseline đơn giản trước khi dùng mô hình phức tạp"
+          ],
+          "certs": [
+            {
+              "name": "Microsoft AI-901 / AWS Certified AI Practitioner",
+              "issuer": "Microsoft / AWS",
+              "takeWhen": "Cần bức tranh thuật ngữ chuẩn về dịch vụ và giới hạn của AI ứng dụng.",
+              "skipWhen": "Đã biết lập trình ML/AI — thay vào đó hãy tự xây bộ eval đo chất lượng thật.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "issuer_status_checked_2026-12-23_but_reverify_before_publication",
+              "lastVerifiedAt": "2026-12-23",
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": [],
+              "editorialNote": "Microsoft AI-900 retired 2026-06-30; AI-901 is the current replacement path noted in the review."
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Kỹ thuật đặc trưng, pipeline huấn luyện/suy luận, RAG, structured outputs, xây dựng bộ eval tự động.",
+            "en": "Feature engineering, training/inference pipelines, RAG, structured outputs, automated evals."
+          },
+          "evidence": [
+            "Ứng dụng AI có bộ test đánh giá định lượng, fallback an toàn và theo dõi chi phí/độ trễ"
+          ],
+          "certs": [
+            {
+              "name": "AWS Certified Machine Learning Engineer – Associate",
+              "issuer": "AWS / Microsoft",
+              "takeWhen": "Triển khai mô hình và ứng dụng AI vào sản xuất trên nền tảng cloud cụ thể.",
+              "skipWhen": "Chỉ dùng API bên thứ ba cho thử nghiệm nhỏ.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "issuer_status_checked_2026-12-23_but_reverify_before_publication",
+              "lastVerifiedAt": "2026-12-23",
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": [],
+              "editorialNote": "Azure AI-102 retired 2026-06-30; removed from current recommendation list."
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "MLOps/LLMOps quy mô lớn, tối ưu suy luận (quantization, batching, caching), fine-tuning có kiểm soát.",
+            "en": "Production MLOps/LLMOps, inference optimization, controlled fine-tuning."
+          },
+          "evidence": [
+            "Hệ thống suy luận ổn định có vòng lặp thu thập phản hồi để cải tiến liên tục"
+          ],
+          "certs": [
+            {
+              "name": "Google Professional Machine Learning Engineer",
+              "issuer": "AWS / Google Cloud",
+              "takeWhen": "Chịu trách nhiệm kiến trúc hệ thống ML/AI hoàn chỉnh từ dữ liệu tới giám sát drift.",
+              "skipWhen": "Chưa từng đưa mô hình nào ra phục vụ người dùng thật.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "issuer_status_checked_2026-12-23_but_reverify_before_publication",
+              "lastVerifiedAt": "2026-12-23",
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": [],
+              "editorialNote": "AWS Machine Learning – Specialty retired 2026-03-31; retained the current Google professional credential."
+            }
+          ]
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Multi-agent orchestration có kiểm chứng, suy luận trên thiết bị (on-device), mô hình đa phương thức thời gian thực.",
+            "en": "Verifiable multi-agent orchestration, on-device inference, real-time multimodal systems."
+          },
+          "evidence": [
+            "Xây benchmark thực tế cho bài toán chuyên ngành thay vì chạy theo điểm số bề mặt"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-quality-engineering",
+      "slug": "quality-engineering",
+      "title": {
+        "vi": "Kỹ thuật Chất lượng & Kiểm thử (Quality Engineering)",
+        "en": "Quality Engineering & Test Automation"
+      },
+      "summary": {
+        "vi": "Thiết kế vòng lặp phản hồi sớm để ngăn lỗi từ khâu ý tưởng đến vận hành, thay vì chỉ dò lỗi cuối dòng.",
+        "en": "Design early feedback loops to prevent defects from ideation to production rather than catching them at the end."
+      },
+      "coreProblem": {
+        "vi": "Phát hiện nhanh rủi ro lớn nhất với chi phí bảo trì bộ kiểm thử thấp nhất.",
+        "en": "Uncovering the highest risks fast with minimal test-maintenance burden."
+      },
+      "fundamentals": [
+        "fun-testing-pyramid",
+        "fun-verification",
+        "fun-control-loops",
+        "fun-edge-cases"
+      ],
+      "modern": [
+        "mod-contract-testing",
+        "mod-shift-left-ci",
+        "mod-llm-evals"
+      ],
+      "labs": [
+        "lab-feedback-latency",
+        "lab-fault-injection"
+      ],
+      "relatedSpecializations": [
+        "atlas-software-engineering",
+        "atlas-cloud-platform",
+        "atlas-product-delivery"
+      ],
+      "extensionPoints": [
+        "Performance & Load Engineering",
+        "Accessibility QA",
+        "AI Output Verification"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Thiết kế ca kiểm thử (biên, phân vùng tương đương), phân loại lỗi, tư duy thăm dò (exploratory testing).",
+            "en": "Test design (boundary, equivalence partitioning), bug triage, exploratory testing mindset."
+          },
+          "evidence": [
+            "Viết báo cáo lỗi tái hiện được ngay và phát hiện được trường hợp biên dễ bỏ sót"
+          ],
+          "certs": [
+            {
+              "name": "ISTQB Certified Tester Foundation Level (CTFL)",
+              "issuer": "ISTQB",
+              "takeWhen": "Cần ngôn ngữ chung và khung kiểm thử bài bản để làm việc trong đội ngũ chuẩn hóa.",
+              "skipWhen": "Đã nắm chắc kỹ thuật thiết kế test và muốn dồn thời gian học tự động hóa bằng code.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Tự động hóa API/E2E ổn định (ít flaky), test tích hợp trong CI, kiểm thử hiệu năng cơ bản.",
+            "en": "Stable API/E2E automation, CI integration, baseline performance testing."
+          },
+          "evidence": [
+            "Bộ test tự động chạy tin cậy mỗi pull request và báo đúng điểm gãy"
+          ],
+          "certs": [
+            {
+              "name": "ISTQB Test Automation Engineering / Agile Tester",
+              "issuer": "ISTQB",
+              "takeWhen": "Làm trong tổ chức yêu cầu chuẩn QA rõ ràng hoặc cần chuẩn hóa chiến lược test tự động.",
+              "skipWhen": "Cần chứng minh năng lực bằng một repo test tự động sạch — code thật luôn thuyết phục hơn.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Chiến lược chất lượng toàn tổ chức, contract testing, load/stress modeling, synthetic monitoring.",
+            "en": "Org-wide quality strategy, contract testing, load/stress modeling, synthetic monitoring."
+          },
+          "evidence": [
+            "Giảm thời gian hồi quy mà không hy sinh độ bao phủ các luồng doanh thu quan trọng"
+          ],
+          "certs": [
+            {
+              "name": "ISTQB Advanced Level (Test Manager / Technical Test Analyst)",
+              "issuer": "ISTQB",
+              "takeWhen": "Dẫn dắt đội QA nhiều dự án hoặc thiết kế khung chất lượng cho hệ thống trọng yếu.",
+              "skipWhen": "Chưa từng trực tiếp thiết kế chiến lược kiểm thử cho sản phẩm sống.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Kiểm thử hệ thống xác suất/AI (eval suites, drift detection), sinh test tự động có kiểm duyệt.",
+            "en": "Testing probabilistic/AI systems (eval suites, drift detection), curated auto-generated tests."
+          },
+          "evidence": [
+            "Thiết kế thang đo định lượng cho chất lượng câu trả lời/hành vi không tất định"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-product-delivery",
+      "slug": "product-ba-delivery",
+      "title": {
+        "vi": "Sản phẩm, Phân tích Nghiệp vụ & Vận hành Dự án (Product, BA & Delivery)",
+        "en": "Product, Business Analysis & Delivery"
+      },
+      "summary": {
+        "vi": "Xác định đúng bài toán đáng giải, dịch giữa ngôn ngữ kinh doanh và kỹ thuật, giữ nhịp chuyển giao có giá trị.",
+        "en": "Identify the right problems to solve, translate between business and engineering, and sustain valuable delivery."
+      },
+      "coreProblem": {
+        "vi": "Giảm rủi ro xây nhầm thứ không ai cần hoặc sa lầy vào phạm vi phình to.",
+        "en": "Reducing the risk of building the wrong thing or drowning in scope creep."
+      },
+      "fundamentals": [
+        "fun-requirements-scope",
+        "fun-wip-flow",
+        "fun-feedback-loops",
+        "fun-decision-metrics"
+      ],
+      "modern": [
+        "mod-continuous-discovery",
+        "mod-outcome-roadmaps",
+        "mod-ai-assisted-prototyping"
+      ],
+      "labs": [
+        "lab-wip-bottleneck",
+        "lab-tradeoff-matrix"
+      ],
+      "relatedSpecializations": [
+        "atlas-frontend-experience",
+        "atlas-quality-engineering",
+        "atlas-data-engineering",
+        "atlas-data-science-bi",
+        "atlas-ux-ui-hci",
+        "atlas-enterprise-systems",
+        "atlas-it-governance-risk"
+      ],
+      "extensionPoints": [
+        "Technical Program Management",
+        "Growth & Experimentation",
+        "Service Design"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Phân tích yêu cầu, viết user story/acceptance criteria rõ ràng, ưu tiên bài toán, quản trị dòng việc (flow/WIP).",
+            "en": "Requirements analysis, clear user stories/acceptance criteria, prioritization, flow/WIP basics."
+          },
+          "evidence": [
+            "Đặc tả một tính năng không mơ hồ, có tiêu chí nghiệm thu kiểm chứng được"
+          ],
+          "certs": [
+            {
+              "name": "PSM I (Scrum.org) / ECBA (IIBA)",
+              "issuer": "Scrum.org / IIBA",
+              "takeWhen": "Cần khung thuật ngữ chuẩn về Agile hoặc phân tích nghiệp vụ khi làm việc với nhiều bên.",
+              "skipWhen": "Nghĩ rằng có chứng chỉ là tự động biết dẫn dắt sản phẩm — kỹ năng phỏng vấn và tư duy hệ thống quan trọng hơn.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Khám phá người dùng liên tục, thiết kế thử nghiệm/A-B test, đọc chỉ số sản phẩm, điều phối rủi ro và phụ thuộc.",
+            "en": "Continuous discovery, experimentation/A-B testing, product metrics, risk and dependency coordination."
+          },
+          "evidence": [
+            "Chứng minh tác động đo được của một thay đổi sản phẩm dựa trên dữ liệu trước/sau"
+          ],
+          "certs": [
+            {
+              "name": "PSPO I / PMI-ACP / Google Project Management",
+              "issuer": "Scrum.org / PMI / Google",
+              "takeWhen": "Làm trong môi trường có quy trình chuẩn hóa cần chứng nhận năng lực điều phối.",
+              "skipWhen": "Đang làm ở đội nhỏ linh hoạt nơi kết quả thực chiến là thước đo duy nhất.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Chiến lược danh mục sản phẩm, mô hình kinh tế đơn vị (unit economics), điều phối chương trình đa đội.",
+            "en": "Portfolio strategy, unit economics, multi-team program governance."
+          },
+          "evidence": [
+            "Định hướng đánh đổi giữa doanh thu ngắn hạn, trải nghiệm và nền tảng kỹ thuật dài hạn"
+          ],
+          "certs": [
+            {
+              "name": "PMP / CBAP",
+              "issuer": "PMI / IIBA",
+              "takeWhen": "Quản lý dự án/chương trình phức tạp, ngân sách lớn hoặc khách hàng doanh nghiệp yêu cầu.",
+              "skipWhen": "Chưa từng chịu trách nhiệm end-to-end cho một sáng kiến hoặc sản phẩm thực.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Tạo prototype nhanh bằng AI, định nghĩa sản phẩm xác suất (probabilistic UX), đo giá trị của tự động hóa.",
+            "en": "Rapid AI-assisted prototyping, designing probabilistic UX, measuring automation ROI."
+          },
+          "evidence": [
+            "Rút ngắn vòng lặp từ giả thuyết tới bản thử nghiệm thật mà không bỏ qua kiểm chứng người dùng"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-mobile-engineering",
+      "slug": "mobile-engineering",
+      "title": {
+        "vi": "Kỹ thuật Di động (Mobile Engineering)",
+        "en": "Mobile Engineering"
+      },
+      "summary": {
+        "vi": "Xây dựng ứng dụng mượt, tiết kiệm pin, hoạt động tin cậy khi mạng chập chờn và tuân thủ chuẩn hệ sinh thái thiết bị.",
+        "en": "Build smooth, battery-conscious apps that work reliably on flaky networks and respect platform conventions."
+      },
+      "coreProblem": {
+        "vi": "Đảm bảo trải nghiệm phản hồi tức thì dưới giới hạn bộ nhớ, năng lượng, kết nối và quy định kho ứng dụng.",
+        "en": "Delivering responsive experiences under memory, battery, connectivity, and app-store constraints."
+      },
+      "fundamentals": [
+        "fun-state-machines",
+        "fun-offline-sync",
+        "fun-memory-lifecycle",
+        "fun-ui-layout-systems"
+      ],
+      "modern": [
+        "mod-declarative-mobile-ui",
+        "mod-cross-platform-bridges",
+        "mod-local-first-storage"
+      ],
+      "labs": [
+        "lab-offline-queue",
+        "lab-frame-budget"
+      ],
+      "relatedSpecializations": [
+        "atlas-frontend-experience",
+        "atlas-software-engineering",
+        "atlas-embedded-iot",
+        "atlas-ux-ui-hci"
+      ],
+      "extensionPoints": [
+        "Wearables & Watch OS",
+        "On-Device AI",
+        "Cross-Platform Core (KMP/Rust)"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Vòng đời ứng dụng, điều hướng, bố cục thích ứng, gọi API bất đồng bộ và lưu trữ cục bộ cơ bản.",
+            "en": "App lifecycle, navigation, adaptive layout, async networking, and basic local storage."
+          },
+          "evidence": [
+            "Ứng dụng nhỏ hoàn chỉnh xử lý tốt xoay màn hình, mất mạng và lưu trạng thái cục bộ"
+          ],
+          "certs": [
+            {
+              "name": "Apple App Development with Swift",
+              "issuer": "Google / Apple",
+              "takeWhen": "Muốn có khung thực hành bài bản theo đúng chuẩn nền tảng gốc (native).",
+              "skipWhen": "Đã tự phát hành ứng dụng thật lên kho ứng dụng — sản phẩm sống có giá trị hơn nhiều.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "issuer_status_checked_2026-12-23_but_reverify_before_publication",
+              "lastVerifiedAt": "2026-12-23",
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": [],
+              "editorialNote": "Google Associate Android Developer no longer accepts new registrations; removed from current recommendation list."
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Kiến trúc MVVM/MVI, offline-first caching, push notifications, quyền hệ thống, tối ưu khung hình & pin, kiểm thử UI.",
+            "en": "MVVM/MVI architecture, offline-first caching, push notifications, permissions, frame/battery tuning, UI testing."
+          },
+          "evidence": [
+            "Ứng dụng chạy ổn định khi offline, có hàng đợi đồng bộ lại và báo cáo crash rõ ràng"
+          ],
+          "certs": []
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Modularization quy mô lớn, release train/feature flags, bảo mật mobile (pinning/keychain), tối ưu dung lượng & cold start.",
+            "en": "Large-scale modularization, release trains/feature flags, mobile security, app-size and cold-start tuning."
+          },
+          "evidence": [
+            "Dẫn dắt kiến trúc chia sẻ giữa iOS/Android hoặc giảm rõ rệt crash rate & thời gian khởi động"
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Chạy mô hình AI ngay trên thiết bị (CoreML/LiteRT), đồng bộ cục bộ thời gian thực, mở rộng sang thiết bị đeo và XR.",
+            "en": "On-device AI inference (CoreML/LiteRT), real-time local-first sync, wearables and XR surfaces."
+          },
+          "evidence": [
+            "Đo đạc thực tế độ trễ, nhiệt độ và mức tiêu thụ pin của tính năng on-device"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-embedded-iot",
+      "slug": "embedded-iot",
+      "title": {
+        "vi": "Hệ thống Nhúng & IoT (Embedded & IoT Engineering)",
+        "en": "Embedded & IoT Engineering"
+      },
+      "summary": {
+        "vi": "Lập trình sát phần cứng để đọc cảm biến, điều khiển cơ cấu chấp hành và kết nối thiết bị vật lý đáng tin cậy.",
+        "en": "Program close to the metal to read sensors, drive actuators, and connect physical devices reliably."
+      },
+      "coreProblem": {
+        "vi": "Đảm bảo phản hồi đúng thời gian thực, an toàn điện/vật lý và tuổi thọ pin dưới tài nguyên cực hạn.",
+        "en": "Guaranteeing real-time behavior, physical safety, and power efficiency under tight hardware limits."
+      },
+      "fundamentals": [
+        "fun-computer-architecture",
+        "fun-memory-lifecycle",
+        "fun-interrupts-rtos",
+        "fun-serial-protocols"
+      ],
+      "modern": [
+        "mod-mqtt-iot-telemetry",
+        "mod-ota-firmware",
+        "mod-edge-tinyml"
+      ],
+      "labs": [
+        "lab-polling-vs-interrupt",
+        "lab-telemetry-backoff"
+      ],
+      "relatedSpecializations": [
+        "atlas-network-systems",
+        "atlas-cybersecurity",
+        "atlas-mobile-engineering",
+        "atlas-systems-programming",
+        "atlas-robotics-automation"
+      ],
+      "extensionPoints": [
+        "Robotics & Control Systems",
+        "Automotive / Industrial IoT",
+        "TinyML / Edge Inference"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "C/C++ nhúng (con trỏ, bit manipulation), kiến trúc vi điều khiển, GPIO, PWM, ADC và đọc datasheet.",
+            "en": "Embedded C/C++ (pointers, bitwise ops), MCU basics, GPIO, PWM, ADC, and reading datasheets."
+          },
+          "evidence": [
+            "Mạch nhỏ đọc cảm biến và điều khiển ngoại vi ổn định dựa trên thông số thật trong datasheet"
+          ],
+          "certs": []
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Giao thức UART/I2C/SPI/CAN, ngắt (ISR), RTOS (FreeRTOS/Zephyr), quản lý năng lượng và truyền dữ liệu MQTT/BLE.",
+            "en": "UART/I2C/SPI/CAN, interrupts (ISR), RTOS (FreeRTOS/Zephyr), power budgeting, and MQTT/BLE telemetry."
+          },
+          "evidence": [
+            "Firmware đa tác vụ không bị treo khi mất kết nối, kèm watchdog và cơ chế thử lại an toàn"
+          ],
+          "certs": [
+            {
+              "name": "Arm Accredited Engineer (AAE) / AWS Certified IoT (chuyên đề liên quan)",
+              "issuer": "Arm / Ecosystem",
+              "takeWhen": "Cần chuẩn hóa kiến trúc vi xử lý Arm hoặc kết nối thiết bị số lượng lớn lên cloud.",
+              "skipWhen": "Mới bắt đầu — một mạch thật chạy ổn định kèm log chẩn đoán giá trị hơn chứng chỉ lý thuyết.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Cập nhật firmware từ xa an toàn (OTA + rollback), Embedded Linux/Yocto, bảo mật phần cứng (secure boot), tiêu chuẩn công nghiệp.",
+            "en": "Safe OTA updates with rollback, Embedded Linux/Yocto, hardware security (secure boot), safety standards."
+          },
+          "evidence": [
+            "Quản lý vòng đời đội thiết bị ngoài hiện trường mà không làm 'brick' phần cứng khi cập nhật"
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "TinyML ngay trên vi điều khiển, Rust nhúng an toàn bộ nhớ, song sinh số (digital twins) và tự hành biên.",
+            "en": "TinyML on microcontrollers, memory-safe embedded Rust, digital twins, and edge autonomy."
+          },
+          "evidence": [
+            "Tối ưu mô hình phát hiện bất thường chạy trực tiếp trên thiết bị công suất thấp"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-game-engineering",
+      "slug": "game-engineering",
+      "title": {
+        "vi": "Kỹ thuật Game & Mô phỏng Thời gian thực (Game Engineering)",
+        "en": "Game & Real-Time Simulation Engineering"
+      },
+      "summary": {
+        "vi": "Tạo ra thế giới tương tác phản hồi mượt ở 60–120 khung hình/giây bằng mô phỏng vật lý, đồ họa và kiến trúc thời gian thực.",
+        "en": "Craft interactive worlds running smoothly at 60–120 FPS using physics simulation, graphics, and real-time architecture."
+      },
+      "coreProblem": {
+        "vi": "Giữ nhịp khung hình ổn định và cảm giác điều khiển chính xác trong ngân sách thời gian tính bằng mili-giây.",
+        "en": "Maintaining steady frame pacing and responsive feel within millisecond frame budgets."
+      },
+      "fundamentals": [
+        "fun-game-loop",
+        "fun-linear-algebra-prob",
+        "fun-memory-lifecycle",
+        "fun-concurrency"
+      ],
+      "modern": [
+        "mod-ecs-architecture",
+        "mod-realtime-netcode",
+        "mod-shader-pipelines"
+      ],
+      "labs": [
+        "lab-frame-budget",
+        "lab-fixed-timestep"
+      ],
+      "relatedSpecializations": [
+        "atlas-software-engineering",
+        "atlas-frontend-experience",
+        "atlas-backend-distributed",
+        "atlas-systems-programming"
+      ],
+      "extensionPoints": [
+        "Graphics & Shader Engineering",
+        "Multiplayer Netcode",
+        "Game Tools & Pipelines",
+        "XR / Spatial Simulation"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Foundational",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Vòng lặp game (fixed vs variable timestep), toán vector/ma trận, xử lý va chạm 2D/3D, quản lý tài nguyên cơ bản.",
+            "en": "Game loop (fixed vs variable timestep), vector/matrix math, 2D/3D collision, basic asset management."
+          },
+          "evidence": [
+            "Một bản game chơi được trọn vẹn từ đầu tới cuối với vòng lặp phản hồi rõ ràng"
+          ],
+          "certs": [
+            {
+              "name": "Unity Certified User / Associate Programmer",
+              "issuer": "Unity",
+              "takeWhen": "Mới làm quen engine và cần mốc kiểm chứng kỹ năng cơ bản có cấu trúc.",
+              "skipWhen": "Đã có portfolio demo chơi được — trong ngành game, playable demo luôn là bằng chứng mạnh nhất.",
+              "credentialType": "unclassified",
+              "examCode": null,
+              "officialUrl": null,
+              "status": "needs_official_verification",
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Practitioner",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Kiến trúc ECS/data-oriented cơ bản, shader, animation state machine, tối ưu CPU/GPU bằng profiler, công cụ biên tập nội bộ.",
+            "en": "ECS/data-oriented basics, shaders, animation state machines, CPU/GPU profiling, internal editor tools."
+          },
+          "evidence": [
+            "Tìm và gỡ bottleneck giúp giữ ổn định frame time trên thiết bị mục tiêu"
+          ],
+          "certs": []
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Specialist / Architect",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Engine architecture, đồng bộ mạng thời gian thực (prediction/rollback netcode), streaming thế giới lớn, render pipeline tùy biến.",
+            "en": "Engine architecture, real-time netcode (prediction/rollback), world streaming, custom render pipelines."
+          },
+          "evidence": [
+            "Xây hệ thống lõi ổn định cho dự án nhiều người chơi hoặc thế giới quy mô lớn"
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Frontier",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Sinh nội dung thủ tục kết hợp AI, mô phỏng vật lý tăng tốc GPU, ứng dụng công nghệ game sang đào tạo/công nghiệp (XR, Digital Twins).",
+            "en": "AI-assisted procedural generation, GPU-accelerated simulation, real-time engines in XR and digital twins."
+          },
+          "evidence": [
+            "Thử nghiệm pipeline mô phỏng thời gian thực hoặc công cụ sáng tạo rút ngắn chu kỳ sản xuất"
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-database-engineering",
+      "slug": "database-engineering",
+      "title": {
+        "vi": "Kỹ thuật Cơ sở dữ liệu & Quản trị dữ liệu",
+        "en": "Database Engineering & Administration"
+      },
+      "summary": {
+        "vi": "Thiết kế, triển khai, tối ưu và vận hành các hệ quản trị cơ sở dữ liệu cùng lớp lưu trữ dữ liệu cốt lõi.",
+        "en": "Design, implement, optimize, and operate database management systems and core data storage layers."
+      },
+      "coreProblem": {
+        "vi": "Đảm bảo dữ liệu nhất quán, an toàn, sẵn sàng và có hiệu năng phù hợp trong suốt vòng đời hệ thống.",
+        "en": "Keeping data consistent, secure, available, and performant throughout a system’s lifecycle."
+      },
+      "fundamentals": [
+        "fun-sql-relational",
+        "fun-transactions-acid",
+        "fun-indexing-caching",
+        "fun-data-modeling"
+      ],
+      "modern": [
+        "mod-managed-databases",
+        "mod-cloud-native-databases",
+        "mod-database-observability"
+      ],
+      "labs": [
+        "lab-query-plan",
+        "lab-replication-failover",
+        "lab-backup-restore"
+      ],
+      "relatedSpecializations": [
+        "atlas-backend-distributed",
+        "atlas-data-engineering",
+        "atlas-cloud-platform"
+      ],
+      "extensionPoints": [
+        "Database Reliability Engineering",
+        "Database Internals",
+        "Distributed SQL",
+        "Vector Databases"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Nền tảng",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Mô hình quan hệ, SQL, chuẩn hóa, khóa, transaction, index và nguyên lý backup/restore.",
+            "en": "Relational modeling, SQL, normalization, keys, transactions, indexes, and backup/restore principles."
+          },
+          "evidence": [
+            "Thiết kế schema cho một ứng dụng, viết truy vấn có join/aggregation và giải thích tính toàn vẹn dữ liệu."
+          ],
+          "certs": []
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Thực hành",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Quản trị PostgreSQL/MySQL/SQL Server hoặc nền tảng tương đương; query tuning, replication, backup, restore và phân quyền.",
+            "en": "Administer PostgreSQL/MySQL/SQL Server or equivalent; query tuning, replication, backup, restore, and access control."
+          },
+          "evidence": [
+            "Phân tích execution plan, khôi phục từ backup và diễn tập failover trong lab."
+          ],
+          "certs": [
+            {
+              "name": "Microsoft Certified: Azure Database Administrator Associate (DP-300)",
+              "issuer": "Microsoft",
+              "takeWhen": "Đang vận hành SQL Server/Azure SQL và cần chứng minh kỹ năng quản trị trên Azure.",
+              "skipWhen": "Không làm việc với hệ sinh thái Azure SQL hoặc chưa có kinh nghiệm quản trị DB.",
+              "credentialType": "role-based certification",
+              "status": "verify_before_recommendation",
+              "examCode": null,
+              "officialUrl": null,
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Chuyên sâu",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Thiết kế HA/DR, partitioning, sharding, capacity planning, bảo mật dữ liệu và kiểm soát chi phí ở quy mô lớn.",
+            "en": "Design HA/DR, partitioning, sharding, capacity planning, data security, and cost controls at scale."
+          },
+          "evidence": [
+            "Viết runbook HA/DR kèm RPO/RTO, kiểm thử tải và báo cáo trade-off kiến trúc."
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Mở rộng",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Database internals, distributed SQL, vector/hybrid search, HTAP và tối ưu lưu trữ cho workload chuyên biệt.",
+            "en": "Database internals, distributed SQL, vector/hybrid search, HTAP, and workload-specific storage optimization."
+          },
+          "evidence": [
+            "So sánh các mô hình lưu trữ bằng benchmark tái lập và phân tích giới hạn."
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-data-science-bi",
+      "slug": "data-science-bi-decision-analytics",
+      "title": {
+        "vi": "Khoa học Dữ liệu, BI & Phân tích Quyết định",
+        "en": "Data Science, BI & Decision Analytics"
+      },
+      "summary": {
+        "vi": "Biến dữ liệu thành hiểu biết, dự báo và khuyến nghị có thể kiểm chứng để hỗ trợ quyết định kinh doanh.",
+        "en": "Turn data into testable insights, forecasts, and recommendations that support business decisions."
+      },
+      "coreProblem": {
+        "vi": "Tránh kết luận sai do dữ liệu lệch, thiết kế phân tích yếu hoặc nhầm tương quan với quan hệ nhân quả.",
+        "en": "Avoiding false conclusions caused by biased data, weak analytical design, or confusing correlation with causation."
+      },
+      "fundamentals": [
+        "fun-statistics-core",
+        "fun-sql-relational",
+        "fun-data-modeling",
+        "fun-experiment-design"
+      ],
+      "modern": [
+        "mod-modern-bi-semantic-layer",
+        "mod-causal-inference",
+        "mod-analytics-engineering"
+      ],
+      "labs": [
+        "lab-dashboard-integrity",
+        "lab-ab-test-analysis",
+        "lab-model-baseline"
+      ],
+      "relatedSpecializations": [
+        "atlas-data-engineering",
+        "atlas-ai-ml",
+        "atlas-product-delivery"
+      ],
+      "extensionPoints": [
+        "Decision Intelligence",
+        "Causal Inference",
+        "Experimentation Platforms",
+        "Forecasting"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Nền tảng",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Thống kê mô tả, xác suất, SQL, trực quan hóa, tư duy giả thuyết và chất lượng dữ liệu.",
+            "en": "Descriptive statistics, probability, SQL, visualization, hypothesis thinking, and data quality."
+          },
+          "evidence": [
+            "Phân tích một bộ dữ liệu, trình bày giả định, giới hạn mẫu và mức độ bất định."
+          ],
+          "certs": []
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Thực hành",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Dashboard, KPI, cohort/funnel analysis, A/B testing, phân tích chuỗi thời gian và kể chuyện bằng dữ liệu.",
+            "en": "Dashboards, KPIs, cohort/funnel analysis, A/B testing, time-series analysis, and data storytelling."
+          },
+          "evidence": [
+            "Xây báo cáo có định nghĩa metric rõ ràng và đưa ra khuyến nghị có thể hành động."
+          ],
+          "certs": [
+            {
+              "name": "Microsoft Certified: Power BI Data Analyst Associate (PL-300)",
+              "issuer": "Microsoft",
+              "takeWhen": "Vai trò cần xây dựng mô hình dữ liệu và báo cáo Power BI.",
+              "skipWhen": "Tổ chức không dùng Power BI hoặc công việc thiên về data engineering.",
+              "credentialType": "role-based certification",
+              "status": "verify_before_recommendation",
+              "examCode": null,
+              "officialUrl": null,
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Chuyên sâu",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Thiết kế thí nghiệm, causal inference, dự báo, đo lường tác động và quản trị metric ở cấp tổ chức.",
+            "en": "Experiment design, causal inference, forecasting, impact measurement, and organization-wide metric governance."
+          },
+          "evidence": [
+            "Đánh giá một quyết định bằng thiết kế đo lường và phân tích độ nhạy."
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Mở rộng",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Decision intelligence, phân tích dữ liệu đa phương thức, mô hình nhân quả và hệ thống ra quyết định có con người giám sát.",
+            "en": "Decision intelligence, multimodal analytics, causal models, and human-supervised decision systems."
+          },
+          "evidence": [
+            "Xây nguyên mẫu decision-support có thể giải thích và kiểm tra sai lệch."
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-ux-ui-hci",
+      "slug": "ux-ui-hci",
+      "title": {
+        "vi": "Thiết kế UX/UI & Tương tác Người–Máy",
+        "en": "UX/UI Design & Human-Computer Interaction"
+      },
+      "summary": {
+        "vi": "Nghiên cứu nhu cầu, thiết kế luồng tương tác và đánh giá trải nghiệm để sản phẩm dễ hiểu, dễ dùng và bao trùm.",
+        "en": "Research needs, design interactions, and evaluate experiences so products are understandable, usable, and inclusive."
+      },
+      "coreProblem": {
+        "vi": "Dung hòa mục tiêu người dùng, khả năng công nghệ, mục tiêu sản phẩm và khả năng tiếp cận.",
+        "en": "Balancing user needs, technical feasibility, product goals, and accessibility."
+      },
+      "fundamentals": [
+        "fun-human-centered-design",
+        "fun-usability-research",
+        "fun-accessibility",
+        "fun-visual-design"
+      ],
+      "modern": [
+        "mod-design-systems",
+        "mod-inclusive-design",
+        "mod-ai-interaction-patterns"
+      ],
+      "labs": [
+        "lab-usability-test",
+        "lab-prototype-validation",
+        "lab-accessibility-audit"
+      ],
+      "relatedSpecializations": [
+        "atlas-frontend-experience",
+        "atlas-product-delivery",
+        "atlas-mobile-engineering"
+      ],
+      "extensionPoints": [
+        "Service Design",
+        "Interaction Design",
+        "Design Operations",
+        "Spatial UX"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Nền tảng",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Nguyên lý thị giác, typography, layout, affordance, usability, accessibility và phương pháp nghiên cứu người dùng.",
+            "en": "Visual principles, typography, layout, affordances, usability, accessibility, and user research methods."
+          },
+          "evidence": [
+            "Thực hiện usability test nhỏ và tổng hợp vấn đề dựa trên quan sát, không chỉ ý kiến chủ quan."
+          ],
+          "certs": []
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Thực hành",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Information architecture, user flows, wireframes, prototyping, design tools, design handoff và kiểm thử khả dụng.",
+            "en": "Information architecture, user flows, wireframes, prototyping, design tools, design handoff, and usability testing."
+          },
+          "evidence": [
+            "Thiết kế prototype có luồng hoàn chỉnh và ghi nhận kết quả kiểm thử với người dùng."
+          ],
+          "certs": []
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Chuyên sâu",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Design system, research strategy, service design, accessibility governance và đo lường trải nghiệm đa sản phẩm.",
+            "en": "Design systems, research strategy, service design, accessibility governance, and cross-product experience measurement."
+          },
+          "evidence": [
+            "Thiết lập design system và quy trình kiểm chứng trải nghiệm có thể mở rộng."
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Mở rộng",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Human-AI interaction, multimodal UX, spatial interfaces, adaptive interfaces và đánh giá trải nghiệm AI.",
+            "en": "Human-AI interaction, multimodal UX, spatial interfaces, adaptive interfaces, and AI experience evaluation."
+          },
+          "evidence": [
+            "Đánh giá prototype AI tương tác theo độ hữu ích, khả năng kiểm soát và mức độ tin cậy."
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-systems-programming",
+      "slug": "systems-programming-cs",
+      "title": {
+        "vi": "Lập trình Hệ thống & Khoa học Máy tính",
+        "en": "Systems Programming & Computer Science"
+      },
+      "summary": {
+        "vi": "Làm việc gần hệ điều hành, runtime, compiler, phần cứng và các giới hạn nền tảng của tính toán.",
+        "en": "Work close to operating systems, runtimes, compilers, hardware, and foundational limits of computation."
+      },
+      "coreProblem": {
+        "vi": "Tối ưu hiệu năng, tính đúng đắn và khả năng kiểm soát tài nguyên ở tầng thấp.",
+        "en": "Optimizing performance, correctness, and resource control at low levels."
+      },
+      "fundamentals": [
+        "fun-computer-architecture",
+        "fun-os-internals",
+        "fun-memory-models",
+        "fun-algorithms-complexity"
+      ],
+      "modern": [
+        "mod-rust-systems",
+        "mod-webassembly-runtime",
+        "mod-ebpf"
+      ],
+      "labs": [
+        "lab-memory-profiler",
+        "lab-thread-synchronization",
+        "lab-compiler-basics"
+      ],
+      "relatedSpecializations": [
+        "atlas-software-engineering",
+        "atlas-network-systems",
+        "atlas-embedded-iot",
+        "atlas-game-engineering",
+        "atlas-robotics-automation"
+      ],
+      "extensionPoints": [
+        "Compiler Engineering",
+        "Runtime Engineering",
+        "High-Performance Computing",
+        "Kernel Development"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Nền tảng",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "C/C++/Rust căn bản, con trỏ và bộ nhớ, cấu trúc dữ liệu, kiến trúc máy tính, process/thread và syscall.",
+            "en": "C/C++/Rust fundamentals, pointers and memory, data structures, computer architecture, processes/threads, and syscalls."
+          },
+          "evidence": [
+            "Viết chương trình nhỏ thao tác bộ nhớ hoặc đa luồng và giải thích vòng đời tài nguyên."
+          ],
+          "certs": []
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Thực hành",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Concurrency, synchronization, profiling, debugging native code, networking low-level và build toolchains.",
+            "en": "Concurrency, synchronization, profiling, native-code debugging, low-level networking, and build toolchains."
+          },
+          "evidence": [
+            "Phát hiện và sửa race condition hoặc memory leak bằng công cụ phù hợp."
+          ],
+          "certs": []
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Chuyên sâu",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Kernel, compiler/runtime, memory allocator, performance engineering và tối ưu cho kiến trúc phần cứng cụ thể.",
+            "en": "Kernel, compiler/runtime, memory allocators, performance engineering, and hardware-specific optimization."
+          },
+          "evidence": [
+            "Đóng góp một module hệ thống hoặc benchmark có kết quả tái lập."
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Mở rộng",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Heterogeneous computing, GPU runtimes, formal methods, unikernels và kiến trúc tính toán mới.",
+            "en": "Heterogeneous computing, GPU runtimes, formal methods, unikernels, and emerging compute architectures."
+          },
+          "evidence": [
+            "Đánh giá một kỹ thuật hệ thống mới bằng benchmark và phân tích giới hạn."
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-enterprise-systems",
+      "slug": "enterprise-systems-business-applications",
+      "title": {
+        "vi": "Hệ thống Doanh nghiệp & Ứng dụng Nghiệp vụ",
+        "en": "Enterprise Systems & Business Applications"
+      },
+      "summary": {
+        "vi": "Triển khai và tích hợp các nền tảng lõi như ERP, CRM, HRIS và hệ thống quy trình doanh nghiệp.",
+        "en": "Implement and integrate core platforms such as ERP, CRM, HRIS, and enterprise workflow systems."
+      },
+      "coreProblem": {
+        "vi": "Kết nối quy trình, dữ liệu và hệ thống nhiều phòng ban mà vẫn kiểm soát thay đổi và tính toàn vẹn nghiệp vụ.",
+        "en": "Connecting processes, data, and systems across departments while controlling change and business integrity."
+      },
+      "fundamentals": [
+        "fun-enterprise-processes",
+        "fun-data-integration",
+        "fun-identity-access",
+        "fun-solution-architecture"
+      ],
+      "modern": [
+        "mod-api-led-integration",
+        "mod-event-driven-enterprise",
+        "mod-low-code-governance"
+      ],
+      "labs": [
+        "lab-erp-process-mapping",
+        "lab-api-integration",
+        "lab-master-data-quality"
+      ],
+      "relatedSpecializations": [
+        "atlas-product-delivery",
+        "atlas-backend-distributed",
+        "atlas-data-engineering",
+        "atlas-cybersecurity"
+      ],
+      "extensionPoints": [
+        "SAP/ERP Architecture",
+        "CRM Architecture",
+        "Enterprise Integration",
+        "Business Process Automation"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Nền tảng",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Quy trình nghiệp vụ, dữ liệu chủ, vòng đời giao dịch, phân quyền và khái niệm ERP/CRM.",
+            "en": "Business processes, master data, transaction lifecycles, access control, and ERP/CRM concepts."
+          },
+          "evidence": [
+            "Vẽ quy trình nghiệp vụ và xác định dữ liệu, vai trò, điểm kiểm soát chính."
+          ],
+          "certs": []
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Thực hành",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Cấu hình module, workflow, báo cáo, API integration, migration và kiểm thử quy trình end-to-end.",
+            "en": "Module configuration, workflows, reporting, API integration, migration, and end-to-end process testing."
+          },
+          "evidence": [
+            "Tích hợp hai hệ thống và chứng minh luồng dữ liệu, lỗi, đối soát."
+          ],
+          "certs": [
+            {
+              "name": "SAP Certified Associate credentials (role/product-specific)",
+              "issuer": "SAP",
+              "takeWhen": "Đã chọn hệ sinh thái SAP và vai trò triển khai hoặc vận hành cụ thể.",
+              "skipWhen": "Chưa xác định module/sản phẩm SAP mục tiêu; danh mục chứng chỉ thay đổi theo phiên bản.",
+              "credentialType": "vendor certification family",
+              "status": "verify_exact_exam_before_recommendation",
+              "examCode": null,
+              "officialUrl": null,
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Chuyên sâu",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Thiết kế giải pháp đa module, quản trị master data, tích hợp đa hệ thống, phân quyền và quản trị thay đổi.",
+            "en": "Multi-module solution design, master data governance, cross-system integration, authorization, and change governance."
+          },
+          "evidence": [
+            "Xây solution blueprint, mapping dữ liệu và kế hoạch cutover/rollback."
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Mở rộng",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Composable enterprise, process mining, AI-assisted workflows và tích hợp hệ thống tự động có kiểm soát.",
+            "en": "Composable enterprise, process mining, AI-assisted workflows, and governed autonomous integration."
+          },
+          "evidence": [
+            "Thử nghiệm tự động hóa một quy trình với audit trail và cơ chế human approval."
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-robotics-automation",
+      "slug": "robotics-automation-autonomous-systems",
+      "title": {
+        "vi": "Robot học, Tự động hóa & Hệ thống Tự hành",
+        "en": "Robotics, Automation & Autonomous Systems"
+      },
+      "summary": {
+        "vi": "Kết hợp phần mềm, cảm biến, điều khiển và cơ cấu chấp hành để xây hệ thống tương tác với thế giới vật lý.",
+        "en": "Combine software, sensors, control, and actuators to build systems interacting with the physical world."
+      },
+      "coreProblem": {
+        "vi": "Đảm bảo hệ thống cảm nhận, lập kế hoạch và hành động an toàn trong môi trường biến động.",
+        "en": "Ensuring systems perceive, plan, and act safely in changing environments."
+      },
+      "fundamentals": [
+        "fun-control-theory",
+        "fun-linear-algebra-prob",
+        "fun-sensors-actuators",
+        "fun-real-time-systems"
+      ],
+      "modern": [
+        "mod-ros2",
+        "mod-edge-robotics-ai",
+        "mod-digital-twins"
+      ],
+      "labs": [
+        "lab-pid-controller",
+        "lab-sensor-fusion",
+        "lab-robot-simulation"
+      ],
+      "relatedSpecializations": [
+        "atlas-embedded-iot",
+        "atlas-ai-ml",
+        "atlas-systems-programming"
+      ],
+      "extensionPoints": [
+        "Autonomous Vehicles",
+        "Industrial Robotics",
+        "Computer Vision for Robotics",
+        "Human-Robot Interaction"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Nền tảng",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Đại số tuyến tính, động học, cảm biến, actuator, điều khiển cơ bản, lập trình nhúng và an toàn vật lý.",
+            "en": "Linear algebra, kinematics, sensors, actuators, basic control, embedded programming, and physical safety."
+          },
+          "evidence": [
+            "Mô phỏng một hệ điều khiển đơn giản và giải thích sai số/độ ổn định."
+          ],
+          "certs": []
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Thực hành",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "ROS 2, sensor fusion, localization, path planning, PLC/industrial automation hoặc robot simulation.",
+            "en": "ROS 2, sensor fusion, localization, path planning, PLC/industrial automation, or robot simulation."
+          },
+          "evidence": [
+            "Xây demo robot trong mô phỏng có perception, planning và kiểm thử tình huống lỗi."
+          ],
+          "certs": []
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Chuyên sâu",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Safety engineering, real-time constraints, distributed robotics, fleet management và xác minh hệ thống tự hành.",
+            "en": "Safety engineering, real-time constraints, distributed robotics, fleet management, and autonomous-system verification."
+          },
+          "evidence": [
+            "Thiết kế kiến trúc robot có safety case, fault handling và telemetry."
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Mở rộng",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "Embodied AI, foundation models for robotics, sim-to-real transfer và swarm autonomy.",
+            "en": "Embodied AI, foundation models for robotics, sim-to-real transfer, and swarm autonomy."
+          },
+          "evidence": [
+            "Đánh giá mô hình điều khiển trong mô phỏng và thực nghiệm có giới hạn an toàn."
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-it-operations",
+      "slug": "it-operations-service-management",
+      "title": {
+        "vi": "Vận hành CNTT & Quản lý Dịch vụ",
+        "en": "IT Operations & Service Management"
+      },
+      "summary": {
+        "vi": "Duy trì dịch vụ CNTT, thiết bị đầu cuối, tài khoản, hỗ trợ người dùng và quy trình vận hành tổ chức.",
+        "en": "Maintain IT services, endpoints, accounts, user support, and organizational operating processes."
+      },
+      "coreProblem": {
+        "vi": "Khôi phục dịch vụ nhanh, giảm sự cố lặp lại và cân bằng trải nghiệm người dùng với kiểm soát vận hành.",
+        "en": "Restoring services quickly, reducing recurring incidents, and balancing user experience with operational controls."
+      },
+      "fundamentals": [
+        "fun-os-linux",
+        "fun-os-windows",
+        "fun-networking",
+        "fun-it-service-management"
+      ],
+      "modern": [
+        "mod-itsm-automation",
+        "mod-endpoint-management",
+        "mod-observability-ops"
+      ],
+      "labs": [
+        "lab-incident-triage",
+        "lab-backup-restore",
+        "lab-endpoint-hardening"
+      ],
+      "relatedSpecializations": [
+        "atlas-network-systems",
+        "atlas-cloud-platform",
+        "atlas-cybersecurity"
+      ],
+      "extensionPoints": [
+        "IT Service Management",
+        "Endpoint Engineering",
+        "IT Asset Management",
+        "Workplace Technology"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Nền tảng",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Phần cứng, hệ điều hành, mạng cơ bản, identity, ticketing, backup và hỗ trợ người dùng.",
+            "en": "Hardware, operating systems, basic networking, identity, ticketing, backup, and user support."
+          },
+          "evidence": [
+            "Xử lý ticket phổ biến có ghi nhận nguyên nhân, bước xử lý và xác nhận người dùng."
+          ],
+          "certs": []
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Thực hành",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Quản trị endpoint, directory services, patching, monitoring, incident/problem/change management.",
+            "en": "Endpoint administration, directory services, patching, monitoring, and incident/problem/change management."
+          },
+          "evidence": [
+            "Xây runbook xử lý sự cố và tự động hóa một tác vụ vận hành lặp lại."
+          ],
+          "certs": [
+            {
+              "name": "ITIL Foundation (current version to be selected)",
+              "issuer": "PeopleCert",
+              "takeWhen": "Vai trò liên quan service desk, service management hoặc quản trị dịch vụ CNTT.",
+              "skipWhen": "Vai trò thuần engineering không chịu trách nhiệm quy trình dịch vụ; cần xác minh đúng phiên bản chứng chỉ.",
+              "credentialType": "professional certification",
+              "status": "verify_current_version_before_recommendation",
+              "examCode": null,
+              "officialUrl": null,
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Chuyên sâu",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Service reliability, capacity, continuity, vendor management, operational governance và tối ưu trải nghiệm dịch vụ.",
+            "en": "Service reliability, capacity, continuity, vendor management, operational governance, and service experience optimization."
+          },
+          "evidence": [
+            "Thiết kế service catalogue, SLA/SLO và báo cáo xu hướng sự cố."
+          ],
+          "certs": []
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Mở rộng",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "AIOps, self-healing operations, autonomous endpoint management và digital workplace automation.",
+            "en": "AIOps, self-healing operations, autonomous endpoint management, and digital workplace automation."
+          },
+          "evidence": [
+            "Thử nghiệm tự động phát hiện và khắc phục lỗi có audit, rollback và human override."
+          ],
+          "certs": []
+        }
+      ]
+    },
+    {
+      "id": "atlas-it-governance-risk",
+      "slug": "it-governance-risk-privacy-compliance",
+      "title": {
+        "vi": "Quản trị CNTT, Rủi ro, Quyền riêng tư & Tuân thủ",
+        "en": "IT Governance, Risk, Privacy & Compliance"
+      },
+      "summary": {
+        "vi": "Đảm bảo công nghệ được quản trị phù hợp với mục tiêu tổ chức, nghĩa vụ pháp lý, rủi ro và niềm tin.",
+        "en": "Ensure technology is governed in line with organizational goals, legal obligations, risk, and trust."
+      },
+      "coreProblem": {
+        "vi": "Chuyển yêu cầu pháp lý và rủi ro thành kiểm soát có thể vận hành, đo lường và kiểm toán.",
+        "en": "Turning legal and risk requirements into operational, measurable, and auditable controls."
+      },
+      "fundamentals": [
+        "fun-risk-management",
+        "fun-security-governance",
+        "fun-privacy-principles",
+        "fun-audit-controls"
+      ],
+      "modern": [
+        "mod-grc-platforms",
+        "mod-privacy-engineering",
+        "mod-ai-governance"
+      ],
+      "labs": [
+        "lab-risk-register",
+        "lab-control-mapping",
+        "lab-incident-evidence"
+      ],
+      "relatedSpecializations": [
+        "atlas-cybersecurity",
+        "atlas-product-delivery",
+        "atlas-cloud-platform"
+      ],
+      "extensionPoints": [
+        "Technology Risk",
+        "IT Audit",
+        "Privacy Engineering",
+        "AI Governance"
+      ],
+      "horizons": [
+        {
+          "level": "foundational",
+          "label": {
+            "vi": "Nền tảng",
+            "en": "Foundational"
+          },
+          "focus": {
+            "vi": "Nguyên lý quản trị, risk assessment, control, audit evidence, privacy principles và các khung phổ biến.",
+            "en": "Governance principles, risk assessment, controls, audit evidence, privacy principles, and common frameworks."
+          },
+          "evidence": [
+            "Lập risk register và ánh xạ rủi ro sang kiểm soát có chủ sở hữu."
+          ],
+          "certs": []
+        },
+        {
+          "level": "practitioner",
+          "label": {
+            "vi": "Thực hành",
+            "en": "Practitioner"
+          },
+          "focus": {
+            "vi": "Thực hiện control testing, vendor risk, policy lifecycle, privacy impact assessment và chuẩn bị audit.",
+            "en": "Control testing, vendor risk, policy lifecycle, privacy impact assessments, and audit preparation."
+          },
+          "evidence": [
+            "Tạo bộ bằng chứng kiểm soát và ghi nhận finding/remediation."
+          ],
+          "certs": [
+            {
+              "name": "ISACA Certified Information Systems Auditor (CISA)",
+              "issuer": "ISACA",
+              "takeWhen": "Công việc tập trung vào kiểm toán hệ thống thông tin và đáp ứng điều kiện kinh nghiệm của ISACA.",
+              "skipWhen": "Vai trò chủ yếu triển khai kỹ thuật, chưa làm audit hoặc chưa đáp ứng điều kiện chứng nhận.",
+              "credentialType": "professional certification",
+              "status": "verify_requirements_and_current_exam",
+              "examCode": null,
+              "officialUrl": null,
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "specialist",
+          "label": {
+            "vi": "Chuyên sâu",
+            "en": "Specialist / Architect"
+          },
+          "focus": {
+            "vi": "Thiết kế chương trình GRC, enterprise risk, privacy governance, regulatory mapping và quản trị rủi ro bên thứ ba.",
+            "en": "GRC programs, enterprise risk, privacy governance, regulatory mapping, and third-party risk management."
+          },
+          "evidence": [
+            "Xây control framework có metric, kiểm thử định kỳ và cơ chế xử lý ngoại lệ."
+          ],
+          "certs": [
+            {
+              "name": "ISACA Certified in Risk and Information Systems Control (CRISC)",
+              "issuer": "ISACA",
+              "takeWhen": "Đã làm quản trị rủi ro CNTT và cần chứng minh năng lực chuyên môn theo yêu cầu ISACA.",
+              "skipWhen": "Chưa trực tiếp làm risk identification, assessment, response hoặc monitoring.",
+              "credentialType": "professional certification",
+              "status": "verify_requirements_and_current_exam",
+              "examCode": null,
+              "officialUrl": null,
+              "lastVerifiedAt": null,
+              "validityPeriod": null,
+              "renewalPolicy": null,
+              "prerequisites": [],
+              "mappedCompetencies": [],
+              "alternatives": []
+            }
+          ]
+        },
+        {
+          "level": "frontier",
+          "label": {
+            "vi": "Mở rộng",
+            "en": "Frontier"
+          },
+          "focus": {
+            "vi": "AI governance, algorithmic accountability, continuous controls monitoring và privacy-enhancing technologies.",
+            "en": "AI governance, algorithmic accountability, continuous controls monitoring, and privacy-enhancing technologies."
+          },
+          "evidence": [
+            "Đánh giá rủi ro AI theo vòng đời và thiết kế bằng chứng giám sát liên tục."
+          ],
+          "certs": []
+        }
+      ]
+    }
+  ],
+  "revision": "Atlas Content v1.1 — expanded taxonomy and data governance draft",
+  "sharedFoundations": {
+    "description": {
+      "vi": "Các năng lực nền dùng chung. Đây là lớp kiến thức xuyên ngành, không phải một chuyên ngành nghề nghiệp độc lập.",
+      "en": "Cross-cutting foundations shared by multiple IT specializations; not standalone career tracks."
+    },
+    "domains": [
+      {
+        "id": "common-computer-science",
+        "title": {
+          "vi": "Khoa học máy tính",
+          "en": "Computer Science"
+        },
+        "topics": [
+          "data structures and algorithms",
+          "complexity analysis",
+          "discrete mathematics",
+          "computation models"
+        ]
+      },
+      {
+        "id": "common-programming",
+        "title": {
+          "vi": "Lập trình và tư duy giải quyết vấn đề",
+          "en": "Programming and Problem Solving"
+        },
+        "topics": [
+          "programming paradigms",
+          "language fundamentals",
+          "debugging",
+          "version control"
+        ]
+      },
+      {
+        "id": "common-operating-systems",
+        "title": {
+          "vi": "Hệ điều hành và kiến trúc máy tính",
+          "en": "Operating Systems and Computer Architecture"
+        },
+        "topics": [
+          "processes and threads",
+          "memory",
+          "filesystems",
+          "CPU and memory hierarchy"
+        ]
+      },
+      {
+        "id": "common-networking",
+        "title": {
+          "vi": "Mạng máy tính",
+          "en": "Computer Networking"
+        },
+        "topics": [
+          "TCP/IP",
+          "DNS and HTTP",
+          "routing",
+          "network security basics"
+        ]
+      },
+      {
+        "id": "common-data",
+        "title": {
+          "vi": "Dữ liệu và cơ sở dữ liệu",
+          "en": "Data and Databases"
+        },
+        "topics": [
+          "relational modeling",
+          "SQL",
+          "transactions",
+          "data structures and storage"
+        ]
+      },
+      {
+        "id": "common-mathematics",
+        "title": {
+          "vi": "Toán học và thống kê ứng dụng",
+          "en": "Applied Mathematics and Statistics"
+        },
+        "topics": [
+          "logic",
+          "linear algebra",
+          "probability",
+          "statistics"
+        ]
+      },
+      {
+        "id": "common-engineering",
+        "title": {
+          "vi": "Kỹ nghệ phần mềm",
+          "en": "Software Engineering"
+        },
+        "topics": [
+          "requirements",
+          "design",
+          "testing",
+          "maintenance",
+          "technical communication"
+        ]
+      },
+      {
+        "id": "common-security",
+        "title": {
+          "vi": "Bảo mật và quyền riêng tư",
+          "en": "Security and Privacy"
+        },
+        "topics": [
+          "identity and access",
+          "cryptography concepts",
+          "threat modeling",
+          "privacy by design"
+        ]
+      }
+    ]
+  },
+  "careerModel": {
+    "principle": {
+      "vi": "Vai trò nghề nghiệp là góc nhìn điều hướng; không đồng nhất với bốn mức độ làm chủ. Một vai trò có thể cần nhiều chuyên ngành và mỗi chuyên ngành có thể dẫn tới nhiều vai trò.",
+      "en": "Career roles are navigation lenses, not equivalents of mastery horizons. A role can span multiple specializations, and a specialization can lead to multiple roles."
+    },
+    "roleRecordFields": [
+      "id",
+      "title",
+      "summary",
+      "primarySpecializations",
+      "supportingSpecializations",
+      "competencies",
+      "typicalEvidence",
+      "optionalCertifications",
+      "marketContext"
+    ],
+    "roleFamilies": [
+      {
+        "id": "engineering",
+        "title": {
+          "vi": "Engineering & Architecture",
+          "en": "Engineering & Architecture"
+        },
+        "examples": [
+          "Software Engineer",
+          "Frontend Engineer",
+          "Backend Engineer",
+          "Mobile Engineer",
+          "Systems Engineer",
+          "Software Architect"
+        ]
+      },
+      {
+        "id": "infrastructure-operations",
+        "title": {
+          "vi": "Infrastructure & Operations",
+          "en": "Infrastructure & Operations"
+        },
+        "examples": [
+          "Network Engineer",
+          "Systems Administrator",
+          "Cloud Engineer",
+          "Platform Engineer",
+          "SRE",
+          "IT Operations Engineer"
+        ]
+      },
+      {
+        "id": "security-trust",
+        "title": {
+          "vi": "Security, Risk & Trust",
+          "en": "Security, Risk & Trust"
+        },
+        "examples": [
+          "Security Analyst",
+          "Security Engineer",
+          "Security Architect",
+          "GRC Analyst",
+          "IT Auditor",
+          "Privacy Engineer"
+        ]
+      },
+      {
+        "id": "data-ai",
+        "title": {
+          "vi": "Data & AI",
+          "en": "Data & AI"
+        },
+        "examples": [
+          "Data Analyst",
+          "BI Analyst",
+          "Data Engineer",
+          "Data Scientist",
+          "ML Engineer",
+          "AI Engineer"
+        ]
+      },
+      {
+        "id": "product-design-delivery",
+        "title": {
+          "vi": "Product, Design & Delivery",
+          "en": "Product, Design & Delivery"
+        },
+        "examples": [
+          "Business Analyst",
+          "Product Manager",
+          "UX Designer",
+          "Product Designer",
+          "Project/Delivery Manager"
+        ]
+      },
+      {
+        "id": "specialized-computing",
+        "title": {
+          "vi": "Specialized Computing",
+          "en": "Specialized Computing"
+        },
+        "examples": [
+          "Embedded Engineer",
+          "Robotics Engineer",
+          "Game Engineer",
+          "Compiler Engineer",
+          "Database Engineer"
+        ]
+      }
+    ]
+  },
+  "learningArchitecture": {
+    "layers": [
+      "domain-map",
+      "competency-map",
+      "prerequisite-graph",
+      "learning-paths",
+      "portfolio-evidence",
+      "industry-context"
+    ],
+    "guidance": {
+      "vi": "Không biến Atlas thành một checklist tuyến tính. Người học có thể đi vào từ vai trò, kỹ năng, bài toán thực tế hoặc chứng chỉ; hệ thống phải giải thích các tiên quyết và nhánh liên quan.",
+      "en": "Do not turn Atlas into a linear checklist. Learners may enter through roles, skills, real-world problems, or certifications; the system should explain prerequisites and adjacent paths."
+    }
+  },
+  "contentRegistries": {
+    "fundamentals": [
+      {
+        "id": "fun-access-control",
+        "title": {
+          "vi": "Access control",
+          "en": "Access control"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cybersecurity"
+        ]
+      },
+      {
+        "id": "fun-accessibility",
+        "title": {
+          "vi": "Accessibility",
+          "en": "Accessibility"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-frontend-experience",
+          "atlas-ux-ui-hci"
+        ]
+      },
+      {
+        "id": "fun-algorithms-complexity",
+        "title": {
+          "vi": "Algorithms complexity",
+          "en": "Algorithms complexity"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-systems-programming"
+        ]
+      },
+      {
+        "id": "fun-audit-controls",
+        "title": {
+          "vi": "Audit controls",
+          "en": "Audit controls"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-governance-risk"
+        ]
+      },
+      {
+        "id": "fun-automation-iac",
+        "title": {
+          "vi": "Automation iac",
+          "en": "Automation iac"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cloud-platform"
+        ]
+      },
+      {
+        "id": "fun-computer-architecture",
+        "title": {
+          "vi": "Computer architecture",
+          "en": "Computer architecture"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-embedded-iot",
+          "atlas-systems-programming"
+        ]
+      },
+      {
+        "id": "fun-concurrency",
+        "title": {
+          "vi": "Concurrency",
+          "en": "Concurrency"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed",
+          "atlas-game-engineering"
+        ]
+      },
+      {
+        "id": "fun-control-loops",
+        "title": {
+          "vi": "Control loops",
+          "en": "Control loops"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cloud-platform",
+          "atlas-ai-ml",
+          "atlas-quality-engineering"
+        ]
+      },
+      {
+        "id": "fun-control-theory",
+        "title": {
+          "vi": "Control theory",
+          "en": "Control theory"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-robotics-automation"
+        ]
+      },
+      {
+        "id": "fun-cryptography",
+        "title": {
+          "vi": "Cryptography",
+          "en": "Cryptography"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cybersecurity"
+        ]
+      },
+      {
+        "id": "fun-data-integration",
+        "title": {
+          "vi": "Data integration",
+          "en": "Data integration"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-enterprise-systems"
+        ]
+      },
+      {
+        "id": "fun-data-modeling",
+        "title": {
+          "vi": "Data modeling",
+          "en": "Data modeling"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-engineering",
+          "atlas-database-engineering",
+          "atlas-data-science-bi"
+        ]
+      },
+      {
+        "id": "fun-decision-metrics",
+        "title": {
+          "vi": "Decision metrics",
+          "en": "Decision metrics"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-product-delivery"
+        ]
+      },
+      {
+        "id": "fun-dsa",
+        "title": {
+          "vi": "Dsa",
+          "en": "Dsa"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-software-engineering"
+        ]
+      },
+      {
+        "id": "fun-edge-cases",
+        "title": {
+          "vi": "Edge cases",
+          "en": "Edge cases"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-quality-engineering"
+        ]
+      },
+      {
+        "id": "fun-enterprise-processes",
+        "title": {
+          "vi": "Enterprise processes",
+          "en": "Enterprise processes"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-enterprise-systems"
+        ]
+      },
+      {
+        "id": "fun-experiment-design",
+        "title": {
+          "vi": "Experiment design",
+          "en": "Experiment design"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-science-bi"
+        ]
+      },
+      {
+        "id": "fun-feedback-loops",
+        "title": {
+          "vi": "Feedback loops",
+          "en": "Feedback loops"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-product-delivery"
+        ]
+      },
+      {
+        "id": "fun-game-loop",
+        "title": {
+          "vi": "Game loop",
+          "en": "Game loop"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-game-engineering"
+        ]
+      },
+      {
+        "id": "fun-http-browser",
+        "title": {
+          "vi": "Http browser",
+          "en": "Http browser"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-frontend-experience"
+        ]
+      },
+      {
+        "id": "fun-human-centered-design",
+        "title": {
+          "vi": "Human centered design",
+          "en": "Human centered design"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ux-ui-hci"
+        ]
+      },
+      {
+        "id": "fun-idempotency",
+        "title": {
+          "vi": "Idempotency",
+          "en": "Idempotency"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed"
+        ]
+      },
+      {
+        "id": "fun-identity-access",
+        "title": {
+          "vi": "Identity access",
+          "en": "Identity access"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-enterprise-systems"
+        ]
+      },
+      {
+        "id": "fun-indexing-caching",
+        "title": {
+          "vi": "Indexing caching",
+          "en": "Indexing caching"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed",
+          "atlas-data-engineering",
+          "atlas-ai-ml",
+          "atlas-database-engineering"
+        ]
+      },
+      {
+        "id": "fun-interrupts-rtos",
+        "title": {
+          "vi": "Interrupts rtos",
+          "en": "Interrupts rtos"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-embedded-iot"
+        ]
+      },
+      {
+        "id": "fun-it-service-management",
+        "title": {
+          "vi": "It service management",
+          "en": "It service management"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-operations"
+        ]
+      },
+      {
+        "id": "fun-linear-algebra-prob",
+        "title": {
+          "vi": "Linear algebra prob",
+          "en": "Linear algebra prob"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ai-ml",
+          "atlas-game-engineering",
+          "atlas-robotics-automation"
+        ]
+      },
+      {
+        "id": "fun-memory-lifecycle",
+        "title": {
+          "vi": "Memory lifecycle",
+          "en": "Memory lifecycle"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-mobile-engineering",
+          "atlas-embedded-iot",
+          "atlas-game-engineering"
+        ]
+      },
+      {
+        "id": "fun-memory-models",
+        "title": {
+          "vi": "Memory models",
+          "en": "Memory models"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-systems-programming"
+        ]
+      },
+      {
+        "id": "fun-networking",
+        "title": {
+          "vi": "Networking",
+          "en": "Networking"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cloud-platform",
+          "atlas-cybersecurity",
+          "atlas-it-operations"
+        ]
+      },
+      {
+        "id": "fun-offline-sync",
+        "title": {
+          "vi": "Offline sync",
+          "en": "Offline sync"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-mobile-engineering"
+        ]
+      },
+      {
+        "id": "fun-oop-fp",
+        "title": {
+          "vi": "Oop fp",
+          "en": "Oop fp"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-software-engineering"
+        ]
+      },
+      {
+        "id": "fun-os-internals",
+        "title": {
+          "vi": "Os internals",
+          "en": "Os internals"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-systems-programming"
+        ]
+      },
+      {
+        "id": "fun-os-linux",
+        "title": {
+          "vi": "Os linux",
+          "en": "Os linux"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cloud-platform",
+          "atlas-network-systems",
+          "atlas-it-operations"
+        ]
+      },
+      {
+        "id": "fun-os-windows",
+        "title": {
+          "vi": "Os windows",
+          "en": "Os windows"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-operations"
+        ]
+      },
+      {
+        "id": "fun-osi-tcpip",
+        "title": {
+          "vi": "Osi tcpip",
+          "en": "Osi tcpip"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-network-systems"
+        ]
+      },
+      {
+        "id": "fun-privacy-principles",
+        "title": {
+          "vi": "Privacy principles",
+          "en": "Privacy principles"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-governance-risk"
+        ]
+      },
+      {
+        "id": "fun-real-time-systems",
+        "title": {
+          "vi": "Real time systems",
+          "en": "Real time systems"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-robotics-automation"
+        ]
+      },
+      {
+        "id": "fun-requirements-scope",
+        "title": {
+          "vi": "Requirements scope",
+          "en": "Requirements scope"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-product-delivery"
+        ]
+      },
+      {
+        "id": "fun-risk-management",
+        "title": {
+          "vi": "Risk management",
+          "en": "Risk management"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-governance-risk"
+        ]
+      },
+      {
+        "id": "fun-routing-switching",
+        "title": {
+          "vi": "Routing switching",
+          "en": "Routing switching"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-network-systems"
+        ]
+      },
+      {
+        "id": "fun-rpc-contracts",
+        "title": {
+          "vi": "Rpc contracts",
+          "en": "Rpc contracts"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed"
+        ]
+      },
+      {
+        "id": "fun-sdlc",
+        "title": {
+          "vi": "Sdlc",
+          "en": "Sdlc"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-software-engineering"
+        ]
+      },
+      {
+        "id": "fun-security-governance",
+        "title": {
+          "vi": "Security governance",
+          "en": "Security governance"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-governance-risk"
+        ]
+      },
+      {
+        "id": "fun-sensors-actuators",
+        "title": {
+          "vi": "Sensors actuators",
+          "en": "Sensors actuators"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-robotics-automation"
+        ]
+      },
+      {
+        "id": "fun-serial-protocols",
+        "title": {
+          "vi": "Serial protocols",
+          "en": "Serial protocols"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-embedded-iot"
+        ]
+      },
+      {
+        "id": "fun-solution-architecture",
+        "title": {
+          "vi": "Solution architecture",
+          "en": "Solution architecture"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-enterprise-systems"
+        ]
+      },
+      {
+        "id": "fun-sql-relational",
+        "title": {
+          "vi": "Sql relational",
+          "en": "Sql relational"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-engineering",
+          "atlas-database-engineering",
+          "atlas-data-science-bi"
+        ]
+      },
+      {
+        "id": "fun-state-machines",
+        "title": {
+          "vi": "State machines",
+          "en": "State machines"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-frontend-experience",
+          "atlas-mobile-engineering"
+        ]
+      },
+      {
+        "id": "fun-statistics-core",
+        "title": {
+          "vi": "Statistics core",
+          "en": "Statistics core"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-engineering",
+          "atlas-data-science-bi"
+        ]
+      },
+      {
+        "id": "fun-testing-pyramid",
+        "title": {
+          "vi": "Testing pyramid",
+          "en": "Testing pyramid"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-software-engineering",
+          "atlas-quality-engineering"
+        ]
+      },
+      {
+        "id": "fun-threat-modeling",
+        "title": {
+          "vi": "Threat modeling",
+          "en": "Threat modeling"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cybersecurity"
+        ]
+      },
+      {
+        "id": "fun-transactions-acid",
+        "title": {
+          "vi": "Transactions acid",
+          "en": "Transactions acid"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed",
+          "atlas-database-engineering"
+        ]
+      },
+      {
+        "id": "fun-ui-layout-systems",
+        "title": {
+          "vi": "Ui layout systems",
+          "en": "Ui layout systems"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-frontend-experience",
+          "atlas-mobile-engineering"
+        ]
+      },
+      {
+        "id": "fun-usability-research",
+        "title": {
+          "vi": "Usability research",
+          "en": "Usability research"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ux-ui-hci"
+        ]
+      },
+      {
+        "id": "fun-verification",
+        "title": {
+          "vi": "Verification",
+          "en": "Verification"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ai-ml",
+          "atlas-quality-engineering"
+        ]
+      },
+      {
+        "id": "fun-version-control",
+        "title": {
+          "vi": "Version control",
+          "en": "Version control"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-software-engineering"
+        ]
+      },
+      {
+        "id": "fun-virtualization",
+        "title": {
+          "vi": "Virtualization",
+          "en": "Virtualization"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-network-systems"
+        ]
+      },
+      {
+        "id": "fun-visual-design",
+        "title": {
+          "vi": "Visual design",
+          "en": "Visual design"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ux-ui-hci"
+        ]
+      },
+      {
+        "id": "fun-wip-flow",
+        "title": {
+          "vi": "Wip flow",
+          "en": "Wip flow"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-product-delivery"
+        ]
+      }
+    ],
+    "modern": [
+      {
+        "id": "mod-ai-assisted-dev",
+        "title": {
+          "vi": "Ai assisted dev",
+          "en": "Ai assisted dev"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-software-engineering"
+        ]
+      },
+      {
+        "id": "mod-ai-assisted-prototyping",
+        "title": {
+          "vi": "Ai assisted prototyping",
+          "en": "Ai assisted prototyping"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-product-delivery"
+        ]
+      },
+      {
+        "id": "mod-ai-governance",
+        "title": {
+          "vi": "Ai governance",
+          "en": "Ai governance"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-governance-risk"
+        ]
+      },
+      {
+        "id": "mod-ai-interaction-patterns",
+        "title": {
+          "vi": "Ai interaction patterns",
+          "en": "Ai interaction patterns"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ux-ui-hci"
+        ]
+      },
+      {
+        "id": "mod-ai-security-guardrails",
+        "title": {
+          "vi": "Ai security guardrails",
+          "en": "Ai security guardrails"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cybersecurity"
+        ]
+      },
+      {
+        "id": "mod-analytics-engineering",
+        "title": {
+          "vi": "Analytics engineering",
+          "en": "Analytics engineering"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-engineering",
+          "atlas-data-science-bi"
+        ]
+      },
+      {
+        "id": "mod-api-led-integration",
+        "title": {
+          "vi": "Api led integration",
+          "en": "Api led integration"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-enterprise-systems"
+        ]
+      },
+      {
+        "id": "mod-causal-inference",
+        "title": {
+          "vi": "Causal inference",
+          "en": "Causal inference"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-science-bi"
+        ]
+      },
+      {
+        "id": "mod-cloud-native-databases",
+        "title": {
+          "vi": "Cloud native databases",
+          "en": "Cloud native databases"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-database-engineering"
+        ]
+      },
+      {
+        "id": "mod-continuous-discovery",
+        "title": {
+          "vi": "Continuous discovery",
+          "en": "Continuous discovery"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-product-delivery"
+        ]
+      },
+      {
+        "id": "mod-contract-testing",
+        "title": {
+          "vi": "Contract testing",
+          "en": "Contract testing"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-software-engineering",
+          "atlas-quality-engineering"
+        ]
+      },
+      {
+        "id": "mod-core-web-vitals",
+        "title": {
+          "vi": "Core web vitals",
+          "en": "Core web vitals"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-frontend-experience"
+        ]
+      },
+      {
+        "id": "mod-cross-platform-bridges",
+        "title": {
+          "vi": "Cross platform bridges",
+          "en": "Cross platform bridges"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-mobile-engineering"
+        ]
+      },
+      {
+        "id": "mod-data-contracts",
+        "title": {
+          "vi": "Data contracts",
+          "en": "Data contracts"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-engineering"
+        ]
+      },
+      {
+        "id": "mod-database-observability",
+        "title": {
+          "vi": "Database observability",
+          "en": "Database observability"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-database-engineering"
+        ]
+      },
+      {
+        "id": "mod-declarative-mobile-ui",
+        "title": {
+          "vi": "Declarative mobile ui",
+          "en": "Declarative mobile ui"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-mobile-engineering"
+        ]
+      },
+      {
+        "id": "mod-design-systems",
+        "title": {
+          "vi": "Design systems",
+          "en": "Design systems"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ux-ui-hci"
+        ]
+      },
+      {
+        "id": "mod-design-tokens",
+        "title": {
+          "vi": "Design tokens",
+          "en": "Design tokens"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-frontend-experience"
+        ]
+      },
+      {
+        "id": "mod-devsecops",
+        "title": {
+          "vi": "Devsecops",
+          "en": "Devsecops"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cybersecurity"
+        ]
+      },
+      {
+        "id": "mod-digital-twins",
+        "title": {
+          "vi": "Digital twins",
+          "en": "Digital twins"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-robotics-automation"
+        ]
+      },
+      {
+        "id": "mod-distributed-tracing",
+        "title": {
+          "vi": "Distributed tracing",
+          "en": "Distributed tracing"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed",
+          "atlas-cloud-platform"
+        ]
+      },
+      {
+        "id": "mod-ebpf",
+        "title": {
+          "vi": "Ebpf",
+          "en": "Ebpf"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-systems-programming"
+        ]
+      },
+      {
+        "id": "mod-ecs-architecture",
+        "title": {
+          "vi": "Ecs architecture",
+          "en": "Ecs architecture"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-game-engineering"
+        ]
+      },
+      {
+        "id": "mod-edge-rendering",
+        "title": {
+          "vi": "Edge rendering",
+          "en": "Edge rendering"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-frontend-experience"
+        ]
+      },
+      {
+        "id": "mod-edge-robotics-ai",
+        "title": {
+          "vi": "Edge robotics ai",
+          "en": "Edge robotics ai"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-robotics-automation"
+        ]
+      },
+      {
+        "id": "mod-edge-tinyml",
+        "title": {
+          "vi": "Edge tinyml",
+          "en": "Edge tinyml"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-embedded-iot"
+        ]
+      },
+      {
+        "id": "mod-endpoint-management",
+        "title": {
+          "vi": "Endpoint management",
+          "en": "Endpoint management"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-operations"
+        ]
+      },
+      {
+        "id": "mod-event-driven",
+        "title": {
+          "vi": "Event driven",
+          "en": "Event driven"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed"
+        ]
+      },
+      {
+        "id": "mod-event-driven-enterprise",
+        "title": {
+          "vi": "Event driven enterprise",
+          "en": "Event driven enterprise"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-enterprise-systems"
+        ]
+      },
+      {
+        "id": "mod-finops",
+        "title": {
+          "vi": "Finops",
+          "en": "Finops"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cloud-platform"
+        ]
+      },
+      {
+        "id": "mod-gitops",
+        "title": {
+          "vi": "Gitops",
+          "en": "Gitops"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cloud-platform"
+        ]
+      },
+      {
+        "id": "mod-grc-platforms",
+        "title": {
+          "vi": "Grc platforms",
+          "en": "Grc platforms"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-governance-risk"
+        ]
+      },
+      {
+        "id": "mod-hybrid-mesh",
+        "title": {
+          "vi": "Hybrid mesh",
+          "en": "Hybrid mesh"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-network-systems"
+        ]
+      },
+      {
+        "id": "mod-inclusive-design",
+        "title": {
+          "vi": "Inclusive design",
+          "en": "Inclusive design"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ux-ui-hci"
+        ]
+      },
+      {
+        "id": "mod-itsm-automation",
+        "title": {
+          "vi": "Itsm automation",
+          "en": "Itsm automation"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-operations"
+        ]
+      },
+      {
+        "id": "mod-lakehouse",
+        "title": {
+          "vi": "Lakehouse",
+          "en": "Lakehouse"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-engineering"
+        ]
+      },
+      {
+        "id": "mod-llm-evals",
+        "title": {
+          "vi": "Llm evals",
+          "en": "Llm evals"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ai-ml",
+          "atlas-quality-engineering"
+        ]
+      },
+      {
+        "id": "mod-local-first-storage",
+        "title": {
+          "vi": "Local first storage",
+          "en": "Local first storage"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-mobile-engineering"
+        ]
+      },
+      {
+        "id": "mod-low-code-governance",
+        "title": {
+          "vi": "Low code governance",
+          "en": "Low code governance"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-enterprise-systems"
+        ]
+      },
+      {
+        "id": "mod-managed-databases",
+        "title": {
+          "vi": "Managed databases",
+          "en": "Managed databases"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-database-engineering"
+        ]
+      },
+      {
+        "id": "mod-mlops",
+        "title": {
+          "vi": "Mlops",
+          "en": "Mlops"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ai-ml"
+        ]
+      },
+      {
+        "id": "mod-modern-bi-semantic-layer",
+        "title": {
+          "vi": "Modern bi semantic layer",
+          "en": "Modern bi semantic layer"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-science-bi"
+        ]
+      },
+      {
+        "id": "mod-modular-monolith",
+        "title": {
+          "vi": "Modular monolith",
+          "en": "Modular monolith"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-software-engineering"
+        ]
+      },
+      {
+        "id": "mod-mqtt-iot-telemetry",
+        "title": {
+          "vi": "Mqtt iot telemetry",
+          "en": "Mqtt iot telemetry"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-embedded-iot"
+        ]
+      },
+      {
+        "id": "mod-observability-ops",
+        "title": {
+          "vi": "Observability ops",
+          "en": "Observability ops"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-operations"
+        ]
+      },
+      {
+        "id": "mod-ota-firmware",
+        "title": {
+          "vi": "Ota firmware",
+          "en": "Ota firmware"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-embedded-iot"
+        ]
+      },
+      {
+        "id": "mod-outcome-roadmaps",
+        "title": {
+          "vi": "Outcome roadmaps",
+          "en": "Outcome roadmaps"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-product-delivery"
+        ]
+      },
+      {
+        "id": "mod-privacy-engineering",
+        "title": {
+          "vi": "Privacy engineering",
+          "en": "Privacy engineering"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-governance-risk"
+        ]
+      },
+      {
+        "id": "mod-realtime-netcode",
+        "title": {
+          "vi": "Realtime netcode",
+          "en": "Realtime netcode"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-game-engineering"
+        ]
+      },
+      {
+        "id": "mod-ros2",
+        "title": {
+          "vi": "Ros2",
+          "en": "Ros2"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-robotics-automation"
+        ]
+      },
+      {
+        "id": "mod-rust-systems",
+        "title": {
+          "vi": "Rust systems",
+          "en": "Rust systems"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-systems-programming"
+        ]
+      },
+      {
+        "id": "mod-sdn-overlay",
+        "title": {
+          "vi": "Sdn overlay",
+          "en": "Sdn overlay"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-network-systems"
+        ]
+      },
+      {
+        "id": "mod-serverless-edge",
+        "title": {
+          "vi": "Serverless edge",
+          "en": "Serverless edge"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cloud-platform"
+        ]
+      },
+      {
+        "id": "mod-shader-pipelines",
+        "title": {
+          "vi": "Shader pipelines",
+          "en": "Shader pipelines"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-game-engineering"
+        ]
+      },
+      {
+        "id": "mod-shift-left-ci",
+        "title": {
+          "vi": "Shift left ci",
+          "en": "Shift left ci"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-quality-engineering"
+        ]
+      },
+      {
+        "id": "mod-signals-reactivity",
+        "title": {
+          "vi": "Signals reactivity",
+          "en": "Signals reactivity"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-frontend-experience"
+        ]
+      },
+      {
+        "id": "mod-tool-calling-contracts",
+        "title": {
+          "vi": "Tool calling contracts",
+          "en": "Tool calling contracts"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed",
+          "atlas-ai-ml"
+        ]
+      },
+      {
+        "id": "mod-vector-rag",
+        "title": {
+          "vi": "Vector rag",
+          "en": "Vector rag"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ai-ml"
+        ]
+      },
+      {
+        "id": "mod-webassembly-runtime",
+        "title": {
+          "vi": "Webassembly runtime",
+          "en": "Webassembly runtime"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-systems-programming"
+        ]
+      },
+      {
+        "id": "mod-zero-trust",
+        "title": {
+          "vi": "Zero trust",
+          "en": "Zero trust"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cybersecurity"
+        ]
+      },
+      {
+        "id": "mod-zero-trust-networking",
+        "title": {
+          "vi": "Zero trust networking",
+          "en": "Zero trust networking"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-network-systems"
+        ]
+      }
+    ],
+    "labs": [
+      {
+        "id": "lab-ab-test-analysis",
+        "title": {
+          "vi": "Ab test analysis",
+          "en": "Ab test analysis"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-science-bi"
+        ]
+      },
+      {
+        "id": "lab-accessibility-audit",
+        "title": {
+          "vi": "Accessibility audit",
+          "en": "Accessibility audit"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ux-ui-hci"
+        ]
+      },
+      {
+        "id": "lab-api-integration",
+        "title": {
+          "vi": "Api integration",
+          "en": "Api integration"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-enterprise-systems"
+        ]
+      },
+      {
+        "id": "lab-auth-boundary",
+        "title": {
+          "vi": "Auth boundary",
+          "en": "Auth boundary"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cybersecurity"
+        ]
+      },
+      {
+        "id": "lab-backup-restore",
+        "title": {
+          "vi": "Backup restore",
+          "en": "Backup restore"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-database-engineering",
+          "atlas-it-operations"
+        ]
+      },
+      {
+        "id": "lab-cache-invalidation",
+        "title": {
+          "vi": "Cache invalidation",
+          "en": "Cache invalidation"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed"
+        ]
+      },
+      {
+        "id": "lab-compiler-basics",
+        "title": {
+          "vi": "Compiler basics",
+          "en": "Compiler basics"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-systems-programming"
+        ]
+      },
+      {
+        "id": "lab-complexity-growth",
+        "title": {
+          "vi": "Complexity growth",
+          "en": "Complexity growth"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-software-engineering"
+        ]
+      },
+      {
+        "id": "lab-control-mapping",
+        "title": {
+          "vi": "Control mapping",
+          "en": "Control mapping"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-governance-risk"
+        ]
+      },
+      {
+        "id": "lab-dashboard-integrity",
+        "title": {
+          "vi": "Dashboard integrity",
+          "en": "Dashboard integrity"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-science-bi"
+        ]
+      },
+      {
+        "id": "lab-dependency-coupling",
+        "title": {
+          "vi": "Dependency coupling",
+          "en": "Dependency coupling"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-software-engineering"
+        ]
+      },
+      {
+        "id": "lab-dns-resolution",
+        "title": {
+          "vi": "Dns resolution",
+          "en": "Dns resolution"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-network-systems"
+        ]
+      },
+      {
+        "id": "lab-endpoint-hardening",
+        "title": {
+          "vi": "Endpoint hardening",
+          "en": "Endpoint hardening"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-operations"
+        ]
+      },
+      {
+        "id": "lab-erp-process-mapping",
+        "title": {
+          "vi": "Erp process mapping",
+          "en": "Erp process mapping"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-enterprise-systems"
+        ]
+      },
+      {
+        "id": "lab-error-budget",
+        "title": {
+          "vi": "Error budget",
+          "en": "Error budget"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cloud-platform"
+        ]
+      },
+      {
+        "id": "lab-eval-loop",
+        "title": {
+          "vi": "Eval loop",
+          "en": "Eval loop"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ai-ml"
+        ]
+      },
+      {
+        "id": "lab-fault-injection",
+        "title": {
+          "vi": "Fault injection",
+          "en": "Fault injection"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-quality-engineering"
+        ]
+      },
+      {
+        "id": "lab-feedback-latency",
+        "title": {
+          "vi": "Feedback latency",
+          "en": "Feedback latency"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-quality-engineering"
+        ]
+      },
+      {
+        "id": "lab-fixed-timestep",
+        "title": {
+          "vi": "Fixed timestep",
+          "en": "Fixed timestep"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-game-engineering"
+        ]
+      },
+      {
+        "id": "lab-frame-budget",
+        "title": {
+          "vi": "Frame budget",
+          "en": "Frame budget"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-mobile-engineering",
+          "atlas-game-engineering"
+        ]
+      },
+      {
+        "id": "lab-incident-evidence",
+        "title": {
+          "vi": "Incident evidence",
+          "en": "Incident evidence"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-governance-risk"
+        ]
+      },
+      {
+        "id": "lab-incident-triage",
+        "title": {
+          "vi": "Incident triage",
+          "en": "Incident triage"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-operations"
+        ]
+      },
+      {
+        "id": "lab-master-data-quality",
+        "title": {
+          "vi": "Master data quality",
+          "en": "Master data quality"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-enterprise-systems"
+        ]
+      },
+      {
+        "id": "lab-memory-profiler",
+        "title": {
+          "vi": "Memory profiler",
+          "en": "Memory profiler"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-systems-programming"
+        ]
+      },
+      {
+        "id": "lab-model-baseline",
+        "title": {
+          "vi": "Model baseline",
+          "en": "Model baseline"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-science-bi"
+        ]
+      },
+      {
+        "id": "lab-offline-queue",
+        "title": {
+          "vi": "Offline queue",
+          "en": "Offline queue"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-mobile-engineering"
+        ]
+      },
+      {
+        "id": "lab-packet-routing",
+        "title": {
+          "vi": "Packet routing",
+          "en": "Packet routing"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-network-systems"
+        ]
+      },
+      {
+        "id": "lab-pid-controller",
+        "title": {
+          "vi": "Pid controller",
+          "en": "Pid controller"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-robotics-automation"
+        ]
+      },
+      {
+        "id": "lab-pipeline-idempotency",
+        "title": {
+          "vi": "Pipeline idempotency",
+          "en": "Pipeline idempotency"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-engineering"
+        ]
+      },
+      {
+        "id": "lab-polling-vs-interrupt",
+        "title": {
+          "vi": "Polling vs interrupt",
+          "en": "Polling vs interrupt"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-embedded-iot"
+        ]
+      },
+      {
+        "id": "lab-prototype-validation",
+        "title": {
+          "vi": "Prototype validation",
+          "en": "Prototype validation"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ux-ui-hci"
+        ]
+      },
+      {
+        "id": "lab-query-plan",
+        "title": {
+          "vi": "Query plan",
+          "en": "Query plan"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-data-engineering",
+          "atlas-database-engineering"
+        ]
+      },
+      {
+        "id": "lab-rag-threshold",
+        "title": {
+          "vi": "Rag threshold",
+          "en": "Rag threshold"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ai-ml"
+        ]
+      },
+      {
+        "id": "lab-rate-limiter",
+        "title": {
+          "vi": "Rate limiter",
+          "en": "Rate limiter"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed"
+        ]
+      },
+      {
+        "id": "lab-render-budget",
+        "title": {
+          "vi": "Render budget",
+          "en": "Render budget"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-frontend-experience"
+        ]
+      },
+      {
+        "id": "lab-replication-failover",
+        "title": {
+          "vi": "Replication failover",
+          "en": "Replication failover"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-database-engineering"
+        ]
+      },
+      {
+        "id": "lab-risk-register",
+        "title": {
+          "vi": "Risk register",
+          "en": "Risk register"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-it-governance-risk"
+        ]
+      },
+      {
+        "id": "lab-robot-simulation",
+        "title": {
+          "vi": "Robot simulation",
+          "en": "Robot simulation"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-robotics-automation"
+        ]
+      },
+      {
+        "id": "lab-sensor-fusion",
+        "title": {
+          "vi": "Sensor fusion",
+          "en": "Sensor fusion"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-robotics-automation"
+        ]
+      },
+      {
+        "id": "lab-state-transition",
+        "title": {
+          "vi": "State transition",
+          "en": "State transition"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-frontend-experience"
+        ]
+      },
+      {
+        "id": "lab-telemetry-backoff",
+        "title": {
+          "vi": "Telemetry backoff",
+          "en": "Telemetry backoff"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-embedded-iot"
+        ]
+      },
+      {
+        "id": "lab-thread-synchronization",
+        "title": {
+          "vi": "Thread synchronization",
+          "en": "Thread synchronization"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-systems-programming"
+        ]
+      },
+      {
+        "id": "lab-threat-surface",
+        "title": {
+          "vi": "Threat surface",
+          "en": "Threat surface"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-cybersecurity"
+        ]
+      },
+      {
+        "id": "lab-timeout-retry",
+        "title": {
+          "vi": "Timeout retry",
+          "en": "Timeout retry"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-backend-distributed",
+          "atlas-cloud-platform"
+        ]
+      },
+      {
+        "id": "lab-tradeoff-matrix",
+        "title": {
+          "vi": "Tradeoff matrix",
+          "en": "Tradeoff matrix"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-product-delivery"
+        ]
+      },
+      {
+        "id": "lab-usability-test",
+        "title": {
+          "vi": "Usability test",
+          "en": "Usability test"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-ux-ui-hci"
+        ]
+      },
+      {
+        "id": "lab-wip-bottleneck",
+        "title": {
+          "vi": "Wip bottleneck",
+          "en": "Wip bottleneck"
+        },
+        "definitionStatus": "pending_editorial_definition",
+        "usedBy": [
+          "atlas-product-delivery"
+        ]
+      }
+    ]
+  },
+  "certificationGovernance": {
+    "asOf": "2026-12-23",
+    "rule": {
+      "vi": "Không hiển thị chứng chỉ như đang mở đăng ký hoặc còn hiệu lực nếu chưa kiểm tra trang chính thức của đơn vị cấp. Tên ghép nhiều chứng chỉ cần tách thành từng credential riêng trước khi xuất bản.",
+      "en": "Do not present a certification as currently available or valid unless checked against the issuer’s official page. Combined names must be split into individual credentials before publication."
+    },
+    "requiredFields": [
+      "name",
+      "issuer",
+      "credentialType",
+      "level",
+      "examCode",
+      "officialUrl",
+      "status",
+      "lastVerifiedAt",
+      "validityPeriod",
+      "renewalPolicy",
+      "prerequisites",
+      "takeWhen",
+      "skipWhen",
+      "mappedCompetencies",
+      "alternatives"
+    ],
+    "statusValues": [
+      "active",
+      "retiring",
+      "retired",
+      "beta",
+      "course_certificate",
+      "vendor_certification_family",
+      "needs_official_verification"
+    ],
+    "editorialNote": {
+      "vi": "Các chứng chỉ kế thừa từ bản gốc được giữ lại để không mất dữ liệu, nhưng mặc định đánh dấu cần xác minh. Các chứng chỉ mới được thêm cũng không được coi là đã xác minh chỉ vì có tên cụ thể.",
+      "en": "Inherited credentials are retained to avoid data loss but marked for verification. Newly added credentials are not considered verified merely because a name is specified."
+    },
+    "knownCorrectionsAsOf2026-12-23": [
+      {
+        "retired": "AWS Certified Database – Specialty",
+        "action": "replace with AWS Certified Database Engineer – Associate"
+      },
+      {
+        "retired": "AWS Certified Machine Learning – Specialty",
+        "action": "remove from active list; Google Professional ML Engineer retained as separate option"
+      },
+      {
+        "retired": "Microsoft AI-102",
+        "action": "remove from active list"
+      },
+      {
+        "retired": "Microsoft AZ-204",
+        "action": "remove from active list"
+      },
+      {
+        "retired": "Microsoft AI-900",
+        "action": "replace with Microsoft AI-901"
+      },
+      {
+        "retired": "Google Associate Android Developer",
+        "action": "remove from active list"
+      }
+    ]
+  },
+  "qualityChecks": {
+    "requiredSpecializationFields": [
+      "id",
+      "slug",
+      "title",
+      "summary",
+      "coreProblem",
+      "fundamentals",
+      "modern",
+      "labs",
+      "relatedSpecializations",
+      "extensionPoints",
+      "horizons"
+    ],
+    "requiredHorizons": [
+      "foundational",
+      "practitioner",
+      "specialist",
+      "frontier"
+    ],
+    "publicationBlockers": [
+      "unresolved registry definitions",
+      "broken specialization references",
+      "certifications without official source verification",
+      "ambiguous combined certification names"
+    ],
+    "editorialStatus": "draft_for_review"
+  }
+}

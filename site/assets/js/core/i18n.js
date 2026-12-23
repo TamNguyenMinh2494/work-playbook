@@ -9,6 +9,7 @@ export const UI_STRINGS = {
     tab_toolkits: "Toolkits",
     tab_blog: "Blog",
     tab_labs: "Labs",
+    tab_atlas: "Atlas",
     legacy_link: "Bản cũ",
     hero_sub:
       "Kiến thức nền tảng, bộ kỹ năng thực chiến, ghi chép và mô phỏng tương tác.",
@@ -47,6 +48,7 @@ export const UI_STRINGS = {
     cmdk_empty: "Không tìm thấy kết quả phù hợp.",
     cmdk_group_items: "Bài học & Tài liệu",
     cmdk_group_labs: "Phòng mô phỏng (Labs)",
+    cmdk_group_atlas: "Bản đồ Atlas",
     error_load: "Không tải được dữ liệu. Kiểm tra kết nối mạng rồi tải lại trang.",
   },
   en: {
@@ -54,6 +56,7 @@ export const UI_STRINGS = {
     tab_toolkits: "Toolkits",
     tab_blog: "Blog",
     tab_labs: "Labs",
+    tab_atlas: "Atlas",
     legacy_link: "Home",
     hero_sub:
       "Foundational knowledge, practical skill kits, notes, and interactive simulations.",
@@ -92,6 +95,7 @@ export const UI_STRINGS = {
     cmdk_empty: "No matching results found.",
     cmdk_group_items: "Lessons & Docs",
     cmdk_group_labs: "Interactive Labs",
+    cmdk_group_atlas: "Atlas Domains",
     error_load: "Could not load data. Check your connection and retry.",
   },
 };

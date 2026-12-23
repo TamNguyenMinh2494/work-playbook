@@ -11,6 +11,7 @@ import { getI18nConfig, getDomains, listItems } from "./firebase-client.js";
 import { renderCatalogFilters, renderCatalogGrid } from "./features/catalog/catalog.view.js";
 import { openReader, closeReader } from "./features/catalog/reader.modal.js";
 import { loadAndRenderLab, stopSimTimer, handleLabsAction, getActiveSimId } from "./features/labs/labs.view.js";
+import { mountAtlasView, loadAtlasData, getAtlasDomainsCache, focusAtlasDomain, closeAtlasOverlays } from "./features/atlas/atlas.view.js";
 
 const domainsSignal = signal([]);
 const itemsSignal = signal([]);
@@ -75,6 +76,11 @@ const cmdk = initCmdk({
   getItems: () => itemsSignal(),
   getDomains: () => domainsSignal(),
   onOpenItem: (id) => openReader(id, itemsSignal(), domainsSignal()),
+  getAtlasDomains: () => getAtlasDomainsCache(),
+  onOpenAtlasDomain: (specId) => {
+    navigateTab("atlas");
+    mountAtlasView(document.getElementById("atlas-view")).then(() => focusAtlasDomain(specId));
+  },
   onOpenLab: (simId) => {
     navigateTab("labs");
     loadAndRenderLab(simId);
@@ -109,8 +115,28 @@ effect(() => {
   const qsStrip = document.getElementById("quickstart-strip");
   const toolbar = document.getElementById("toolbar");
   const typeBox = document.getElementById("type-filters");
+  const heroSection = document.querySelector(".hub-hero");
   const contentView = document.getElementById("content-view");
   const labsView = document.getElementById("labs-view");
+  const atlasView = document.getElementById("atlas-view");
+
+  if (tab === "atlas") {
+    stopSimTimer();
+    document.body.classList.add("atlas-mode");
+    heroSection?.classList.add("is-hidden");
+    qsStrip?.classList.add("is-hidden");
+    toolbar?.classList.add("is-hidden");
+    typeBox?.classList.add("is-hidden");
+    contentView?.classList.add("is-hidden");
+    labsView?.classList.add("is-hidden");
+    atlasView?.classList.remove("is-hidden");
+    mountAtlasView(atlasView);
+    return;
+  }
+
+  document.body.classList.remove("atlas-mode");
+  heroSection?.classList.remove("is-hidden");
+  atlasView?.classList.add("is-hidden");
 
   if (tab === "labs") {
     qsStrip?.classList.add("is-hidden");
@@ -211,16 +237,20 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeReader();
+  if (e.key === "Escape") {
+    closeReader();
+    closeAtlasOverlays();
+  }
 });
 
 async function bootstrap() {
   const grid = document.getElementById("content-view");
-  if (grid && activeTabSignal() !== "labs") {
+  if (grid && activeTabSignal() !== "labs" && activeTabSignal() !== "atlas") {
     grid.innerHTML = `<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>`;
   }
   try {
     const [i18n, domains, items] = await Promise.all([getI18nConfig(), getDomains(), listItems()]);
+    loadAtlasData().catch(() => {});
     i18nConfigSignal.set(i18n);
     domainsSignal.set(domains);
     itemsSignal.set(items);
