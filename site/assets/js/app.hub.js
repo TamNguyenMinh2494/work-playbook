@@ -5,13 +5,14 @@ import { signal, effect } from "./core/signals.js";
 import { initTheme } from "./core/theme.js";
 import { initI18n, langSignal, i18nConfigSignal, t } from "./core/i18n.js";
 import { activeTabSignal, navigateTab, initHashRouter } from "./core/router.js";
+import { initTelemetry, trackEvent, measureAsync } from "./core/telemetry.js";
 import { mountAppHeader } from "./shared/header.js";
 import { initCmdk } from "./shared/cmdk.js";
 import { getI18nConfig, getDomains, listItems } from "./firebase-client.js";
 import { renderCatalogFilters, renderCatalogGrid } from "./features/catalog/catalog.view.js";
 import { openReader, closeReader } from "./features/catalog/reader.modal.js";
 import { loadAndRenderLab, stopSimTimer, handleLabsAction, getActiveSimId } from "./features/labs/labs.view.js";
-import { mountAtlasView, loadAtlasData, getAtlasDomainsCache, focusAtlasDomain, closeAtlasOverlays } from "./features/atlas/atlas.view.js";
+import { startPresenceAndStats } from "./features/stats/presence.js";
 
 const domainsSignal = signal([]);
 const itemsSignal = signal([]);
@@ -31,7 +32,6 @@ function setBanner(msg = "", isError = false) {
   el.classList.toggle("is-error", isError);
   el.classList.remove("is-hidden");
 }
-
 
 const QS_ROLES = [
   { id: "ba", label: { vi: "BA / PM", en: "BA / PM" }, tab: "playbook", domain: "project-management", type: "all" },
@@ -71,17 +71,17 @@ function renderQuickStartStrip(lang, items) {
 initTheme();
 initI18n();
 initHashRouter();
+initTelemetry();
 
 const cmdk = initCmdk({
   getItems: () => itemsSignal(),
   getDomains: () => domainsSignal(),
-  onOpenItem: (id) => openReader(id, itemsSignal(), domainsSignal()),
-  getAtlasDomains: () => getAtlasDomainsCache(),
-  onOpenAtlasDomain: (specId) => {
-    navigateTab("atlas");
-    mountAtlasView(document.getElementById("atlas-view")).then(() => focusAtlasDomain(specId));
+  onOpenItem: (id) => {
+    trackEvent("reader_open", { item_id: id, source: "cmdk" });
+    openReader(id, itemsSignal(), domainsSignal());
   },
   onOpenLab: (simId) => {
+    trackEvent("lab_open", { sim_id: simId, source: "cmdk" });
     navigateTab("labs");
     loadAndRenderLab(simId);
   },
@@ -92,6 +92,7 @@ mountAppHeader({
   mode: "hub",
   activeTabSignal,
   onTabSelect: (tab) => {
+    trackEvent("tab_switch", { tab });
     typeFilterSignal.set("all");
     navigateTab(tab);
   },
@@ -115,28 +116,8 @@ effect(() => {
   const qsStrip = document.getElementById("quickstart-strip");
   const toolbar = document.getElementById("toolbar");
   const typeBox = document.getElementById("type-filters");
-  const heroSection = document.querySelector(".hub-hero");
   const contentView = document.getElementById("content-view");
   const labsView = document.getElementById("labs-view");
-  const atlasView = document.getElementById("atlas-view");
-
-  if (tab === "atlas") {
-    stopSimTimer();
-    document.body.classList.add("atlas-mode");
-    heroSection?.classList.add("is-hidden");
-    qsStrip?.classList.add("is-hidden");
-    toolbar?.classList.add("is-hidden");
-    typeBox?.classList.add("is-hidden");
-    contentView?.classList.add("is-hidden");
-    labsView?.classList.add("is-hidden");
-    atlasView?.classList.remove("is-hidden");
-    mountAtlasView(atlasView);
-    return;
-  }
-
-  document.body.classList.remove("atlas-mode");
-  heroSection?.classList.remove("is-hidden");
-  atlasView?.classList.add("is-hidden");
 
   if (tab === "labs") {
     qsStrip?.classList.add("is-hidden");
@@ -175,12 +156,16 @@ document.addEventListener("click", (e) => {
       const parts = href.replace(/\/index\.md$/, "").replace(/\.md$/, "").split("/");
       const slug = parts[parts.length - 1];
       const target = itemsSignal().find((x) => x.slug === slug);
-      if (target) openReader(target.id, itemsSignal(), domainsSignal());
+      if (target) {
+        trackEvent("reader_open", { item_id: target.id, source: "internal_link" });
+        openReader(target.id, itemsSignal(), domainsSignal());
+      }
       return;
     }
   }
   const qsOpen = e.target.closest("[data-qs-open]");
   if (qsOpen) {
+    trackEvent("reader_open", { item_id: qsOpen.dataset.qsOpen, source: "quickstart" });
     openReader(qsOpen.dataset.qsOpen, itemsSignal(), domainsSignal());
     return;
   }
@@ -209,15 +194,21 @@ document.addEventListener("click", (e) => {
   }
   const openCard = e.target.closest("[data-open-item]");
   if (openCard) {
+    trackEvent("reader_open", { item_id: openCard.dataset.openItem, source: "card" });
     openReader(openCard.dataset.openItem, itemsSignal(), domainsSignal());
     return;
   }
   const jumpSim = e.target.closest("[data-jump-sim]");
   if (jumpSim) {
+    trackEvent("lab_open", { sim_id: jumpSim.dataset.jumpSim, source: "reader" });
     closeReader();
     navigateTab("labs");
     loadAndRenderLab(jumpSim.dataset.jumpSim);
     return;
+  }
+  const selectSim = e.target.closest("[data-select-sim]");
+  if (selectSim) {
+    trackEvent("lab_open", { sim_id: selectSim.dataset.selectSim, source: "sidebar" });
   }
   if (handleLabsAction(e)) return;
 
@@ -237,24 +228,23 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    closeReader();
-    closeAtlasOverlays();
-  }
+  if (e.key === "Escape") closeReader();
 });
 
 async function bootstrap() {
   const grid = document.getElementById("content-view");
-  if (grid && activeTabSignal() !== "labs" && activeTabSignal() !== "atlas") {
+  if (grid && activeTabSignal() !== "labs") {
     grid.innerHTML = `<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>`;
   }
   try {
-    const [i18n, domains, items] = await Promise.all([getI18nConfig(), getDomains(), listItems()]);
-    loadAtlasData().catch(() => {});
+    const [i18n, domains, items] = await measureAsync("hub_bootstrap", () =>
+      Promise.all([getI18nConfig(), getDomains(), listItems()]),
+    );
     i18nConfigSignal.set(i18n);
     domainsSignal.set(domains);
     itemsSignal.set(items);
     setBanner("");
+    startPresenceAndStats({ lang: langSignal() });
   } catch (err) {
     console.error(err);
     setBanner(t("error_load"), true);
