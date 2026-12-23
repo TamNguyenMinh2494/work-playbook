@@ -4,6 +4,92 @@ import { escapeHtml, markdownToHtml } from "../../shared/markdown.js";
 import { getItemLocale, pickLocaleText } from "../../firebase-client.js";
 import { KNOWN_SIM_IDS, getSimLabel } from "../labs/labs.catalog.js";
 
+const RELATED_STYLE_ID = "wp-reader-related-css";
+
+/** Inject semantic CSS using Hub tokens once (zero inline style clutter). */
+function ensureRelatedStyles() {
+  if (typeof document === "undefined" || document.getElementById(RELATED_STYLE_ID)) return;
+  const style = document.createElement("style");
+  style.id = RELATED_STYLE_ID;
+  style.textContent = `
+.reader-related {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.reader-related__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.reader-related__heading {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.reader-related__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .reader-related__grid {
+    grid-template-columns: 1fr;
+  }
+}
+.reader-related__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.reader-related__card:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-alt);
+}
+.reader-related__card:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+  border-color: var(--accent-border);
+}
+.reader-related__meta {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.reader-related__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.reader-related__card:hover .reader-related__title {
+  color: var(--accent-strong);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-related__card {
+    transition: none;
+  }
+}
+`;
+  document.head.appendChild(style);
+}
+
 export function closeReader() {
   document.getElementById("reader-modal")?.classList.add("is-hidden");
   document.body.style.overflow = "";
@@ -12,19 +98,27 @@ export function closeReader() {
 function renderRelatedHtml(item, items, domains, lang, fallbackOrder) {
   const related = getRelatedItems(item, items, 4);
   if (!related.length) return "";
+  ensureRelatedStyles();
+
   const heading = lang === "en" ? "Related reading" : "Bài liên quan";
   const cards = related
     .map((rel) => {
       const rTitle = pickLocaleText(rel.titles, lang, fallbackOrder) || rel.slug;
+      const rType = rel.type ? getTypeLabel(rel.type) : "";
       const rDom = rel.domain ? getDomainLabel(rel.domain, domains.find((d) => d.id === rel.domain)) : "";
-      return `<button type="button" class="pill" data-open-item="${escapeHtml(rel.id)}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 12px;margin:0 8px 8px 0;cursor:pointer;text-align:left;border-radius:10px;">
-        <strong>${escapeHtml(rTitle)}</strong>${rDom ? `<span style="opacity:.65;font-size:.85em;">· ${escapeHtml(rDom)}</span>` : ""}
+      const meta = [rType, rDom].filter(Boolean).join(" · ");
+      return `<button type="button" class="reader-related__card" data-open-item="${escapeHtml(rel.id)}">
+        ${meta ? `<span class="reader-related__meta">${escapeHtml(meta)}</span>` : ""}
+        <span class="reader-related__title">${escapeHtml(rTitle)}</span>
       </button>`;
     })
     .join("");
-  return `<section class="reader-related" style="margin-top:28px;padding-top:18px;border-top:1px solid var(--border, rgba(128,128,128,.2));">
-    <h3 style="margin:0 0 12px;font-size:0.95rem;opacity:.85;">${escapeHtml(heading)}</h3>
-    <div>${cards}</div>
+
+  return `<section class="reader-related" aria-label="${escapeHtml(heading)}">
+    <div class="reader-related__head">
+      <h3 class="reader-related__heading">${escapeHtml(heading)}</h3>
+    </div>
+    <div class="reader-related__grid">${cards}</div>
   </section>`;
 }
 

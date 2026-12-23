@@ -6,17 +6,23 @@ import {
   CORE_SIM_IDS,
   INTERACTIVE_LAB_IDS,
   SIM_META,
+  LEVEL_META,
   getSimLabel,
+  isDsaPackLab,
+  loadAndMountDsaPackLab,
   ensureInteractiveLabsLoaded,
 } from "./labs.catalog.js";
+import { DSA_ADVANCED_LAB_IDS, mountDsaAdvancedLab } from "./dsa-advanced-labs.js";
 
 let simTimer = null;
 let interactiveCleanup = null;
+let levelBadgeObserver = null;
 let activeSimId = INTERACTIVE_LAB_IDS[0] || "radix-converter";
 let activeSimData = null;
 let simStep = 0;
 let simChaos = false;
 let labFilter = "";
+let labLevelFilter = "ALL";
 let _renderedLang = null;
 const openLabGroups = { interactive: true, core: true, sdlc: true };
 
@@ -24,6 +30,10 @@ export function stopSimTimer() {
   if (simTimer) {
     clearInterval(simTimer);
     simTimer = null;
+  }
+  if (levelBadgeObserver) {
+    levelBadgeObserver.disconnect();
+    levelBadgeObserver = null;
   }
   if (typeof interactiveCleanup === "function") {
     interactiveCleanup();
@@ -43,15 +53,63 @@ function animateLabStage() {
   stage.classList.add("lab-stage-enter");
 }
 
+function ensureStageLevelBadge(stage, simId) {
+  const lv = SIM_META[simId]?.level;
+  if (!stage || !lv) return;
+  const pill = stage.querySelector(".lab-stage__head .pill.is-accent");
+  if (!pill) return;
+  const txt = (pill.textContent || "").trim();
+  if (txt === lv || txt.startsWith(`${lv} ·`) || txt.startsWith(`${lv} `)) return;
+  pill.textContent = txt ? `${lv} · ${txt}` : lv;
+  const lang = langSignal();
+  const label = LEVEL_META[lv]?.[lang === "en" ? "en" : "vi"];
+  if (label && !pill.getAttribute("title")) pill.setAttribute("title", label);
+}
+
+function observeStageLevelBadge(stage, simId) {
+  if (!SIM_META[simId]?.level) return;
+  ensureStageLevelBadge(stage, simId);
+  if (typeof MutationObserver === "undefined") return;
+  levelBadgeObserver = new MutationObserver(() => {
+    if (activeSimId === simId) ensureStageLevelBadge(stage, simId);
+  });
+  levelBadgeObserver.observe(stage, { childList: true, subtree: true });
+}
+
+function matchesFilters(id, lang, q, lvl) {
+  if (lvl !== "ALL") {
+    if (SIM_META[id]?.level !== lvl) return false;
+  }
+  if (!q) return true;
+  return (
+    getSimLabel(id, lang).toLowerCase().includes(q) ||
+    id.toLowerCase().includes(q) ||
+    (SIM_META[id]?.level || "").toLowerCase() === q
+  );
+}
+
+function buildLevelBarHtml(lang) {
+  const isVi = lang !== "en";
+  const levels = ["ALL", "L1", "L2", "L3", "L4"];
+  return `
+    <div class="ilab-presets" style="padding:0 0 8px;display:flex;flex-wrap:wrap;gap:4px" role="group" aria-label="${isVi ? "Lọc cấp độ lab" : "Filter lab difficulty"}">
+      ${levels
+        .map((lv) => {
+          const text = lv === "ALL" ? (isVi ? "Tất cả" : "All") : lv;
+          const title = lv === "ALL" ? "" : (LEVEL_META[lv]?.[isVi ? "vi" : "en"] || lv);
+          return `<button type="button" class="btn ilab-chip ${labLevelFilter === lv ? "btn-primary" : ""}" style="padding:3px 8px;font-size:11px" data-lab-level="${lv}" title="${escapeHtml(title)}">${escapeHtml(text)}</button>`;
+        })
+        .join("")}
+    </div>`;
+}
+
 function buildSidebarHtml(simId) {
   const lang = langSignal();
   const q = labFilter.trim().toLowerCase();
   const groupHtml = (key, title, ids) => {
-    const filtered = q
-      ? ids.filter((id) => getSimLabel(id, lang).toLowerCase().includes(q) || id.toLowerCase().includes(q))
-      : ids;
-    if (q && !filtered.length) return "";
-    const isOpen = Boolean(q || openLabGroups[key]);
+    const filtered = ids.filter((id) => matchesFilters(id, lang, q, labLevelFilter));
+    if ((q || labLevelFilter !== "ALL") && !filtered.length) return "";
+    const isOpen = Boolean(q || labLevelFilter !== "ALL" || openLabGroups[key]);
     return `
       <div class="lab-acc ${isOpen ? "is-open" : ""}" data-lab-acc="${key}">
         <button type="button" class="lab-acc__head" data-toggle-lab-group="${key}" aria-expanded="${isOpen}">
@@ -60,13 +118,14 @@ function buildSidebarHtml(simId) {
         </button>
         <div class="lab-acc__body">
           ${filtered
-            .map(
-              (id) =>
-                `<button type="button" class="lab-item ${id === simId ? "is-active" : ""}" data-select-sim="${id}">
-                  <span>${escapeHtml(getSimLabel(id, lang))}</span>
-                  <span class="lab-item__period">${escapeHtml(SIM_META[id]?.period || "")}</span>
-                </button>`,
-            )
+            .map((id) => {
+              const meta = SIM_META[id];
+              const badge = meta?.level ? `${meta.level}` : meta?.period || "";
+              return `<button type="button" class="lab-item ${id === simId ? "is-active" : ""}" data-select-sim="${id}">
+                <span>${escapeHtml(getSimLabel(id, lang))}</span>
+                <span class="lab-item__period">${escapeHtml(badge)}</span>
+              </button>`;
+            })
             .join("")}
         </div>
       </div>`;
@@ -104,7 +163,6 @@ function ensureLabsShell(panel) {
   const existingAside = panel.querySelector(".labs-list");
   const existingStage = document.getElementById("lab-stage-inner");
 
-  // Only render the sidebar shell once (or when language changes)
   if (existingAside && existingStage && _renderedLang === lang) {
     return existingStage;
   }
@@ -115,6 +173,7 @@ function ensureLabsShell(panel) {
       <div class="lab-side-search">
         <input type="search" id="lab-filter-input" class="lab-side-input" value="${escapeHtml(labFilter)}" placeholder="${escapeHtml(t("lab_filter_ph"))}" />
       </div>
+      <div id="lab-level-bar">${buildLevelBarHtml(lang)}</div>
       <div class="lab-acc-list">${buildSidebarHtml(activeSimId)}</div>
     </aside>
     <div class="lab-stage" id="lab-stage-inner">${escapeHtml(t("loading"))}</div>`;
@@ -196,12 +255,37 @@ export async function loadAndRenderLab(simId = activeSimId) {
 
   stage.textContent = t("loading");
 
+  if (isDsaPackLab(simId)) {
+    activeSimData = null;
+    try {
+      const cleanup = await loadAndMountDsaPackLab(stage, simId, langSignal());
+      if (activeSimId === simId) {
+        interactiveCleanup = cleanup;
+        animateLabStage();
+      } else if (typeof cleanup === "function") {
+        cleanup();
+      }
+    } catch {
+      if (activeSimId === simId) stage.textContent = t("error_load");
+    }
+    return;
+  }
+
+  if (DSA_ADVANCED_LAB_IDS.includes(simId)) {
+    activeSimData = null;
+    interactiveCleanup = mountDsaAdvancedLab(stage, simId, langSignal());
+    observeStageLevelBadge(stage, simId);
+    animateLabStage();
+    return;
+  }
+
   if (INTERACTIVE_LAB_IDS.includes(simId)) {
     activeSimData = null;
     try {
       await ensureInteractiveLabsLoaded();
       if (stage && window.InteractiveLabs?.mount && activeSimId === simId) {
         interactiveCleanup = window.InteractiveLabs.mount(stage, simId, langSignal());
+        observeStageLevelBadge(stage, simId);
         animateLabStage();
       }
     } catch {
@@ -215,7 +299,7 @@ export async function loadAndRenderLab(simId = activeSimId) {
       getSimulationLocale(simId, langSignal()),
       ensureInteractiveLabsLoaded().catch(() => {}),
     ]);
-    if (activeSimId !== simId) return; // avoid race on fast clicking
+    if (activeSimId !== simId) return;
     activeSimData = simData;
     renderLabStage();
   } catch {
@@ -224,6 +308,16 @@ export async function loadAndRenderLab(simId = activeSimId) {
 }
 
 export function handleLabsAction(e) {
+  const lvlBtn = e.target.closest("[data-lab-level]");
+  if (lvlBtn) {
+    labLevelFilter = lvlBtn.getAttribute("data-lab-level") || "ALL";
+    const panel = document.getElementById("labs-view");
+    const lvlBar = document.getElementById("lab-level-bar");
+    const accBox = panel?.querySelector(".lab-acc-list");
+    if (lvlBar) lvlBar.innerHTML = buildLevelBarHtml(langSignal());
+    if (accBox) accBox.innerHTML = buildSidebarHtml(activeSimId);
+    return true;
+  }
   const toggleGrp = e.target.closest("[data-toggle-lab-group]");
   if (toggleGrp) {
     const key = toggleGrp.getAttribute("data-toggle-lab-group");
