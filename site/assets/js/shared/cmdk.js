@@ -15,6 +15,45 @@ import {
   resolveLabLabel,
 } from "../features/atlas/atlas.labels.js";
 
+const QUICK_TAGS = ["FDE", "DSA", "OWASP", "TCP", "SQL", "SDLC"];
+const SCOPES = ["all", "lab", "atlas", "item"];
+
+const SVG_CLOSE =
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
+const LOCAL_STRINGS = {
+  vi: {
+    scopeAll: "Tất cả",
+    scopeLab: "Labs",
+    scopeAtlas: "Atlas",
+    scopeItem: "Bài học",
+    quickLabel: "Gợi ý nhanh",
+    clear: "Xóa",
+    resultsCount: (n) => `${n} kết quả`,
+    hintMove: "di chuyển",
+    hintOpen: "mở",
+    hintFilter: "lọc nhóm",
+    hintClose: "đóng",
+  },
+  en: {
+    scopeAll: "All",
+    scopeLab: "Labs",
+    scopeAtlas: "Atlas",
+    scopeItem: "Docs",
+    quickLabel: "Quick try",
+    clear: "Clear",
+    resultsCount: (n) => `${n} results`,
+    hintMove: "navigate",
+    hintOpen: "open",
+    hintFilter: "scope",
+    hintClose: "close",
+  },
+};
+
+function getUi(lang) {
+  return lang === "en" ? LOCAL_STRINGS.en : LOCAL_STRINGS.vi;
+}
+
 /** Lowercase and strip Vietnamese diacritics for forgiving matching. */
 function normalizeText(str) {
   return String(str || "")
@@ -27,15 +66,64 @@ function normalizeText(str) {
     .trim();
 }
 
+/** Build word-initials acronym (e.g. "Forward Deployed Engineer" -> "fde"). */
+function buildAcronym(normalizedTarget) {
+  const tokens = normalizedTarget.split(/[\s/-]+/).filter(Boolean);
+  if (tokens.length < 2) return "";
+  return tokens.map((tok) => tok[0]).join("");
+}
+
+/** Escape regex metacharacters. */
+function escapeRegex(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Safely highlight matching query terms in plain text using escaped HTML. */
+function highlightMatch(rawText, rawQuery) {
+  const text = String(rawText || "");
+  const q = rawQuery.trim();
+  if (!q) return escapeHtml(text);
+
+  const tokens = q
+    .split(/\s+/)
+    .map((tok) => tok.trim())
+    .filter((tok) => tok.length >= 2);
+  if (!tokens.length) return escapeHtml(text);
+
+  // Try direct case-insensitive highlight first (preserves Vietnamese diacritics nicely).
+  const pattern = new RegExp(`(${tokens.map(escapeRegex).join("|")})`, "gi");
+  const parts = text.split(pattern);
+  if (parts.length > 1) {
+    return parts
+      .map((part, idx) =>
+        idx % 2 === 1 ? `<mark class="cmdk-hl">${escapeHtml(part)}</mark>` : escapeHtml(part)
+      )
+      .join("");
+  }
+
+  // Fallback: diacritic-insensitive single-token span highlight.
+  const normText = normalizeText(text);
+  const normQ = normalizeText(tokens[0]);
+  if (normQ && normText.includes(normQ) && text.length === normText.length) {
+    const start = normText.indexOf(normQ);
+    return (
+      escapeHtml(text.slice(0, start)) +
+      `<mark class="cmdk-hl">${escapeHtml(text.slice(start, start + normQ.length))}</mark>` +
+      escapeHtml(text.slice(start + normQ.length))
+    );
+  }
+  return escapeHtml(text);
+}
+
 /** Bounded Levenshtein edit distance for typo tolerance. */
 function editDistance(a, b) {
   if (a === b) return 0;
   if (!a.length) return b.length;
   if (!b.length) return a.length;
-  if (Math.abs(a.length - b.length) > 3) return 4;
+  if (Math.abs(a.length - b.length) > 2) return 3;
   const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
-    let curr = [i];
+    const curr = [i];
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
       curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
@@ -46,8 +134,9 @@ function editDistance(a, b) {
 }
 
 /**
- * Returns similarity score (0 = no match, higher = better match).
- * Supports exact, prefix, substring, multi-token, typo tolerance, and subsequence.
+ * Precision-tuned fuzzy similarity score (0 = no match, higher = better).
+ * Prioritizes exact, acronym (e.g. "FDE" -> "Forward Deployed Engineer"),
+ * whole-word token matches, and suppresses noisy scattered subsequences for short acronyms.
  */
 function fuzzyScore(rawQuery, rawTarget) {
   const q = normalizeText(rawQuery);
@@ -55,14 +144,29 @@ function fuzzyScore(rawQuery, rawTarget) {
   if (!q) return 1;
   if (!target) return 0;
   if (target === q) return 100;
-  if (target.startsWith(q)) return 90;
-  if (target.includes(q)) return 75;
+  if (target.startsWith(q)) return 94;
 
   const qTokens = q.split(" ").filter(Boolean);
   const tTokens = target.split(/[\s/-]+/).filter(Boolean);
+
+  // Exact acronym match (e.g. "fde" matching "forward deployed engineer")
+  if (qTokens.length === 1 && q.length >= 2 && q.length <= 6) {
+    const acr = buildAcronym(target);
+    if (acr && (acr === q || acr.includes(q))) {
+      return acr === q ? 92 : 84;
+    }
+  }
+
+  // Whole-word exact match boost (essential for "FDE", "DSA", "SQL", "TCP", "API")
+  if (qTokens.length === 1 && tTokens.includes(q)) return 90;
+
+  if (target.includes(q)) {
+    // Prefer longer queries matching cleanly inside target
+    return q.length <= 3 ? 62 : 78;
+  }
+
   let total = 0;
   let matched = 0;
-
   for (const qt of qTokens) {
     let best = 0;
     for (const tt of tTokens) {
@@ -70,19 +174,21 @@ function fuzzyScore(rawQuery, rawTarget) {
         best = 1.0;
         break;
       }
-      if (tt.startsWith(qt)) {
-        best = Math.max(best, 0.9);
+      if (tt.startsWith(qt) && (qt.length >= 2 || tt.length <= 3)) {
+        best = Math.max(best, qt.length <= 2 ? 0.72 : 0.9);
         continue;
       }
-      if (tt.includes(qt)) {
-        best = Math.max(best, 0.78);
+      if (qt.length >= 3 && tt.includes(qt)) {
+        best = Math.max(best, 0.74);
         continue;
       }
-      if (qt.length >= 3 && tt.length >= 3) {
+      if (qt.length >= 4 && tt.length >= 4) {
         const d = editDistance(qt, tt);
         const maxLen = Math.max(qt.length, tt.length);
         const sim = 1 - d / maxLen;
-        if (sim >= 0.6) best = Math.max(best, sim * 0.72);
+        if (sim >= 0.65) best = Math.max(best, sim * 0.68);
+      } else if (qt.length === 3 && tt.length === 3 && editDistance(qt, tt) === 1) {
+        best = Math.max(best, 0.45);
       }
     }
     if (best > 0) {
@@ -92,50 +198,82 @@ function fuzzyScore(rawQuery, rawTarget) {
   }
 
   if (matched === qTokens.length && qTokens.length > 0) {
-    return Math.round(45 + (total / qTokens.length) * 30);
+    return Math.round(48 + (total / qTokens.length) * 30);
   }
-  if (matched > 0 && qTokens.length > 1) {
-    return Math.round((matched / qTokens.length) * 35);
+  if (matched > 0 && qTokens.length > 1 && matched >= Math.ceil(qTokens.length / 2)) {
+    return Math.round((matched / qTokens.length) * 32);
   }
 
-  // Character subsequence fallback for compact abbreviations (e.g. "fde", "sre", "k8s")
-  if (q.length >= 2 && q.length <= 8) {
+  // Subsequence fallback ONLY for longer queries (>= 4 chars) to avoid noisy 2-3 char hits like "FDE".
+  if (q.length >= 4 && q.length <= 8 && qTokens.length === 1) {
     let qi = 0;
+    let firstIdx = -1;
+    let lastIdx = -1;
     for (let ti = 0; ti < target.length && qi < q.length; ti++) {
-      if (target[ti] === q[qi]) qi++;
+      if (target[ti] === q[qi]) {
+        if (firstIdx === -1) firstIdx = ti;
+        lastIdx = ti;
+        qi++;
+      }
     }
-    if (qi === q.length) return 22;
+    if (qi === q.length && lastIdx - firstIdx <= q.length * 2.5) return 24;
   }
+
   return 0;
 }
 
 /** Collects deep searchable snippets from an Atlas specialization record. */
 function buildAtlasSearchFields(d, lang) {
   const fields = [
-    { text: d.title?.vi || "", label: "" },
-    { text: d.title?.en || "", label: "" },
-    { text: d.summary?.vi || "", label: "" },
-    { text: d.summary?.en || "", label: "" },
-    { text: d.coreProblem?.vi || "", label: lang === "vi" ? "Bài toán cốt lõi" : "Core problem" },
-    { text: d.coreProblem?.en || "", label: lang === "vi" ? "Bài toán cốt lõi" : "Core problem" },
+    { text: d.title?.vi || "", label: "", weight: 1.0 },
+    { text: d.title?.en || "", label: "", weight: 1.0 },
+    { text: d.summary?.vi || "", label: "", weight: 0.9 },
+    { text: d.summary?.en || "", label: "", weight: 0.9 },
+    { text: d.coreProblem?.vi || "", label: lang === "vi" ? "Bài toán cốt lõi" : "Core problem", weight: 0.85 },
+    { text: d.coreProblem?.en || "", label: lang === "vi" ? "Bài toán cốt lõi" : "Core problem", weight: 0.85 },
   ];
   (d.roles || []).forEach((rid) => {
-    fields.push({ text: `${rid} ${resolveRoleLabel(rid, "vi")} ${resolveRoleLabel(rid, "en")}`, label: resolveRoleLabel(rid, lang) });
+    const label = resolveRoleLabel(rid, lang);
+    fields.push({
+      text: `${rid} ${resolveRoleLabel(rid, "vi")} ${resolveRoleLabel(rid, "en")}`,
+      label,
+      weight: 1.06,
+    });
   });
   (d.fundamentals || []).forEach((fid) => {
-    fields.push({ text: `${fid} ${resolveFundamentalLabel(fid, "vi")} ${resolveFundamentalLabel(fid, "en")}`, label: resolveFundamentalLabel(fid, lang) });
+    fields.push({
+      text: `${fid} ${resolveFundamentalLabel(fid, "vi")} ${resolveFundamentalLabel(fid, "en")}`,
+      label: resolveFundamentalLabel(fid, lang),
+      weight: 0.95,
+    });
   });
   (d.modern || []).forEach((mid) => {
-    fields.push({ text: `${mid} ${resolveModernLabel(mid, "vi")} ${resolveModernLabel(mid, "en")}`, label: resolveModernLabel(mid, lang) });
+    fields.push({
+      text: `${mid} ${resolveModernLabel(mid, "vi")} ${resolveModernLabel(mid, "en")}`,
+      label: resolveModernLabel(mid, lang),
+      weight: 0.95,
+    });
   });
   (d.labs || []).forEach((lid) => {
-    fields.push({ text: `${lid} ${resolveLabLabel(lid, "vi")} ${resolveLabLabel(lid, "en")}`, label: resolveLabLabel(lid, lang) });
+    fields.push({
+      text: `${lid} ${resolveLabLabel(lid, "vi")} ${resolveLabLabel(lid, "en")}`,
+      label: resolveLabLabel(lid, lang),
+      weight: 0.9,
+    });
   });
-  (d.extensionPoints || []).forEach((ep) => fields.push({ text: ep, label: ep }));
+  (d.extensionPoints || []).forEach((ep) => fields.push({ text: ep, label: ep, weight: 0.85 }));
   (d.horizons || []).forEach((hz) => {
-    fields.push({ text: `${hz.label?.vi || ""} ${hz.label?.en || ""} ${hz.focus?.vi || ""} ${hz.focus?.en || ""}`, label: hz.label?.[lang] || "" });
+    fields.push({
+      text: `${hz.label?.vi || ""} ${hz.label?.en || ""} ${hz.focus?.vi || ""} ${hz.focus?.en || ""}`,
+      label: hz.label?.[lang] || "",
+      weight: 0.85,
+    });
     (hz.certs || []).forEach((c) => {
-      fields.push({ text: `${c.name || ""} ${c.issuer || ""}`, label: c.name?.split(" / ")[0] || "" });
+      fields.push({
+        text: `${c.name || ""} ${c.issuer || ""}`,
+        label: c.name?.split(" / ")[0] || "",
+        weight: 0.95,
+      });
     });
   });
   return fields;
@@ -143,26 +281,98 @@ function buildAtlasSearchFields(d, lang) {
 
 export function initCmdk(ctx) {
   let activeIdx = 0;
+  let activeScope = "all";
   let rows = [];
 
   const modal = document.getElementById("cmdk-modal");
+  const panel = modal?.querySelector(".cmdk-panel");
+  const head = modal?.querySelector(".cmdk-head");
   const input = document.getElementById("cmdk-input");
   const resultsEl = document.getElementById("cmdk-results");
-  if (!modal || !input || !resultsEl) return { open: () => {}, close: () => {} };
+  if (!modal || !panel || !head || !input || !resultsEl) {
+    return { open: () => {}, close: () => {} };
+  }
+
+  // Upgrade modal chrome dynamically without altering hub.html structure.
+  let clearBtn = head.querySelector("#cmdk-clear");
+  if (!clearBtn) {
+    clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.id = "cmdk-clear";
+    clearBtn.className = "cmdk-clear is-hidden";
+    clearBtn.setAttribute("aria-label", "Clear search");
+    clearBtn.innerHTML = SVG_CLOSE;
+    const escKbd = head.querySelector(".cmdk-kbd");
+    head.insertBefore(clearBtn, escKbd || null);
+  }
+
+  let scopeBar = panel.querySelector("#cmdk-scopes");
+  if (!scopeBar) {
+    scopeBar = document.createElement("div");
+    scopeBar.id = "cmdk-scopes";
+    scopeBar.className = "cmdk-scopes";
+    scopeBar.setAttribute("role", "tablist");
+    panel.insertBefore(scopeBar, resultsEl);
+  }
+
+  let footer = panel.querySelector("#cmdk-footer");
+  if (!footer) {
+    footer = document.createElement("div");
+    footer.id = "cmdk-footer";
+    footer.className = "cmdk-footer";
+    panel.appendChild(footer);
+  }
 
   function close() {
     modal.classList.add("is-hidden");
   }
 
+  function scrollActiveIntoView() {
+    const activeBtn = resultsEl.querySelector(`[data-cmdk-idx="${activeIdx}"]`);
+    if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+      activeBtn.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function renderChrome(ui, q, counts, totalVisible) {
+    clearBtn.classList.toggle("is-hidden", !q);
+
+    const labels = {
+      all: ui.scopeAll,
+      lab: ui.scopeLab,
+      atlas: ui.scopeAtlas,
+      item: ui.scopeItem,
+    };
+
+    scopeBar.innerHTML = SCOPES.map((sc) => {
+      const count = counts[sc] ?? 0;
+      const showCount = Boolean(q) && sc !== "all";
+      return `<button type="button" role="tab" aria-selected="${sc === activeScope}" class="cmdk-scope ${sc === activeScope ? "is-active" : ""}" data-cmdk-scope="${sc}">
+        <span>${escapeHtml(labels[sc])}</span>${showCount ? `<span class="cmdk-scope__count">${count}</span>` : ""}
+      </button>`;
+    }).join("");
+
+    footer.innerHTML = `
+      <div class="cmdk-hints">
+        <span><kbd>↑↓</kbd> ${escapeHtml(ui.hintMove)}</span>
+        <span><kbd>Enter</kbd> ${escapeHtml(ui.hintOpen)}</span>
+        <span><kbd>Tab</kbd> ${escapeHtml(ui.hintFilter)}</span>
+        <span><kbd>Esc</kbd> ${escapeHtml(ui.hintClose)}</span>
+      </div>
+      <span class="cmdk-count">${q ? escapeHtml(ui.resultsCount(totalVisible)) : ""}</span>
+    `;
+  }
+
   function render(query = "") {
     const lang = langSignal();
+    const ui = getUi(lang);
     const cfg = i18nConfigSignal();
     const q = query.trim();
-    const items = ctx.getItems();
-    const domains = ctx.getDomains();
-    const atlasDomains = typeof ctx.getAtlasDomains === "function" ? ctx.getAtlasDomains() : [];
+    const items = ctx.getItems() || [];
+    const domains = ctx.getDomains() || [];
+    const atlasDomains = typeof ctx.getAtlasDomains === "function" ? ctx.getAtlasDomains() || [] : [];
 
-    const labMatches = [...INTERACTIVE_LAB_IDS, ...CORE_SIM_IDS, ...SDLC_SIM_IDS]
+    const labAll = [...INTERACTIVE_LAB_IDS, ...CORE_SIM_IDS, ...SDLC_SIM_IDS]
       .map((id) => {
         const title = getSimLabel(id, lang);
         const sub = SIM_META[id]?.period || "Lab";
@@ -170,58 +380,93 @@ export function initCmdk(ctx) {
         return { kind: "lab", id, title, sub, score };
       })
       .filter((r) => r.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, q ? 10 : 6);
+      .sort((a, b) => b.score - a.score);
 
-    const atlasMatches = (atlasDomains || [])
-      .map((d) => {
-        const title = (d.title?.[lang] || d.title?.vi || d.title?.en || d.id).split(" (")[0];
-        if (!q) return null;
-        let bestScore = 0;
-        let hint = "";
-        for (const f of buildAtlasSearchFields(d, lang)) {
-          const sc = fuzzyScore(q, f.text);
-          if (sc > bestScore) {
-            bestScore = sc;
-            hint = f.label;
-          }
-        }
-        return bestScore > 0
-          ? { kind: "atlas", id: d.id, title, sub: hint ? `Atlas · ${hint}` : "Atlas", score: bestScore, raw: d }
-          : null;
-      })
-      .filter(Boolean)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 8);
+    const atlasAll = q
+      ? atlasDomains
+          .map((d) => {
+            const title = (d.title?.[lang] || d.title?.vi || d.title?.en || d.id).split(" (")[0];
+            let bestScore = 0;
+            let hint = "";
+            for (const f of buildAtlasSearchFields(d, lang)) {
+              const rawSc = fuzzyScore(q, f.text);
+              if (rawSc <= 0) continue;
+              const sc = rawSc * (f.weight || 1);
+              if (sc > bestScore) {
+                bestScore = sc;
+                hint = f.label;
+              }
+            }
+            return bestScore > 0
+              ? { kind: "atlas", id: d.id, title, sub: hint ? `Atlas · ${hint}` : "Atlas", score: bestScore, raw: d }
+              : null;
+          })
+          .filter(Boolean)
+          .sort((a, b) => b.score - a.score)
+      : [];
 
-    const itemMatches = (items || [])
+    const itemAll = items
       .map((it) => {
         const title = pickLocaleText(it.titles, lang, cfg.fallbackOrder) || it.slug;
-        const sub = getDomainLabel(it.domain, domains?.find((d) => d.id === it.domain));
+        const sub = getDomainLabel(it.domain, domains.find((d) => d.id === it.domain));
         const score = q
-          ? Math.max(fuzzyScore(q, title), fuzzyScore(q, sub), fuzzyScore(q, it.slug || ""), fuzzyScore(q, (it.tags || []).join(" ")))
+          ? Math.max(
+              fuzzyScore(q, title),
+              fuzzyScore(q, sub),
+              fuzzyScore(q, it.slug || ""),
+              fuzzyScore(q, (it.tags || []).join(" "))
+            )
           : 1;
         return { kind: "item", id: it.id, title, sub, score, raw: it };
       })
       .filter((r) => r.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, q ? 12 : 6);
+      .sort((a, b) => b.score - a.score);
+
+    const labMatches = activeScope === "all" || activeScope === "lab" ? labAll.slice(0, q ? 10 : 6) : [];
+    const atlasMatches =
+      activeScope === "all" || activeScope === "atlas" ? atlasAll.slice(0, q ? 10 : 0) : [];
+    const itemMatches = activeScope === "all" || activeScope === "item" ? itemAll.slice(0, q ? 12 : 6) : [];
 
     rows = [...labMatches, ...atlasMatches, ...itemMatches];
+    renderChrome(
+      ui,
+      q,
+      {
+        all: labAll.length + atlasAll.length + itemAll.length,
+        lab: labAll.length,
+        atlas: atlasAll.length,
+        item: itemAll.length,
+      },
+      rows.length
+    );
+
     if (!rows.length) {
-      resultsEl.innerHTML = `<div class="cmdk-empty">${escapeHtml(t("cmdk_empty"))}</div>`;
+      resultsEl.innerHTML = `<div class="cmdk-empty">
+        <p>${escapeHtml(t("cmdk_empty"))}</p>
+        ${q ? `<button type="button" class="cmdk-empty__btn" data-cmdk-reset="1">${escapeHtml(ui.clear)}</button>` : ""}
+      </div>`;
       return;
     }
+
     activeIdx = Math.min(activeIdx, Math.max(0, rows.length - 1));
 
     const renderRow = (r, flatIdx) => `
-      <button type="button" class="cmdk-row ${flatIdx === activeIdx ? "is-active" : ""}" data-cmdk-idx="${flatIdx}" role="option">
-        <span class="cmdk-badge ${r.kind === "lab" ? "is-lab" : ""}">${r.kind === "lab" ? "Lab" : r.kind === "atlas" ? "Atlas" : "Doc"}</span>
-        <span class="cmdk-row__title">${escapeHtml(r.title)}</span>
+      <button type="button" class="cmdk-row ${flatIdx === activeIdx ? "is-active" : ""}" data-cmdk-idx="${flatIdx}" role="option" aria-selected="${flatIdx === activeIdx}">
+        <span class="cmdk-badge ${r.kind === "lab" ? "is-lab" : r.kind === "atlas" ? "is-atlas" : ""}">${r.kind === "lab" ? "Lab" : r.kind === "atlas" ? "Atlas" : "Doc"}</span>
+        <span class="cmdk-row__title">${highlightMatch(r.title, q)}</span>
         <span class="cmdk-row__sub">${escapeHtml(r.sub)}</span>
       </button>`;
 
     let html = "";
+    if (!q) {
+      html += `<div class="cmdk-quick">
+        <span class="cmdk-quick__label">${escapeHtml(ui.quickLabel)}:</span>
+        ${QUICK_TAGS.map(
+          (tag) => `<button type="button" class="cmdk-quick__chip" data-cmdk-tag="${tag}">${tag}</button>`
+        ).join("")}
+      </div>`;
+    }
+
     if (labMatches.length) {
       html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_labs"))}</div>`;
       html += labMatches.map((r, i) => renderRow(r, i)).join("");
@@ -232,23 +477,28 @@ export function initCmdk(ctx) {
     }
     if (itemMatches.length) {
       html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_items"))}</div>`;
-      html += itemMatches.map((r, i) => renderRow(r, labMatches.length + atlasMatches.length + i)).join("");
+      html += itemMatches
+        .map((r, i) => renderRow(r, labMatches.length + atlasMatches.length + i))
+        .join("");
     }
     resultsEl.innerHTML = html;
+    scrollActiveIntoView();
   }
 
   function select(row) {
     if (!row) return;
     close();
     if (row.kind === "item") ctx.onOpenItem(row.id);
-    else if (row.kind === "atlas" && typeof ctx.onOpenAtlasDomain === "function") ctx.onOpenAtlasDomain(row.id);
-    else ctx.onOpenLab(row.id);
+    else if (row.kind === "atlas" && typeof ctx.onOpenAtlasDomain === "function") {
+      ctx.onOpenAtlasDomain(row.id);
+    } else ctx.onOpenLab(row.id);
   }
 
   function open() {
     modal.classList.remove("is-hidden");
     input.placeholder = t("cmdk_input_ph");
     input.value = "";
+    activeScope = "all";
     activeIdx = 0;
     render("");
     setTimeout(() => input.focus(), 10);
@@ -259,8 +509,42 @@ export function initCmdk(ctx) {
     render(input.value);
   });
 
+  clearBtn.addEventListener("click", () => {
+    input.value = "";
+    activeIdx = 0;
+    render("");
+    input.focus();
+  });
+
   modal.addEventListener("click", (e) => {
-    if (e.target === modal) close();
+    if (e.target === modal) {
+      close();
+      return;
+    }
+    const scopeBtn = e.target.closest("[data-cmdk-scope]");
+    if (scopeBtn) {
+      activeScope = scopeBtn.getAttribute("data-cmdk-scope") || "all";
+      activeIdx = 0;
+      render(input.value);
+      input.focus();
+      return;
+    }
+    const tagBtn = e.target.closest("[data-cmdk-tag]");
+    if (tagBtn) {
+      input.value = tagBtn.getAttribute("data-cmdk-tag") || "";
+      activeIdx = 0;
+      render(input.value);
+      input.focus();
+      return;
+    }
+    if (e.target.closest("[data-cmdk-reset]")) {
+      input.value = "";
+      activeScope = "all";
+      activeIdx = 0;
+      render("");
+      input.focus();
+      return;
+    }
     const rowBtn = e.target.closest("[data-cmdk-idx]");
     if (rowBtn) select(rows[Number(rowBtn.getAttribute("data-cmdk-idx"))]);
   });
@@ -273,8 +557,15 @@ export function initCmdk(ctx) {
     }
     if (modal.classList.contains("is-hidden")) return;
     if (e.isComposing || e.keyCode === 229) return;
-    if (e.key === "Escape") close();
-    else if (e.key === "ArrowDown") {
+    if (e.key === "Escape") {
+      close();
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      const idx = SCOPES.indexOf(activeScope);
+      activeScope = SCOPES[(idx + (e.shiftKey ? SCOPES.length - 1 : 1)) % SCOPES.length];
+      activeIdx = 0;
+      render(input.value);
+    } else if (e.key === "ArrowDown") {
       e.preventDefault();
       activeIdx = Math.min(rows.length - 1, activeIdx + 1);
       render(input.value);

@@ -35,17 +35,13 @@ export function mountAppHeader(options) {
   }).join("");
 
   const searchControlHtml =
-    mode === "landing"
-      ? `<a href="hub.html#playbook" class="cmdk-trigger" id="cmdk-trigger" aria-label="Search">
+    mode === "hub"
+      ? `<button type="button" id="cmdk-trigger" class="cmdk-trigger" aria-label="Search">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
           <span class="cmdk-trigger__text" data-ui="cmdk_placeholder">${t("cmdk_placeholder")}</span>
           <kbd class="cmdk-kbd">Ctrl K</kbd>
-        </a>`
-      : `<button type="button" id="cmdk-trigger" class="cmdk-trigger" aria-label="Search">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
-          <span class="cmdk-trigger__text" data-ui="cmdk_placeholder">${t("cmdk_placeholder")}</span>
-          <kbd class="cmdk-kbd">Ctrl K</kbd>
-        </button>`;
+        </button>`
+      : "";
 
   mountEl.innerHTML = `
     <header class="hub-nav">

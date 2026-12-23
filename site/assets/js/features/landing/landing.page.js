@@ -170,13 +170,6 @@ effect(() => {
   });
 });
 
-document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-    e.preventDefault();
-    window.location.href = "hub.html#playbook";
-  }
-});
-
 const spotTabs = document.querySelectorAll(".spot-tab");
 const spotPanels = document.querySelectorAll(".spot-panel");
 spotTabs.forEach((tab) => {
