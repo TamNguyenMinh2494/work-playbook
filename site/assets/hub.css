@@ -230,11 +230,17 @@ body {
   border-color: var(--accent-border);
 }
 
+/* Reserve header height before JS mount to prevent CLS */
+#wp-header {
+  min-height: 56px;
+}
+
 /* Main */
 .hub-main {
   flex: 1;
   width: 100%;
   max-width: 1120px;
+  min-height: 100vh;
   margin: 0 auto;
   padding: 36px 20px 64px;
 }

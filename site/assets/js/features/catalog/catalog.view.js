@@ -16,11 +16,13 @@ function formatSummary(text = "", maxLen = 200) {
 
 function animateStaggerCards() {
   const cards = document.querySelectorAll("#content-view .card");
+  if (!cards.length) return;
   cards.forEach((card, i) => {
     card.style.animationDelay = `${Math.min(i * 28, 280)}ms`;
     card.classList.remove("is-entering");
-    void card.offsetWidth;
-    card.classList.add("is-entering");
+  });
+  requestAnimationFrame(() => {
+    cards.forEach((card) => card.classList.add("is-entering"));
   });
 }
 

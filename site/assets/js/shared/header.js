@@ -46,7 +46,7 @@ export function mountAppHeader(options) {
   mountEl.innerHTML = `
     <header class="hub-nav">
       <div class="hub-nav__inner">
-        <a href="index.html" class="hub-brand" aria-label="Work Playbook Home">
+        <a href="index.html" class="hub-brand">
           <span class="hub-brand__mark" aria-hidden="true">W</span>
           <span class="hub-brand__text">Work Playbook</span>
         </a>
@@ -59,7 +59,7 @@ export function mountAppHeader(options) {
           ${searchControlHtml}
 
           <div class="wp-lang-dd" id="wp-lang-dd">
-            <button type="button" class="wp-lang-trigger" id="wp-lang-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+            <button type="button" class="wp-lang-trigger" id="wp-lang-trigger" aria-haspopup="listbox" aria-expanded="false">
               <span class="wp-lang-trigger__left">${SVG_GLOBE}<span id="wp-lang-current">Tiếng Việt</span></span>
               ${SVG_CHEV}
             </button>
