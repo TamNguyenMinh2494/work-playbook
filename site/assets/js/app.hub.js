@@ -12,6 +12,7 @@ import { getI18nConfig, getDomains, listItems } from "./firebase-client.js";
 import { renderCatalogFilters, renderCatalogGrid } from "./features/catalog/catalog.view.js";
 import { openReader, closeReader } from "./features/catalog/reader.modal.js";
 import { loadAndRenderLab, stopSimTimer, handleLabsAction, getActiveSimId } from "./features/labs/labs.view.js";
+import { mountAtlasView, closeAtlasOverlays } from "./features/atlas/atlas.view.js";
 import { startPresenceAndStats } from "./features/stats/presence.js";
 
 const domainsSignal = signal([]);
@@ -113,11 +114,32 @@ effect(() => {
   const searchInput = document.getElementById("hub-search");
   if (searchInput) searchInput.placeholder = t("search_placeholder");
 
+  const hero = document.querySelector(".hub-hero");
   const qsStrip = document.getElementById("quickstart-strip");
   const toolbar = document.getElementById("toolbar");
   const typeBox = document.getElementById("type-filters");
   const contentView = document.getElementById("content-view");
   const labsView = document.getElementById("labs-view");
+  const atlasView = document.getElementById("atlas-view");
+
+  if (tab === "atlas") {
+    stopSimTimer();
+    document.body.classList.add("atlas-mode");
+    hero?.classList.add("is-hidden");
+    qsStrip?.classList.add("is-hidden");
+    toolbar?.classList.add("is-hidden");
+    typeBox?.classList.add("is-hidden");
+    contentView?.classList.add("is-hidden");
+    labsView?.classList.add("is-hidden");
+    atlasView?.classList.remove("is-hidden");
+    if (atlasView) mountAtlasView(atlasView);
+    return;
+  }
+
+  document.body.classList.remove("atlas-mode");
+  closeAtlasOverlays();
+  atlasView?.classList.add("is-hidden");
+  hero?.classList.remove("is-hidden");
 
   if (tab === "labs") {
     qsStrip?.classList.add("is-hidden");
@@ -233,7 +255,7 @@ document.addEventListener("keydown", (e) => {
 
 async function bootstrap() {
   const grid = document.getElementById("content-view");
-  if (grid && activeTabSignal() !== "labs") {
+  if (grid && activeTabSignal() !== "labs" && activeTabSignal() !== "atlas") {
     grid.innerHTML = `<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>`;
   }
   try {
