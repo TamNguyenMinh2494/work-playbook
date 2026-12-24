@@ -1,47 +1,74 @@
 # Work Playbook
 
-A bilingual (Vietnamese and English) open collection of frameworks, methods, and workflows for getting work done, written so that anyone can learn from it and contribute to it.
+[Tiếng Việt](README.vi.md) · **Live site:** [work-playbook.pages.dev](https://work-playbook.pages.dev/) · [Open Hub](https://work-playbook.pages.dev/hub)
 
-Whether you are a student, a recent graduate, someone coming from a non-tech or low-tech background, or an experienced professional, you can use this material and help improve it.
+**Work Playbook** is a bilingual (Vietnamese & English) open knowledge hub and composable toolkit of frameworks, methods, workflows, interactive labs, and a visual IT domain map—built so anyone can learn, compare approaches, and adapt what fits their work.
 
 ## Who this is for
 
-- **Students** who have heard terms like "Agile" or "Waterfall" but are not sure what they mean or where to start.
-- **New graduates** who are handed a project and are not sure how the team works.
-- **Non-tech and low-tech people** who work with software teams and want to understand the process without needing to code.
-- **Experienced practitioners** who want a clear, shared reference to compare approaches, or to fill gaps in what they have seen.
+- **Students** who have heard terms like *Agile*, *Waterfall*, or *Big-O* and want plain-language explanations before diving deeper.
+- **New graduates** joining a software team and figuring out how work actually moves from idea to release.
+- **Non-tech and low-tech collaborators** working alongside engineering teams who want to understand the process without needing to code.
+- **Experienced practitioners** looking for a structured, shared reference to compare trade-offs, brush up on fundamentals, or explore adjacent domains.
 
-You do not need a technical background to read most of this. Where code or tools are mentioned, the core idea is explained in plain language first.
+## Inside the Hub
 
-## What is inside
+The web app at [`/hub`](https://work-playbook.pages.dev/hub) brings the repository together into three sibling views and a fast search palette:
 
-Content is grouped into three types:
+- **Catalog** — Browse bilingual entries organized by domain, content type, and reading track. Every entry separates classic **Fundamentals** from the **Modern layer**, connected through one-way `builtOn` links along with explicit *when to use* and *when to avoid* guidance.
+- **Labs** — Hands-on interactive simulations and visualizers for core algorithms, data structures, and computing fundamentals so concepts can be explored directly in the browser.
+- **Atlas** — An interactive IT Mind Map (`18` balanced domains, `72` open-ended depth horizons from *Foundational* to *Frontier*, and `36` certification references marked with `takeWhen` / `skipWhen` and alternative evidence). Includes `7` role-based Lenses (*All*, *AI & Data*, *Cloud & DevOps*, *Security & Trust*, *Product & UX*, *Hardware & Realtime*, *Enterprise IT*), a Compass highlight, and an **A vs B comparison** modal highlighting shared fundamentals.
+- **Command Palette (`Ctrl+K` or `/`)** — Two-column quick search with recent history and multi-token BM25 ranking across entries, labs, and domains.
 
-- **Frameworks**: complete systems with stages or events, roles, and artifacts. Example: the Software Development Life Cycle (SDLC), Agile.
-- **Methods**: specific ways of doing work, often used inside a framework. Example: Waterfall, Scrum, Kanban, XP, DevOps.
-- **Workflows**: step-by-step processes for one concrete task. Example: reviewing a pull request, handling a bug from report to close.
+## Content structure
 
-Each entry follows the same structure: where the method came from, what problem it solves, its core principles, the artifacts it uses, when to use it and when not to, a worked example, and its limits. Entries that are still changing fast are marked as `emerging`.
+Entries are grouped into four types (see [`taxonomy.md`](taxonomy.md) for full classification rules and frontmatter schema):
 
-## How to read it
+- **Frameworks** — Complete systems with philosophy, roles, stages/events, and artifacts (e.g., SDLC, Agile).
+- **Methods** — Specific approaches, used standalone or inside a framework (e.g., Waterfall, Scrum, Kanban, XP, DevOps).
+- **Workflows** — Step-by-step processes for a concrete task (e.g., pull request review, bug triage to closure).
+- **Artifacts** — Reusable templates, checklists, or specs owned by a parent framework or method (listed in [`ARTIFACTS.md`](ARTIFACTS.md)).
 
-- Start with [`content/en/frameworks/`](content/en/frameworks/) for the big picture.
-- Then browse [`content/en/methods/`](content/en/methods/) for specific approaches.
-- Use [`taxonomy.md`](taxonomy.md) to understand how entries are classified.
-- Templates you can copy and use are in [`templates/`](templates/).
+Each method entry follows a consistent structure: background, the problem it solves, core principles, artifacts, when to use / when not to use, a worked example, and known limits—ending with references. Fast-changing topics are marked `status: emerging`.
 
-The Vietnamese original is in [`content/vi/`](content/vi/), which is the source text. The English version follows the same structure and file names.
+## Repository layout
 
-## Status
+```text
+work-playbook/
+├── content/
+│   ├── vi/              # Source Vietnamese entries (frameworks, methods, workflows, artifacts)
+│   └── en/              # Matching English entries with the same structure and filenames
+├── site/                # Zero-build static web app (index.html, hub.html, ES modules, assets)
+├── tools/               # Content validation, bundling, and Firestore sync scripts
+├── templates/           # Reusable copy-and-use templates
+├── diagrams/            # Shared and method-specific diagrams
+├── glossary/            # Bilingual terminology reference
+├── taxonomy.md          # Classification rules, folder layout, and frontmatter schema
+├── ARTIFACTS.md         # Auto-generated artifact index (do not edit manually)
+├── CONTRIBUTING.md      # Contribution guide, language rules, and PR checklist
+├── FIREBASE_SETUP.md    # Optional Firebase/Firestore setup and sync instructions
+├── firestore.rules      # Public read-only Firestore security rules
+├── LICENSE              # MIT License (code & templates)
+└── LICENSE-CONTENT      # CC BY-SA 4.0 (written content)
+```
 
-This project is in an early stage. The core frameworks and the first set of methods are written. More methods, workflows, and templates will be added over time, and the English translation is being completed alongside the Vietnamese original.
+## How to read & use locally
+
+- **Online (fastest):** Visit [work-playbook.pages.dev/hub](https://work-playbook.pages.dev/hub).
+- **Browse Markdown directly:** Start with [`content/en/frameworks/`](content/en/frameworks/) (or [`content/vi/frameworks/`](content/vi/frameworks/) for the Vietnamese original), then explore `methods/` and `workflows/`.
+- **Check templates & terms:** Reusable templates live in [`templates/`](templates/), and shared terminology is in [`glossary/`](glossary/).
+- **Run the static site locally:** Because `site/` uses zero-build ES modules, serve it over HTTP with any local static server (e.g., `python -m http.server` inside `site/`) rather than opening HTML files directly via `file://`.
 
 ## Contributing
 
-Corrections, translations, examples from your own experience, and new entries are all welcome. Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) first, and check [`taxonomy.md`](taxonomy.md) to see where a new entry should go.
+Corrections, translations, practical examples from real work, and new entries are all welcome.
 
-## Sources and licenses
+1. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for writing style, sourcing rules, and the PR checklist.
+2. Check [`taxonomy.md`](taxonomy.md) before placing a new entry or artifact.
+3. Update the Vietnamese source in `content/vi/` first, and mirror changes in `content/en/` (or open an issue noting the translation gap).
 
-- Content is licensed under [CC BY-SA 4.0](LICENSE-CONTENT). You can use, share, and adapt it, as long as you give credit and keep the same license.
-- Templates and any code are licensed under the [MIT License](LICENSE).
-- Each entry lists its references at the end. Content is written in our own words and is not copied from the sources.
+## Licenses
+
+- **Written content:** [CC BY-SA 4.0](LICENSE-CONTENT) — share and adapt freely with attribution under the same license.
+- **Code & templates:** [MIT License](LICENSE).
+- All entries include a **References** section at the end and are written in original wording.
