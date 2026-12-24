@@ -308,6 +308,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  min-height: 32px;
 }
 
 .hub-subfilters {
@@ -2055,6 +2056,7 @@ body {
   gap: 8px;
   margin: 0 0 18px;
   padding: 10px 12px;
+  min-height: 54px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
