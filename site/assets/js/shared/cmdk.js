@@ -18,9 +18,78 @@ import {
 
 const QUICK_TAGS = ["FDE", "DSA", "OWASP", "TCP", "SQL", "SDLC"];
 const SCOPES = ["all", "lab", "atlas", "item"];
+const RECENT_KEY = "wp_cmdk_recent_v1";
+const MAX_RECENT = 6;
+
+const SUGGESTED_PROMPTS = {
+  vi: [
+    { label: "Kiểm tra bảo mật API (OWASP)", query: "OWASP" },
+    { label: "Thiết kế module: Coupling & Cohesion", query: "Coupling" },
+    { label: "Tính điểm hòa vốn (BEP)", query: "BEP" },
+    { label: "Quy hoạch động (Dynamic Programming)", query: "dynamic programming" },
+    { label: "Chuẩn hóa CSDL & SQL", query: "SQL" },
+    { label: "Xử lý sự cố & 5-Why RCA", query: "5-Why" },
+  ],
+  en: [
+    { label: "API Security Checklist (OWASP)", query: "OWASP" },
+    { label: "Modular Design: Coupling & Cohesion", query: "Coupling" },
+    { label: "Break-even Analysis (BEP)", query: "BEP" },
+    { label: "Dynamic Programming Guide", query: "dynamic programming" },
+    { label: "SQL & 3NF Normalization", query: "SQL" },
+    { label: "Incident RCA & 5-Why", query: "5-Why" },
+  ],
+};
 
 const SVG_CLOSE =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+const SVG_CLOCK =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const SVG_DOC =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>';
+const SVG_LAB =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/></svg>';
+const SVG_ATLAS =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+const SVG_SPARKLE =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></svg>';
+
+function readRecentVisits() {
+  try {
+    const raw = localStorage.getItem(RECENT_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.filter((r) => r && r.id && r.kind && r.title) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordRecentVisit(entry) {
+  if (!entry || !entry.id || !entry.kind || !entry.title) return;
+  try {
+    const next = [
+      {
+        kind: entry.kind,
+        id: entry.id,
+        title: String(entry.title),
+        sub: String(entry.sub || ""),
+        ts: Date.now(),
+      },
+      ...readRecentVisits().filter((r) => !(r.kind === entry.kind && r.id === entry.id)),
+    ].slice(0, MAX_RECENT);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore quota / private-mode storage errors */
+  }
+}
+
+function clearRecentVisits() {
+  try {
+    localStorage.removeItem(RECENT_KEY);
+  } catch {
+    /* ignore */
+  }
+}
 
 const LOCAL_STRINGS = {
   vi: {
@@ -28,6 +97,11 @@ const LOCAL_STRINGS = {
     scopeLab: "Labs",
     scopeAtlas: "Atlas",
     scopeItem: "Bài học",
+    recentLabel: "Đã xem gần đây",
+    clearRecent: "Xóa",
+    recommendedLabel: "Đề xuất tìm kiếm",
+    asideTitle: "Khám phá nhanh",
+    asideDesc: "Gõ từ khóa hoặc chọn chủ đề phổ biến. Nhấn / hoặc Ctrl+K để mở nhanh bất cứ lúc nào.",
     quickLabel: "Gợi ý nhanh",
     clear: "Xóa",
     resultsCount: (n) => `${n} kết quả`,
@@ -41,6 +115,11 @@ const LOCAL_STRINGS = {
     scopeLab: "Labs",
     scopeAtlas: "Atlas",
     scopeItem: "Docs",
+    recentLabel: "Recently visited",
+    clearRecent: "Clear",
+    recommendedLabel: "Recommended searches",
+    asideTitle: "Quick explore",
+    asideDesc: "Type a keyword or pick a popular topic. Press / or Ctrl+K anytime to open search.",
     quickLabel: "Quick try",
     clear: "Clear",
     resultsCount: (n) => `${n} results`,
@@ -318,6 +397,20 @@ export function initCmdk(ctx) {
     panel.insertBefore(scopeBar, resultsEl);
   }
 
+  let bodyWrap = panel.querySelector("#cmdk-body");
+  let asideEl = panel.querySelector("#cmdk-aside");
+  if (!bodyWrap) {
+    bodyWrap = document.createElement("div");
+    bodyWrap.id = "cmdk-body";
+    bodyWrap.className = "cmdk-body";
+    resultsEl.parentNode.insertBefore(bodyWrap, resultsEl);
+    bodyWrap.appendChild(resultsEl);
+    asideEl = document.createElement("aside");
+    asideEl.id = "cmdk-aside";
+    asideEl.className = "cmdk-aside";
+    bodyWrap.appendChild(asideEl);
+  }
+
   let footer = panel.querySelector("#cmdk-footer");
   if (!footer) {
     footer = document.createElement("div");
@@ -364,6 +457,25 @@ export function initCmdk(ctx) {
       </div>
       <span class="cmdk-count">${q ? escapeHtml(ui.resultsCount(totalVisible)) : ""}</span>
     `;
+
+    if (asideEl) {
+      const prompts = SUGGESTED_PROMPTS[langSignal() === "en" ? "en" : "vi"];
+      asideEl.innerHTML = `
+        <div class="cmdk-aside__head">
+          <span class="cmdk-aside__icon">${SVG_SPARKLE}</span>
+          <span>${escapeHtml(ui.asideTitle)}</span>
+        </div>
+        <p class="cmdk-aside__desc">${escapeHtml(ui.asideDesc)}</p>
+        <div class="cmdk-aside__chips">
+          ${prompts
+            .map(
+              (p) =>
+                `<button type="button" class="cmdk-prompt" data-cmdk-tag="${escapeHtml(p.query)}">${escapeHtml(p.label)}</button>`
+            )
+            .join("")}
+        </div>
+      `;
+    }
   }
 
   let bm25Cache = { itemsRef: null, domainsLen: -1, lang: "", index: null };
@@ -446,10 +558,20 @@ export function initCmdk(ctx) {
         const sub = getDomainLabel(it.domain, domains.find((d) => d.id === it.domain));
         if (!q) return { kind: "item", id: it.id, title, sub, score: 1, raw: it };
 
+        const qTokens = normalizeText(q).split(" ").filter((tok) => tok.length >= 2);
+        const minMatches = qTokens.length <= 1 ? qTokens.length : Math.max(2, Math.ceil(qTokens.length * 0.6));
+        const allTitlesForCov = it.titles && typeof it.titles === "object" ? Object.values(it.titles).join(" ") : "";
+        const allSummariesForCov = it.summaries && typeof it.summaries === "object" ? Object.values(it.summaries).join(" ") : "";
+        const haystackNorm = normalizeText(`${title} ${sub} ${it.slug || ""} ${(it.tags || []).join(" ")} ${allTitlesForCov} ${allSummariesForCov}`);
+        const matchedCount = qTokens.filter((tok) => haystackNorm.includes(tok)).length;
+
         const bm25 = (bm25Scores && bm25Scores.get(idx)) || 0;
-        if (bm25 > 0) {
+        if (bm25 > 0 && matchedCount >= minMatches) {
           const boost = fuzzyScore(q, title) >= 90 ? 25 : 0;
           return { kind: "item", id: it.id, title, sub, score: bm25 * 18 + boost, raw: it };
+        }
+        if (qTokens.length >= 2 && matchedCount < minMatches) {
+          return { kind: "item", id: it.id, title, sub, score: 0, raw: it };
         }
         const allTitles = it.titles && typeof it.titles === "object" ? Object.values(it.titles).join(" ") : "";
         const score = Math.max(
@@ -464,12 +586,13 @@ export function initCmdk(ctx) {
       .filter((r) => r.score > 0)
       .sort((a, b) => b.score - a.score);
 
-    const labMatches = activeScope === "all" || activeScope === "lab" ? labAll.slice(0, q ? 10 : 6) : [];
+    const recentList = !q && activeScope === "all" ? readRecentVisits() : [];
+    const labMatches = activeScope === "all" || activeScope === "lab" ? labAll.slice(0, q ? 10 : 4) : [];
     const atlasMatches =
       activeScope === "all" || activeScope === "atlas" ? atlasAll.slice(0, q ? 10 : 0) : [];
-    const itemMatches = activeScope === "all" || activeScope === "item" ? itemAll.slice(0, q ? 12 : 6) : [];
+    const itemMatches = activeScope === "all" || activeScope === "item" ? itemAll.slice(0, q ? 12 : 5) : [];
 
-    rows = [...labMatches, ...atlasMatches, ...itemMatches];
+    rows = [...recentList, ...labMatches, ...atlasMatches, ...itemMatches];
     renderChrome(
       ui,
       q,
@@ -492,14 +615,34 @@ export function initCmdk(ctx) {
 
     activeIdx = Math.min(activeIdx, Math.max(0, rows.length - 1));
 
-    const renderRow = (r, flatIdx) => `
+    const getRowIcon = (kind, isRecent) => {
+      if (isRecent) return SVG_CLOCK;
+      if (kind === "lab") return SVG_LAB;
+      if (kind === "atlas") return SVG_ATLAS;
+      return SVG_DOC;
+    };
+
+    const renderRow = (r, flatIdx, isRecent = false) => `
       <button type="button" class="cmdk-row ${flatIdx === activeIdx ? "is-active" : ""}" data-cmdk-idx="${flatIdx}" role="option" aria-selected="${flatIdx === activeIdx}">
+        <span class="cmdk-row__ico ${r.kind === "lab" ? "is-lab" : r.kind === "atlas" ? "is-atlas" : ""}">${getRowIcon(r.kind, isRecent)}</span>
+        <span class="cmdk-row__main">
+          <span class="cmdk-row__title">${highlightMatch(r.title, q)}</span>
+          <span class="cmdk-row__sub">${escapeHtml(r.sub)}</span>
+        </span>
         <span class="cmdk-badge ${r.kind === "lab" ? "is-lab" : r.kind === "atlas" ? "is-atlas" : ""}">${r.kind === "lab" ? "Lab" : r.kind === "atlas" ? "Atlas" : "Doc"}</span>
-        <span class="cmdk-row__title">${highlightMatch(r.title, q)}</span>
-        <span class="cmdk-row__sub">${escapeHtml(r.sub)}</span>
       </button>`;
 
     let html = "";
+    let offset = 0;
+    if (recentList.length) {
+      html += `<div class="cmdk-group cmdk-group--row">
+        <span>${escapeHtml(ui.recentLabel)}</span>
+        <button type="button" class="cmdk-group__action" data-cmdk-clear-recent="1">${escapeHtml(ui.clearRecent)}</button>
+      </div>`;
+      html += recentList.map((r, i) => renderRow(r, i, true)).join("");
+      offset += recentList.length;
+    }
+
     if (!q) {
       html += `<div class="cmdk-quick">
         <span class="cmdk-quick__label">${escapeHtml(ui.quickLabel)}:</span>
@@ -507,21 +650,25 @@ export function initCmdk(ctx) {
           (tag) => `<button type="button" class="cmdk-quick__chip" data-cmdk-tag="${tag}">${tag}</button>`
         ).join("")}
       </div>`;
-    }
-
-    if (labMatches.length) {
-      html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_labs"))}</div>`;
-      html += labMatches.map((r, i) => renderRow(r, i)).join("");
-    }
-    if (atlasMatches.length) {
-      html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_atlas"))}</div>`;
-      html += atlasMatches.map((r, i) => renderRow(r, labMatches.length + i)).join("");
-    }
-    if (itemMatches.length) {
-      html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_items"))}</div>`;
-      html += itemMatches
-        .map((r, i) => renderRow(r, labMatches.length + atlasMatches.length + i))
-        .join("");
+      html += `<div class="cmdk-group cmdk-group--accent">${SVG_SPARKLE}<span>${escapeHtml(ui.recommendedLabel)}</span></div>`;
+      html += labMatches.map((r, i) => renderRow(r, offset + i)).join("");
+      offset += labMatches.length;
+      html += itemMatches.map((r, i) => renderRow(r, offset + i)).join("");
+    } else {
+      if (labMatches.length) {
+        html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_labs"))}</div>`;
+        html += labMatches.map((r, i) => renderRow(r, offset + i)).join("");
+        offset += labMatches.length;
+      }
+      if (atlasMatches.length) {
+        html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_atlas"))}</div>`;
+        html += atlasMatches.map((r, i) => renderRow(r, offset + i)).join("");
+        offset += atlasMatches.length;
+      }
+      if (itemMatches.length) {
+        html += `<div class="cmdk-group">${escapeHtml(t("cmdk_group_items"))}</div>`;
+        html += itemMatches.map((r, i) => renderRow(r, offset + i)).join("");
+      }
     }
     resultsEl.innerHTML = html;
     scrollActiveIntoView();
@@ -529,6 +676,7 @@ export function initCmdk(ctx) {
 
   function select(row) {
     if (!row) return;
+    recordRecentVisit(row);
     close();
     if (row.kind === "item") ctx.onOpenItem(row.id);
     else if (row.kind === "atlas" && typeof ctx.onOpenAtlasDomain === "function") {
@@ -545,6 +693,11 @@ export function initCmdk(ctx) {
     render("");
     setTimeout(() => input.focus(), 10);
   }
+
+  input.setAttribute("spellcheck", "false");
+  input.setAttribute("autocomplete", "off");
+  input.setAttribute("autocorrect", "off");
+  input.setAttribute("autocapitalize", "off");
 
   input.addEventListener("input", () => {
     activeIdx = 0;
@@ -579,6 +732,13 @@ export function initCmdk(ctx) {
       input.focus();
       return;
     }
+    if (e.target.closest("[data-cmdk-clear-recent]")) {
+      clearRecentVisits();
+      activeIdx = 0;
+      render(input.value);
+      input.focus();
+      return;
+    }
     if (e.target.closest("[data-cmdk-reset]")) {
       input.value = "";
       activeScope = "all";
@@ -596,6 +756,21 @@ export function initCmdk(ctx) {
       e.preventDefault();
       open();
       return;
+    }
+    if (
+      e.key === "/" &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      modal.classList.contains("is-hidden")
+    ) {
+      const tag = (document.activeElement?.tagName || "").toLowerCase();
+      const editable = document.activeElement?.isContentEditable;
+      if (tag !== "input" && tag !== "textarea" && tag !== "select" && !editable) {
+        e.preventDefault();
+        open();
+        return;
+      }
     }
     if (modal.classList.contains("is-hidden")) return;
     if (e.isComposing || e.keyCode === 229) return;
