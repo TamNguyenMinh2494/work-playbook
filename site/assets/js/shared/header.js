@@ -47,7 +47,7 @@ export function mountAppHeader(options) {
     <header class="hub-nav">
       <div class="hub-nav__inner">
         <a href="index.html" class="hub-brand">
-          <span class="hub-brand__mark" aria-hidden="true">W</span>
+          <img src="/favicon-512x512.png" alt="" width="28" height="28" class="hub-brand__mark" aria-hidden="true" />
           <span class="hub-brand__text">Work Playbook</span>
         </a>
 
